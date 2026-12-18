@@ -1,0 +1,2022 @@
+This is gforth.info, produced by makeinfo version 7.3 from gforth.texi.
+
+This manual is for Gforth (version 1.0.0, October 25, 2026), a fast and
+portable implementation of the Standard Forth language.  It serves as
+reference manual, but it also contains an introduction to Forth and a
+Forth tutorial.
+
+   Authors: Bernd Paysan, Anton Ertl, Gerald Wodni, Neal Crook, David
+Kuehling, Jens Wilke Copyright © 1995, 1996, 1997, 1998, 2000, 2003,
+2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015,
+2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024,2025 Free Software
+Foundation, Inc.
+
+     Permission is granted to copy, distribute and/or modify this
+     document under the terms of the GNU Free Documentation License,
+     Version 1.1 or any later version published by the Free Software
+     Foundation; with no Invariant Sections, with the Front-Cover texts
+     being "A GNU Manual," and with the Back-Cover Texts as in (a)
+     below.  A copy of the license is included in the section entitled
+     "GNU Free Documentation License."
+
+     (a) The FSF's Back-Cover Text is: "You have freedom to copy and
+     modify this GNU Manual, like GNU software.  Copies published by the
+     Free Software Foundation raise funds for GNU development."
+INFO-DIR-SECTION Software development
+START-INFO-DIR-ENTRY
+* Gforth: (gforth).             A fast interpreter for the Forth language.
+END-INFO-DIR-ENTRY
+
+
+Indirect:
+gforth.info-1: 1418
+gforth.info-2: 305928
+gforth.info-3: 605095
+gforth.info-4: 901763
+gforth.info-5: 1229547
+
+Tag Table:
+(Indirect)
+Node: Top1418
+Node: Goals17274
+Ref: Goals-Footnote-119141
+Node: Stability Goals19260
+Node: Gforth Environment20947
+Node: Invoking Gforth21714
+Ref: option-opt-ip-updates30185
+Ref: Scripting mode35068
+Node: Leaving Gforth37098
+Ref: tools-ext--bye37578
+Node: Help on Gforth37643
+Ref: gforth--help37856
+Ref: gforth--authors38331
+Ref: gforth--license38392
+Node: Command-line editing38456
+Ref: Command-line editing-Footnote-141038
+Node: Environment variables41095
+Node: Gforth Files42912
+Node: Gforth in pipes43759
+Node: Startup speed45608
+Node: Tutorial47392
+Node: Starting Gforth Tutorial49708
+Node: Syntax Tutorial50116
+Node: Crash Course Tutorial51012
+Node: Stack Tutorial51860
+Node: Arithmetics Tutorial52538
+Ref: Arithmetics Tutorial-Footnote-153580
+Node: Stack Manipulation Tutorial53661
+Node: Using files for Forth code Tutorial55113
+Node: Comments Tutorial56654
+Ref: Comments Tutorial-Footnote-157780
+Node: Colon Definitions Tutorial57847
+Node: Decompilation Tutorial58983
+Node: Stack-Effect Comments Tutorial59523
+Node: Types Tutorial62727
+Node: Factoring Tutorial64545
+Node: Designing the stack effect Tutorial65711
+Node: Local Variables Tutorial68295
+Node: Conditional execution Tutorial69713
+Node: Flags and Comparisons Tutorial71084
+Node: General Loops Tutorial73791
+Node: Counted loops Tutorial75838
+Node: Recursion Tutorial77228
+Node: Leaving definitions or loops Tutorial78245
+Node: Return Stack Tutorial78970
+Node: Memory Tutorial80836
+Node: Characters and Strings Tutorial83719
+Node: Alignment Tutorial85286
+Node: Floating Point Tutorial86507
+Node: Files Tutorial90086
+Node: Interpretation and Compilation Semantics and Immediacy Tutorial93367
+Node: Execution Tokens Tutorial95965
+Node: Exceptions Tutorial99088
+Node: Defining Words Tutorial100958
+Node: Arrays and Records Tutorial103874
+Node: POSTPONE Tutorial105256
+Node: Literal Tutorial107251
+Node: Advanced macros Tutorial108140
+Node: Compilation Tokens Tutorial110528
+Node: Wordlists and Search Order Tutorial111727
+Node: Introduction114526
+Node: Introducing the Text Interpreter116648
+Ref: Introducing the Text Interpreter-Footnote-1121838
+Node: Stacks and Postfix notation121920
+Node: Your first definition131080
+Ref: Your first definition-Footnote-1134604
+Node: How does that work?134766
+Node: Forth is written in Forth144105
+Ref: Forth is written in Forth-Footnote-1145852
+Ref: Forth is written in Forth-Footnote-2145940
+Node: Review - elements of a Forth system145994
+Node: Where to go next147890
+Node: Exercises149635
+Node: Literals in source code149942
+Node: Integer and character literals150299
+Node: Floating-point number and complex literals152807
+Node: String and environment variable literals155882
+Node: Literals for tokens and addresses157056
+Node: Disambiguating recognizers158661
+Node: Words159371
+Node: Notation160280
+Ref: stability163507
+Ref: Notation-Footnote-1166396
+Node: Case insensitivity166490
+Node: Comments167193
+Ref: core-file--paren167541
+Ref: core-ext-block-ext--backslash167960
+Ref: gforth--backslash-gee168282
+Node: Boolean Flags168568
+Ref: core-ext--true168950
+Ref: core-ext--false169031
+Ref: gforth--on169115
+Ref: gforth--off169210
+Ref: gforth--select169307
+Node: Arithmetic169398
+Node: Single precision170180
+Ref: core--plus170836
+Ref: core--one-plus170871
+Ref: gforth--under-plus170909
+Ref: core--minus170994
+Ref: core--one-minus171030
+Ref: core--star171069
+Ref: core--negate171104
+Ref: core--abs171144
+Ref: core--min171176
+Ref: core--max171212
+Ref: gforth--umin171248
+Ref: gforth--umax171292
+Node: Double precision171336
+Ref: core--s-to-d172421
+Ref: double--d-to-s172457
+Ref: double--d-plus172495
+Ref: double--d-minus172538
+Ref: double--d-negate172579
+Ref: double--d-abs172624
+Ref: double--d-min172663
+Ref: double--d-max172705
+Node: Mixed precision172747
+Ref: double--m-plus172904
+Ref: core--m-star172944
+Ref: core--u-m-star172982
+Node: Integer division173024
+Ref: core--slash175325
+Ref: gforth--slash-s175373
+Ref: gforth--slash-f175418
+Ref: gforth--u-slash175463
+Ref: core--mod175508
+Ref: gforth--mod-s175568
+Ref: gforth--modf175613
+Ref: gforth--umod175657
+Ref: core--slash-mod175701
+Ref: gforth--slash-mod-s175801
+Ref: gforth--slash-mod-f175910
+Ref: gforth--u-slash-mod176017
+Ref: core--f-m-slash-mod176382
+Ref: core--s-m-slash-rem176493
+Ref: core--u-m-slash-mod176608
+Ref: gforth--du-slash-mod176686
+Ref: core--star-slash176794
+Ref: gforth--star-slash-s176903
+Ref: gforth--star-slash-f177018
+Ref: gforth--u-star-slash177133
+Ref: core--star-slash-mod177249
+Ref: gforth--star-slash-mod-s177412
+Ref: gforth--star-slash-mod-f177584
+Ref: gforth--u-star-slash-mod177754
+Ref: gforth--ud-slash-mod178006
+Ref: double--m-star-slash178185
+Node: Two-stage integer division179428
+Ref: gforth--staged-slash-size181997
+Ref: gforth--slash-f-stage1m182117
+Ref: gforth--slash-f-stage2m182298
+Ref: gforth--mod-f-stage2m182491
+Ref: gforth--slash-mod-f-stage2m182685
+Ref: gforth--u-slash-stage1m182926
+Ref: gforth--u-slash-stage2m183107
+Ref: gforth--u-mod-stage2m183300
+Ref: gforth--u-slash-mod-stage2m183494
+Ref: gforth--staged-slash-divisor183899
+Node: Bitwise operations185244
+Ref: core--and185422
+Ref: core--or185458
+Ref: core--x-or185492
+Ref: core--invert185529
+Ref: gforth--mux185569
+Ref: core--l-shift185794
+Ref: core--r-shift185865
+Ref: gforth--ar-shift186008
+Ref: gforth--dlshift186167
+Ref: gforth--drshift186262
+Ref: gforth--darshift186422
+Ref: core--two-star186589
+Ref: core--two-slash186678
+Ref: double--d-two-star186879
+Ref: double--d-two-slash186985
+Ref: gforth--to-pow2187114
+Ref: gforth--log2187211
+Ref: gforth--pow-two-query187351
+Ref: gforth--c-t-z187492
+Ref: gforth--wrol187930
+Ref: gforth--wror188061
+Ref: gforth--lrol188193
+Ref: gforth--lror188324
+Ref: gforth--rol188456
+Ref: gforth--ror188539
+Ref: gforth--drol188623
+Ref: gforth--dror188725
+Node: Numeric comparison188828
+Ref: core--less-than189233
+Ref: gforth--less-or-equal189273
+Ref: core-ext--not-equals189324
+Ref: core--equals189370
+Ref: core--greater-than189407
+Ref: gforth--greater-or-equal189450
+Ref: core--zero-less-than189504
+Ref: gforth--zero-less-or-equal189546
+Ref: core-ext--zero-not-equals189599
+Ref: core--zero-equals189647
+Ref: core-ext--zero-greater-than189686
+Ref: gforth--zero-greater-or-equal189735
+Ref: core--u-less-than189791
+Ref: gforth--u-less-or-equal189834
+Ref: core-ext--u-greater-than189888
+Ref: gforth--u-greater-or-equal189938
+Ref: core-ext--within189995
+Ref: double--d-less-than190517
+Ref: gforth--d-less-or-equal190562
+Ref: gforth--d-not-equals190616
+Ref: double--d-equals190667
+Ref: gforth--d-greater-than190709
+Ref: gforth--d-greater-or-equal190761
+Ref: double--d-zero-less-than190818
+Ref: gforth--d-zero-less-or-equal190865
+Ref: gforth--d-zero-not-equals190921
+Ref: double--d-zero-equals190974
+Ref: gforth--d-zero-greater-than191018
+Ref: gforth--d-zero-greater-or-equal191072
+Ref: double-ext--d-u-less-than191131
+Ref: gforth--d-u-less-or-equal191185
+Ref: gforth--d-u-greater-than191244
+Ref: gforth--d-u-greater-or-equal191301
+Node: Pseudo-random number generator191363
+Ref: gforth--rnd191714
+Ref: gforth--random191798
+Ref: gforth--seed-store191871
+Node: Floating Point192020
+Ref: floating-ext--s-to-f193057
+Ref: floating--d-to-f193100
+Ref: floating-ext--f-to-s193139
+Ref: floating--f-to-d193182
+Ref: floating--f-plus193238
+Ref: floating--f-minus193281
+Ref: floating--f-star193325
+Ref: gforth--f-star-plus193368
+Ref: floating--f-slash193500
+Ref: floating--f-negate193544
+Ref: floating-ext--f-abs193591
+Ref: gforth--fcopysign193636
+Ref: floating--f-max193740
+Ref: floating--f-min193784
+Ref: floating--floor193828
+Ref: floating--f-round193958
+Ref: floating-ext--f-trunc194043
+Ref: floating-ext--f-star-star194112
+Ref: floating-ext--f-square-root194181
+Ref: floating-ext--f-e-x-p194235
+Ref: floating-ext--f-e-x-p-m-one194297
+Ref: floating-ext--f-l-n194369
+Ref: floating-ext--f-l-n-p-one194447
+Ref: floating-ext--f-log194541
+Ref: floating-ext--f-a-log194625
+Ref: gforth--f-two-star194687
+Ref: gforth--f-two-slash194759
+Ref: gforth--one-slash-f194832
+Ref: gforth--v-star194928
+Ref: gforth--faxpy195165
+Ref: floating-ext--f-sine195518
+Ref: floating-ext--f-cos195564
+Ref: floating-ext--f-sine-cos195609
+Ref: floating-ext--f-tan195691
+Ref: floating-ext--f-a-sine195736
+Ref: floating-ext--f-a-cos195785
+Ref: floating-ext--f-a-tan195833
+Ref: floating-ext--f-a-tan-two195881
+Ref: floating-ext--f-cinch196065
+Ref: floating-ext--f-cosh196113
+Ref: floating-ext--f-tan-h196160
+Ref: floating-ext--f-a-cinch196208
+Ref: floating-ext--f-a-cosh196259
+Ref: floating-ext--f-a-tan-h196309
+Ref: gforth--pi196360
+Ref: gforth--infinity196632
+Ref: gforth--inf196695
+Ref: gforth---infinity196838
+Ref: gforth---inf196903
+Ref: gforth--NaN197048
+Ref: Floating Point-Footnote-1197146
+Node: Floating-point comparisons197336
+Ref: gforth--f-tilde-rel197860
+Ref: gforth--f-tilde-abs197984
+Ref: floating-ext--f-proximate198100
+Ref: gforth--f-equals198289
+Ref: gforth--f-not-equals198335
+Ref: floating--f-less-than198386
+Ref: gforth--f-less-or-equal198433
+Ref: gforth--f-greater-than198487
+Ref: gforth--f-greater-or-equal198539
+Ref: floating--f-zero-less-than198596
+Ref: gforth--f-zero-less-or-equal198645
+Ref: gforth--f-zero-not-equals198701
+Ref: floating--f-zero-equals198754
+Ref: gforth--f-zero-greater-than198800
+Ref: gforth--f-zero-greater-or-equal198854
+Node: Stack Manipulation198913
+Node: Data stack199591
+Ref: core--drop199747
+Ref: core-ext--nip199779
+Ref: core--dupe199820
+Ref: core--over199855
+Ref: gforth--third199900
+Ref: gforth--fourth199959
+Ref: core--swap200026
+Ref: core--rote200068
+Ref: gforth--not-rote200115
+Ref: core-ext--tuck200173
+Ref: core-ext--pick200222
+Ref: core-ext--roll200341
+Ref: core--question-dupe200395
+Ref: core--two-drop200550
+Ref: gforth--two-nip200591
+Ref: core--two-dupe200648
+Ref: core--two-over200700
+Ref: core--two-swap200765
+Ref: double-ext--two-rote200824
+Ref: gforth--two-tuck200900
+Node: Floating point stack200971
+Ref: floating--f-drop201141
+Ref: gforth--f-nip201180
+Ref: floating--f-dupe201226
+Ref: floating--f-over201268
+Ref: gforth--fthird201320
+Ref: gforth--ffourth201381
+Ref: floating--f-swap201450
+Ref: floating--f-rote201499
+Ref: gforth--f-not-rote201553
+Ref: gforth--f-tuck201614
+Ref: gforth--fpick201668
+Node: Return stack201791
+Ref: core--to-r203340
+Ref: core--r-from203374
+Ref: core--r-fetch203410
+Ref: gforth--r-tick-fetch203452
+Ref: gforth--rpick203554
+Ref: gforth--rdrop203705
+Ref: core-ext--two-to-r203747
+Ref: core-ext--two-r-from203800
+Ref: core-ext--two-r-fetch203855
+Ref: gforth--two-r-drop203921
+Ref: tools-ext--n-to-r203975
+Ref: tools-ext--n-r-from204202
+Ref: gforth-experimental--f-to-r204635
+Ref: gforth-experimental--f-r-from204726
+Ref: gforth-experimental--f-r-fetch204819
+Node: Locals stack204917
+Node: Stack pointer manipulation205211
+Ref: gforth--sp-zero205496
+Ref: gforth--sp-fetch205602
+Ref: gforth--sp-store205654
+Ref: gforth--fp-zero205706
+Ref: gforth--fp-fetch205822
+Ref: gforth--fp-store205874
+Ref: gforth--rp-zero205926
+Ref: gforth--rp-fetch206034
+Ref: gforth--rp-store206080
+Ref: gforth--lp-zero206126
+Ref: gforth-internal--lp-fetch206234
+Ref: gforth-internal--lp-store206345
+Node: Memory206433
+Node: Memory model206895
+Ref: Memory model-Footnote-1209164
+Node: Dictionary allocation209346
+Ref: core--here210435
+Ref: core-ext--unused210527
+Ref: core--allot210662
+Ref: gforth--to-here211021
+Ref: core--c-comma211111
+Ref: gforth--f-comma211206
+Ref: core--comma211324
+Ref: gforth--two-comma211416
+Ref: gforth--w-comma211558
+Ref: gforth--l-comma211683
+Ref: gforth--x-comma211808
+Ref: gforth--x-d-comma211985
+Ref: gforth--a-comma212114
+Ref: gforth--mem-comma212358
+Ref: gforth--save-mem-dict212569
+Ref: core--align213291
+Ref: floating--f-align213395
+Ref: floating-ext--s-f-align213520
+Ref: floating-ext--d-f-align213659
+Ref: gforth--maxalign213798
+Node: Sections213898
+Ref: gforth--next-section216694
+Ref: gforth--previous-section216896
+Ref: gforth--extra-section217375
+Ref: gforth--dot-sections218090
+Node: Heap Allocation219311
+Ref: memory--allocate219952
+Ref: memory--free220274
+Ref: memory--resize220623
+Node: Memory blocks and heap allocation221120
+Ref: gforth--save-mem221525
+Ref: gforth-experimental--extend-mem221677
+Ref: gforth-experimental--free-mem-var221981
+Node: Growable memory buffers222418
+Ref: gforth-experimental--buffer-percent223038
+Ref: gforth-experimental--init-buffer223169
+Ref: gforth-experimental--adjust-buffer223220
+Node: Memory Access223671
+Ref: core--fetch223824
+Ref: core--store223896
+Ref: core--plus-store223969
+Ref: gforth-experimental--store-fetch224044
+Ref: gforth-experimental--plus-store-fetch224232
+Ref: core--c-fetch224442
+Ref: core--c-store224517
+Ref: core--two-fetch224593
+Ref: core--two-store224726
+Ref: floating--f-fetch224835
+Ref: floating--f-store224916
+Ref: floating-ext--s-f-fetch225005
+Ref: floating-ext--s-f-store225141
+Ref: floating-ext--d-f-fetch225274
+Ref: floating-ext--d-f-store225410
+Node: Special Memory Accesses225543
+Ref: gforth--w-fetch226814
+Ref: gforth--w-store226917
+Ref: gforth--l-fetch227007
+Ref: gforth--l-store227110
+Ref: gforth--x-fetch227200
+Ref: gforth--x-store227303
+Ref: gforth--x-d-fetch227393
+Ref: gforth--x-d-store227501
+Ref: gforth--wbe227847
+Ref: gforth--wle228010
+Ref: gforth--lbe228179
+Ref: gforth--lle228342
+Ref: gforth--xbe228511
+Ref: gforth--xle228674
+Ref: gforth--xdbe228843
+Ref: gforth--xdle229010
+Ref: gforth--c-to-s229351
+Ref: gforth--w-to-s229439
+Ref: gforth--l-to-s229528
+Ref: gforth--x-to-s229617
+Ref: gforth--xd-to-s229707
+Node: Address arithmetic229969
+Ref: core--chars232031
+Ref: core--char-plus232112
+Ref: gforth--char-minus232184
+Ref: core--cells232263
+Ref: core--cell-plus232351
+Ref: core--cell-minus232422
+Ref: gforth--cell-divide232494
+Ref: gforth--cell232630
+Ref: core--aligned232696
+Ref: floating--floats232821
+Ref: floating--float-plus232916
+Ref: gforth--float232995
+Ref: gforth--float-divide233118
+Ref: floating--f-aligned233257
+Ref: floating-ext--s-floats233392
+Ref: floating-ext--s-float-plus233532
+Ref: gforth--s-float-divide233622
+Ref: floating-ext--s-f-aligned233765
+Ref: floating-ext--d-floats233916
+Ref: floating-ext--d-float-plus234056
+Ref: gforth--d-float-divide234146
+Ref: floating-ext--d-f-aligned234289
+Ref: gforth--maxaligned234440
+Ref: gforth--star-aligned234573
+Ref: gforth--star-align234734
+Ref: gforth--waligned234834
+Ref: gforth--walign234922
+Ref: gforth--laligned234983
+Ref: gforth--lalign235081
+Ref: gforth--xaligned235155
+Ref: gforth--xalign235253
+Ref: gforth--th235449
+Ref: gforth--th-fetch235542
+Ref: gforth--th-store235624
+Ref: gforth--slash-w235905
+Ref: gforth--slash-l235981
+Ref: gforth--slash-x236057
+Ref: Address arithmetic-Footnote-1236169
+Ref: Address arithmetic-Footnote-2236215
+Node: Memory Blocks236356
+Ref: core--move237160
+Ref: string--c-move237322
+Ref: string--c-move-up237582
+Ref: core--fill237846
+Ref: core-ext--erase237929
+Ref: string--blank238010
+Ref: core-ext--pad238108
+Node: Strings and Characters238280
+Ref: Characters238441
+Node: String representations240639
+Node: Xchars and Unicode242258
+Ref: xchar--x-c-size245404
+Ref: xchar--x-size245492
+Ref: xchar-ext--x-c-fetch245641
+Ref: xchar--x-c-fetch-plus245733
+Ref: gforth-experimental--x-c-fetch-plus-query245893
+Ref: xchar--x-c-store-plus-query246386
+Ref: xchar--x-c-store246832
+Ref: xchar--x-char-plus247178
+Ref: xchar-ext--x-char-minus247320
+Ref: xchar-ext--plus-x-slash-string247476
+Ref: xchar-ext--x-backslash-string-minus247731
+Ref: xchar-ext--minus-trailing-garbage247908
+Ref: xchar-ext--x-width248552
+Ref: xchar-ext--x-c-width248720
+Ref: xchar-ext--x-hold248840
+Ref: xchar--x-c-comma249021
+Ref: gforth-experimental--invalid-char249118
+Ref: gforth--toupper249327
+Ref: Xchars and Unicode-Footnote-1249634
+Node: String and character literals249764
+Ref: core-ext-file-ext--s-backslash-quote251728
+Ref: core-file--s-quote252330
+Ref: core-xchar-ext--char253635
+Ref: core-xchar-ext--bracket-char253803
+Ref: gforth--newline254654
+Ref: core--b-l254762
+Ref: gforth--number-tab254843
+Ref: gforth--number-l-f254888
+Ref: gforth--number-c-r254932
+Ref: gforth--number-f-f254976
+Ref: gforth--number-b-s255020
+Ref: gforth--number-del255064
+Ref: gforth--number-bell255109
+Ref: gforth--number-esc255156
+Ref: gforth--number-e-o-f255201
+Node: String words255354
+Ref: string--compare255821
+Ref: gforth--str-equals256143
+Ref: gforth--str-less-than256231
+Ref: gforth--string-prefix-question256339
+Ref: gforth--string-suffix-question256469
+Ref: string--search256599
+Ref: gforth--scan256904
+Ref: gforth--scan-back257155
+Ref: gforth--skip257302
+Ref: gforth--string-split257522
+Ref: gforth-experimental--nosplit-question257905
+Ref: string--dash-trailing258142
+Ref: string--slash-string258327
+Ref: gforth--safe-slash-string258493
+Ref: gforth--insert258759
+Ref: gforth--delete258967
+Ref: gforth--cstring-to-sstring259196
+Ref: gforth--capscompare259501
+Ref: gforth--capsstring-prefix-question259912
+Ref: gforth--capssearch260120
+Ref: gforth--s-plus260381
+Ref: gforth--append260574
+Ref: gforth--to-string-execute260859
+Ref: gforth--string-t-m-p261214
+Node: $tring words261737
+Ref: gforth--string-store262868
+Ref: gforth--string-fetch263022
+Ref: gforth--string-fetch-len263109
+Ref: gforth--string-store-len263211
+Ref: gforth--string-plus-store-len263398
+Ref: gforth--string-del263592
+Ref: gforth--string-ins263707
+Ref: gforth--string-plus-store263835
+Ref: gforth--c-string-plus-store263930
+Ref: gforth--string-free264028
+Ref: gforth--string-init264136
+Ref: gforth--string-iter264252
+Ref: gforth--string-over264472
+Ref: gforth--string-exec264622
+Ref: gforth--string-dot264796
+Ref: gforth--string-slurp264871
+Ref: gforth--string-slurp-file265032
+Ref: gforth--string-plus-slurp265177
+Ref: gforth--string-plus+slurp-file265345
+Ref: gforth--string-array265497
+Ref: gforth--string-array-store265661
+Ref: gforth--string-array-plus-store265831
+Ref: gforth--string-append-array266034
+Ref: gforth--string-array-fetch266215
+Ref: gforth--string-array-num266395
+Ref: gforth--string-array-map266501
+Ref: gforth--string-array-slurp266673
+Ref: gforth--string-array-slurp-file266801
+Ref: gforth--string-array-dot266951
+Ref: gforth--string-array-free267035
+Ref: gforth--string-variable267283
+Ref: gforth--string-array-variable267417
+Node: Internationalization and localization267565
+Ref: gforth-experimental--l-quote274109
+Ref: gforth-experimental--locales274941
+Ref: gforth-experimental--native-fetch275075
+Ref: gforth-experimental--locale-fetch275244
+Ref: gforth-experimental--program275787
+Ref: gforth-experimental--default276104
+Ref: gforth-experimental--locale-csv-out276547
+Ref: gforth-experimental--locale-csv276693
+Ref: gforth-experimental--dot-locale-csv277327
+Ref: gforth-experimental--locale-store277460
+Ref: gforth-experimental--Locale-colon277628
+Node: Substitute277929
+Ref: gforth-experimental--macros-wordlist278826
+Ref: string-ext--replaces278922
+Ref: gforth-experimental--replacer-colon279096
+Ref: gforth-experimental--dot-substitute279308
+Ref: gforth-experimental--string-substitute279524
+Ref: string-ext--substitute279756
+Ref: string-ext--unescape280002
+Ref: gforth-experimental--string-unescape280300
+Node: Counted string words280467
+Ref: core--count280991
+Ref: core-ext--c-quote281325
+Ref: gforth-experimental--place281588
+Ref: gforth--string-comma281947
+Node: Control Structures282100
+Ref: Control Structures-Footnote-1282812
+Node: Selection283076
+Node: General Loops285633
+Node: Counted Loops286523
+Ref: core-ext--question-do293200
+Ref: gforth--plus-do293316
+Ref: gforth--u-plus-do293430
+Ref: gforth--bounds293547
+Ref: gforth-experimental--minus-bracket-do293782
+Ref: gforth-experimental--u-minus-bracket-do294070
+Ref: gforth--minus-do294361
+Ref: gforth--u-minus-do294476
+Ref: gforth-experimental--array-to-mem294594
+Ref: gforth-experimental--mem-plus-do294720
+Ref: gforth-experimental--mem-minus-do295019
+Ref: core--DO295331
+Ref: gforth--FOR295426
+Ref: core--LOOP295524
+Ref: core--plus-loop295861
+Ref: gforth--minus-loop295980
+Ref: gforth--NEXT296106
+Ref: core--i296216
+Ref: core--j296299
+Ref: gforth--k296410
+Ref: gforth--i-tick296545
+Ref: gforth--delta-i296644
+Ref: core--LEAVE296776
+Ref: gforth--question-leave296861
+Ref: core--unloop296976
+Ref: gforth--DONE297020
+Ref: Counted Loops-Footnote-1297634
+Node: General loops with multiple exits297673
+Node: General control structures with CASE299772
+Ref: core-ext--case302722
+Ref: core-ext--end-case302819
+Ref: gforth--next-case303144
+Ref: core-ext--of303354
+Ref: gforth--question-of303540
+Ref: core-ext--end-of303698
+Ref: gforth--cont-of303881
+Ref: General control structures with CASE-Footnote-1304219
+Node: Arbitrary control structures305928
+Ref: core--IF306690
+Ref: tools-ext--AHEAD306905
+Ref: core--THEN307046
+Ref: core--BEGIN307227
+Ref: core--UNTIL307413
+Ref: core-ext--AGAIN307619
+Ref: tools-ext--c-s-pick307784
+Ref: tools-ext--c-s-roll307885
+Ref: gforth--CS-DROP307984
+Ref: core--ELSE308634
+Ref: core--WHILE308903
+Ref: core--REPEAT309154
+Ref: gforth--ENDIF309477
+Ref: gforth--question-dupe-if309561
+Ref: gforth--question-dupe-zero-equals-if309799
+Node: Calls and returns309901
+Ref: gforth--recursive310419
+Ref: core--recurse310559
+Ref: gforth--forward311559
+Ref: gforth--dot-unresolved311824
+Ref: core--EXIT312346
+Ref: gforth--question-exit312624
+Node: Exception Handling312721
+Ref: exception--throw313057
+Ref: gforth-experimental--fast-throw313300
+Ref: gforth--exception314404
+Ref: gforth--exceptions314874
+Ref: gforth--question-errno-throw315945
+Ref: gforth--question-i-o-r316076
+Ref: exception--catch317311
+Ref: gforth-experimental--catch-nobt317639
+Ref: gforth--nothrow317785
+Ref: gforth--try319112
+Ref: gforth--endtry319219
+Ref: gforth--iferror319322
+Ref: gforth--restore321914
+Ref: gforth--endtry-iferror322079
+Ref: core-exception-ext--abort-quote323372
+Ref: core-exception-ext--abort323617
+Ref: gforth--warning-quote323859
+Ref: gforth--warnings324007
+Node: Defining Words324295
+Node: CREATE324960
+Ref: core--Create325652
+Node: Variables327066
+Ref: core--Variable328450
+Ref: gforth--AVariable328563
+Ref: double--two-variable328751
+Ref: floating--f-variable328894
+Ref: core-ext--buffer-colon329084
+Node: Constants329314
+Ref: core--Constant330306
+Ref: gforth--AConstant330383
+Ref: double--two-constant330546
+Ref: floating--f-constant330649
+Ref: Constants-Footnote-1330780
+Node: Values330892
+Ref: core-ext--Value331707
+Ref: gforth--AValue331977
+Ref: double-ext--two-value332128
+Ref: floating-ext--f-value332428
+Ref: core-ext--TO332711
+Ref: gforth--plus-TO333148
+Ref: gforth-experimental--addressable-colon334626
+Ref: gforth--addr334878
+Node: Colon Definitions335574
+Ref: core--colon336163
+Ref: core--semicolon336209
+Node: Inline Definitions336286
+Ref: gforth-experimental--inline-colon336560
+Ref: gforth-experimental--semi-inline337023
+Node: Anonymous Definitions338838
+Ref: core-ext--colon-no-name339115
+Ref: gforth--noname339532
+Ref: gforth--latestxt339770
+Node: Quotations340408
+Ref: gforth--bracket-colon341393
+Ref: gforth--semi-bracket341523
+Node: Supplying names341797
+Ref: gforth--nextname342172
+Node: User-defined Defining Words342451
+Node: User-defined defining words with colon definitions343219
+Node: User-defined defining words using CREATE345882
+Node: CREATE..DOES> applications350058
+Node: CREATE..DOES> details351463
+Ref: core--does351717
+Ref: gforth--set-does-to352952
+Ref: core--to-body354077
+Node: Advanced does> usage example355527
+Node: Words with user-defined TO etc.360058
+Ref: gforth-experimental--to-table-colon363385
+Ref: gforth-experimental--not-available364645
+Ref: gforth-experimental--to-class-colon364862
+Ref: gforth-internal--to-uvalue365134
+Ref: gforth--set-to365563
+Ref: Words with user-defined TO etc.-Footnote-1365775
+Node: User-defined compile-comma366027
+Ref: gforth--set-optimizer366339
+Ref: gforth--opt-colon366684
+Node: Creating from a prototype370347
+Ref: gforth--create-from371392
+Ref: gforth--reveal371870
+Ref: core-ext--reveal-store371988
+Ref: gforth--noname-from372207
+Ref: Creating from a prototype-Footnote-1372631
+Node: Making a word current372821
+Ref: gforth--make-latest373224
+Node: Const-does>373626
+Ref: gforth-obsolete--const-does374094
+Node: Deferred Words375293
+Ref: core-ext--Defer377199
+Ref: core-ext--IS377559
+Ref: core-ext--action-of377956
+Ref: gforth-experimental--colon-is379132
+Ref: gforth--defers379262
+Ref: gforth--preserve380074
+Ref: gforth--wrap-xt380903
+Ref: core-ext--defer-store381265
+Ref: core-ext--defer-fetch381683
+Node: Synonyms382768
+Ref: tools-ext--Synonym383413
+Ref: gforth--Alias383934
+Node: Structures384719
+Node: Standard Structures385470
+Ref: facility-ext--begin-structure387609
+Ref: facility-ext--end-structure387672
+Ref: facility-ext--c-field-colon387781
+Ref: facility-ext--field-colon387874
+Ref: gforth--two-field-colon387973
+Ref: floating-ext--f-field-colon388082
+Ref: floating-ext--s-f-field-colon388185
+Ref: floating-ext--d-f-field-colon388293
+Ref: gforth--w-field-colon388401
+Ref: gforth--l-field-colon388519
+Ref: gforth--x-field-colon388637
+Ref: facility-ext--plus-field389729
+Node: Value-Flavoured and Defer-Flavoured Fields390436
+Ref: gforth-experimental--value-colon392453
+Ref: gforth-experimental--cvalue-colon392594
+Ref: gforth-experimental--wvalue-colon392746
+Ref: gforth-experimental--lvalue-colon392901
+Ref: gforth-experimental--scvalue-colon393056
+Ref: gforth-experimental--swvalue-colon393208
+Ref: gforth-experimental--slvalue-colon393363
+Ref: gforth-experimental--two-value-colon393518
+Ref: gforth-experimental--fvalue-colon393723
+Ref: gforth-experimental--sfvalue-colon393868
+Ref: gforth-experimental--dfvalue-colon394022
+Ref: gforth-experimental--zvalue-colon394176
+Ref: gforth-experimental--dollar-value-colon394371
+Ref: gforth-experimental--value-left-bracket-right-bracket-colon395917
+Ref: gforth-experimental--dollar-value-left-bracket-right-bracket-colon396093
+Ref: gforth-experimental--defer-colon396926
+Node: Structure Extension397297
+Ref: gforth--extend-structure398840
+Ref: Structure Extension-Footnote-1399021
+Node: Gforth structs399089
+Ref: gforth--percent-align401475
+Ref: gforth--percent-alignment401590
+Ref: gforth--percent-alloc401698
+Ref: gforth--percent-allocate401887
+Ref: gforth--percent-allot402041
+Ref: gforth--cell-percent402215
+Ref: gforth--char-percent402272
+Ref: gforth--d-float-percent402329
+Ref: gforth--double-percent402391
+Ref: gforth--end-struct402511
+Ref: gforth--field402725
+Ref: gforth--float-percent403025
+Ref: gforth--s-float-percent403084
+Ref: gforth--percent-size403146
+Ref: gforth--struct403238
+Node: User-defined Stacks403342
+Ref: gforth-experimental--stack404188
+Ref: gforth-experimental--stack-colon404292
+Ref: gforth-experimental--stack-from404409
+Ref: gforth-experimental--to-stack404504
+Ref: gforth-experimental--to-back404591
+Ref: gforth-experimental--back-from404685
+Ref: gforth-experimental--plus-after404784
+Ref: gforth-experimental--minus-stack404899
+Ref: gforth-experimental--set-stack405018
+Ref: gforth-experimental--get-stack405186
+Node: Interpretation and Compilation Semantics405346
+Node: Where are interpretation semantics used?407189
+Node: Where are compilation semantics used?408334
+Node: Which semantics do existing words have?410107
+Ref: Which semantics do existing words have?-Footnote-1412714
+Node: What semantics do normal definitions have?412912
+Node: How to define immediate words414257
+Ref: core--immediate414630
+Ref: gforth--compile-only415385
+Ref: gforth--restrict417216
+Node: How to define combined words417286
+Ref: Combined words417502
+Ref: gforth--interpret-slash-compile-colon417975
+Ref: state-smartness420163
+Ref: gforth-experimental--set-compsem421608
+Ref: gforth-experimental--comp-sem-colon421714
+Ref: gforth-experimental--int-sem-colon421895
+Ref: How to define combined words-Footnote-1422377
+Ref: How to define combined words-Footnote-2422489
+Node: Tokens for Words422797
+Node: Execution token423258
+Ref: core--tick424175
+Ref: core--bracket-tick424263
+Ref: core--execute425978
+Ref: gforth--execute-exit426082
+Ref: gforth--perform426339
+Ref: gforth-experimental--bracket-noop426477
+Ref: gforth--noop426588
+Node: Name token426721
+Ref: gforth--find-name427488
+Ref: gforth--find-name-in427633
+Ref: gforth--latest427778
+Ref: gforth--latestnt427928
+Ref: gforth--to-name428066
+Ref: gforth--xt-to-name428674
+Ref: tools-ext--traverse-wordlist428879
+Ref: tools-ext--name-to-interpret429238
+Ref: tools-ext--name-to-compile429365
+Ref: tools-ext--name-to-string429512
+Ref: gforth--i-d-dot429632
+Ref: gforth--dot-i-d429723
+Ref: gforth--compile-only-question429792
+Ref: gforth--obsolete-question429904
+Ref: gforth--name-to-link430047
+Node: Compilation token432412
+Ref: gforth--bracket-comp-tick432879
+Ref: gforth--comp-tick433042
+Ref: gforth--postpone-comma433704
+Ref: Compilation token-Footnote-1434221
+Node: Compiling words434439
+Node: Literals435209
+Ref: core--left-bracket436591
+Ref: core--right-bracket436675
+Ref: core--Literal436740
+Ref: gforth--lit-comma436946
+Ref: gforth--ALiteral437133
+Ref: gforth--right-bracket-L437327
+Ref: double--two-literal437524
+Ref: gforth--two-lit-comma437764
+Ref: floating--f-literal437969
+Ref: gforth--flit-comma438192
+Ref: string--SLiteral438382
+Ref: gforth--slit-comma438679
+Ref: Literals-Footnote-1439601
+Ref: Literals-Footnote-2439736
+Node: Macros439790
+Ref: core--postpone440546
+Ref: gforth--right-bracket-bracket441354
+Ref: core-ext--compile-comma446398
+Ref: core-ext--bracket-compile448754
+Ref: gforth-experimental--in-colon-def-question449143
+Node: The Text Interpreter450805
+Ref: core--source454544
+Ref: core--to-in454709
+Ref: gforth-obsolete--t-i-b455004
+Ref: gforth-obsolete--number-t-i-b455206
+Node: Input Sources455691
+Ref: core-block--evaluate456448
+Ref: core-ext-file--source-i-d456772
+Ref: block--b-l-k457028
+Ref: core-ext--save-input457158
+Ref: core-ext--restore-input457362
+Ref: gforth-obsolete--query457967
+Node: Interpret/Compile states458228
+Ref: core-tools-ext--state459109
+Node: Interpreter Directives459777
+Ref: tools-ext--bracket-if460556
+Ref: tools-ext--bracket-else461007
+Ref: tools-ext--bracket-then461547
+Ref: gforth--bracket-end-if461686
+Ref: tools-ext--bracket-defined461776
+Ref: tools-ext--bracket-undefined461923
+Ref: gforth--bracket-if-def462075
+Ref: gforth--bracket-if-un-def462310
+Ref: gforth--bracket-question-do462554
+Ref: gforth--bracket-do462623
+Ref: gforth--bracket-loop462682
+Ref: gforth--bracket-question-plus-loop462729
+Ref: gforth--bracket-for462793
+Ref: gforth--bracket-next462840
+Ref: gforth--bracket-i462889
+Ref: gforth--int-bracket-i463178
+Ref: gforth--bracket-begin463309
+Ref: gforth--bracket-until463358
+Ref: gforth--bracket-again463412
+Ref: gforth--bracket-while463461
+Ref: gforth--bracket-repeat463515
+Ref: gforth--number-line463957
+Node: Recognizers464116
+Node: Default recognizers465850
+Ref: gforth-experimental--recs472820
+Ref: gforth-experimental--rec-name473434
+Ref: gforth-experimental--rec-local473736
+Ref: gforth-experimental--rec-scope474001
+Ref: gforth-experimental--rec-number474464
+Ref: gforth-experimental--dot--is-dcell-question474887
+Ref: gforth-experimental--rec-float475356
+Ref: gforth-experimental--rec-complex476101
+Ref: gforth-experimental--rec-string476399
+Ref: gforth-experimental--rec-to476838
+Ref: gforth-experimental--rec-dtick477229
+Ref: gforth-experimental--rec-tick477510
+Ref: gforth-experimental--rec-body477789
+Ref: gforth--rec-env478079
+Ref: gforth--rec-meta478354
+Node: Recognizer order478705
+Ref: gforth-experimental--rec-forth479023
+Ref: gforth-experimental--rec-sequence-colon479248
+Ref: gforth-experimental--get-recs480062
+Ref: gforth-experimental--set-recs480333
+Ref: gforth-experimental--rec-none481519
+Node: Defining recognizers481901
+Ref: gforth-experimental--translate-name485267
+Ref: gforth-experimental--translate-cell485504
+Ref: gforth-experimental--translate-dcell485608
+Ref: gforth-experimental--translate-float485715
+Ref: gforth-experimental--translate-complex485820
+Ref: gforth-experimental--translate-string485935
+Ref: gforth-experimental--scan-translate-string486134
+Ref: gforth-experimental--translate-env486463
+Ref: gforth-experimental--translate-to486660
+Ref: gforth-experimental--rec-filter487864
+Ref: gforth-experimental--rec-forth-nt-question488173
+Node: Defining translation tokens488350
+Ref: gforth-experimental--translate-colon489461
+Ref: Defining translation tokens-Footnote-1492504
+Node: Performing translation actions492600
+Ref: gforth-experimental--interpreting492880
+Ref: gforth-experimental--compiling493319
+Ref: gforth-experimental--postponing493750
+Ref: gforth-experimental--question-rec-found494180
+Node: Text Interpreter Hooks495035
+Ref: gforth--before-line495195
+Ref: gforth--before-word495305
+Ref: gforth--line-end-hook495415
+Node: The Input Stream495535
+Ref: core-ext-xchar-ext--parse496662
+Ref: gforth--string-parse496881
+Ref: core-ext--parse-name497125
+Ref: gforth-obsolete--parse-word497218
+Ref: gforth-obsolete--name497363
+Ref: core--word497440
+Ref: core-ext-block-ext-file-ext--refill498091
+Ref: gforth--execute-parsing499035
+Ref: gforth--execute-parsing-file499482
+Node: Word Lists499660
+Ref: search--forth-wordlist500921
+Ref: search--definitions501178
+Ref: search--get-current501326
+Ref: search--set-current501426
+Ref: gforth-experimental--in-wordlist501532
+Ref: gforth-experimental--in501791
+Ref: search--get-order502008
+Ref: search--set-order502303
+Ref: search--wordlist502713
+Ref: gforth--table502800
+Ref: gforth--cs-wordlist502891
+Ref: gforth--cs-vocabulary502969
+Ref: gforth--to-order503053
+Ref: search-ext--previous503133
+Ref: search-ext--also503220
+Ref: search-ext--Forth503445
+Ref: search-ext--Only503591
+Ref: search-ext--order503744
+Ref: gforth--dot-voc504025
+Ref: core-search--find504235
+Ref: search--search-wordlist505273
+Ref: tools--words505855
+Ref: gforth--vlist505974
+Ref: gforth--wordlist-words506049
+Ref: gforth--mwords506138
+Ref: gforth--Root506526
+Ref: gforth--Vocabulary506712
+Ref: gforth--seal506910
+Ref: gforth--vocs507074
+Ref: gforth--current507162
+Ref: gforth--context507264
+Ref: gforth--map-vocs507387
+Node: Why use word lists?507604
+Node: Wordlist and vocabulary usage510176
+Node: Number conversion512450
+Node: Base and integer decimal point513198
+Ref: gforth--base-execute514365
+Ref: core--base514520
+Ref: core-ext--hex514753
+Ref: core--decimal514879
+Ref: gforth--d-p-l515001
+Node: String to number conversion516706
+Ref: core--to-number516934
+Ref: gforth-obsolete--convert517896
+Ref: floating--to-float518057
+Ref: gforth--to-float1518931
+Node: Integer to string conversion519400
+Ref: Formatted numeric output519635
+Ref: core--less-number-sign521701
+Ref: gforth--less-less-number-sign521798
+Ref: core--number-sign522100
+Ref: core--number-sign-s522362
+Ref: core--hold522645
+Ref: core-ext--holds522841
+Ref: core--sign522989
+Ref: core--number-sign-greater523149
+Ref: gforth--number-sign-greater-greater523531
+Node: Floating-point to string conversion526270
+Ref: gforth--f-to-str-rdp526483
+Ref: gforth--f-to-buf-rdp526832
+Ref: floating--represent527165
+Node: Environmental Queries527423
+Ref: core--environment-query527843
+Ref: environment--ADDRESS-UNIT-BITS528790
+Ref: environment--MAX-CHAR528874
+Ref: environment--slash-counted-string528999
+Ref: environment--slash-hold529118
+Ref: environment--slash-pad529234
+Ref: environment--CORE529347
+Ref: environment--CORE-EXT529455
+Ref: environment--FLOORED529577
+Ref: environment--MAX-N529663
+Ref: environment--MAX-U529731
+Ref: environment--MAX-D529801
+Ref: environment--MAX-UD529868
+Ref: environment--return-stack-cells529939
+Ref: environment--stack-cells530033
+Ref: environment--floating-stack530118
+Ref: environment--number-locals530253
+Ref: environment--wordlists530353
+Ref: environment--max-float530453
+Ref: environment--XCHAR-ENCODING530584
+Ref: environment--MAX-XCHAR530901
+Ref: environment--XCHAR-MAXMEM531002
+Ref: gforth-environment--gforth533308
+Ref: gforth-environment--os-class533547
+Ref: gforth-environment--os-type533673
+Ref: gforth--environment-wordlist534336
+Ref: gforth--environment534493
+Node: Files536034
+Node: Forth source files536357
+Ref: file--include-file537732
+Ref: file--included537864
+Ref: gforth--included-question537984
+Ref: file-ext--include538371
+Ref: file-ext--required538454
+Ref: file-ext--require538733
+Ref: gforth--needs538842
+Ref: gforth--triple-backslash538963
+Ref: gforth--dot-included539041
+Ref: gforth--sourcefilename539153
+Ref: gforth--sourceline-number539510
+Node: General files539877
+Ref: file--r-o540124
+Ref: file--r-w540157
+Ref: file--w-o540190
+Ref: file--bin540223
+Ref: gforth--plus-f-mode540256
+Ref: file--open-file540963
+Ref: file--create-file541030
+Ref: file--close-file541101
+Ref: file--delete-file541156
+Ref: file-ext--rename-file541214
+Ref: file--read-file541338
+Ref: file--read-line541618
+Ref: gforth--key-file542334
+Ref: gforth--key-q-file542702
+Ref: gforth--file-eof-query543008
+Ref: file--write-file543137
+Ref: file--write-line543202
+Ref: gforth--emit-file543253
+Ref: file-ext--flush-file543314
+Ref: file-ext--file-status543373
+Ref: file--file-position543440
+Ref: file--reposition-file543504
+Ref: file--file-size543572
+Ref: file--resize-file543628
+Ref: gforth--slurp-file543688
+Ref: gforth--slurp-fid543893
+Ref: gforth--stdin544065
+Ref: gforth--stdout544161
+Ref: gforth--stderr544260
+Node: Redirection544365
+Ref: gforth--outfile-execute545142
+Ref: gforth--outfile-id545275
+Ref: gforth--infile-execute545533
+Ref: gforth--infile-id545663
+Node: Directories546317
+Ref: gforth--basename546514
+Ref: gforth--dirname546679
+Ref: gforth--open-dir547033
+Ref: gforth--read-dir547186
+Ref: gforth--close-dir547882
+Ref: gforth--match-file547984
+Ref: gforth--get-dir548265
+Ref: gforth--set-dir548545
+Ref: gforth--equals-mkdir548688
+Ref: gforth--mkdir-parents548896
+Node: Search Paths549119
+Ref: gforth--absolute-file-question550672
+Node: Source Search Paths551033
+Ref: gforth--fpath551396
+Ref: gforth--dot-fpath551437
+Ref: gforth--file-to-fpath551531
+Node: General Search Paths551951
+Ref: gforth--open-path-file552347
+Ref: gforth--file-to-path552700
+Ref: gforth--clear-path553022
+Ref: gforth--also-path553104
+Ref: gforth--dot-path553206
+Ref: gforth--path-plus553312
+Ref: gforth--path-equals553427
+Node: Blocks553984
+Ref: gforth--open-blocks559222
+Ref: gforth--use559365
+Ref: gforth--get-block-fid559442
+Ref: gforth--block-offset559623
+Ref: block--block559952
+Ref: block--buffer560259
+Ref: block--update560690
+Ref: gforth--updated-question560782
+Ref: block--save-buffers560931
+Ref: block-ext--empty-buffers561088
+Ref: block--flush561269
+Ref: block-ext--list561368
+Ref: block-ext--s-c-r561463
+Ref: block--load561603
+Ref: block-ext--thru561698
+Ref: gforth--plus-load561805
+Ref: gforth--plus-thru561935
+Ref: gforth--dash-dash-greater-than562123
+Ref: gforth--block-included562487
+Ref: Blocks-Footnote-1562877
+Node: Other I/O562976
+Node: Simple numeric output563471
+Ref: core--dot563942
+Ref: gforth--dec-dot564048
+Ref: gforth--h-dot564152
+Ref: gforth--hex-dot564275
+Ref: core--u-dot564520
+Ref: core-ext--dot-r564631
+Ref: core-ext--u-dot-r564851
+Ref: gforth--dec-dot-r565036
+Ref: double--d-dot565155
+Ref: gforth--u-d-dot565267
+Ref: double--d-dot-r565387
+Ref: gforth--u-d-dot-r565603
+Node: Floating-point output565795
+Ref: floating-ext--f-dot566188
+Ref: floating-ext--f-e-dot566308
+Ref: floating-ext--f-s-dot566444
+Ref: floating-ext--f-p-dot566564
+Ref: gforth--e-dot566739
+Ref: gforth-experimental--e-dot-p567130
+Ref: gforth-experimental--e-dot-exact567345
+Ref: floating-ext--precision568577
+Ref: floating-ext--set-precision568708
+Ref: gforth--f-dot-rdp568900
+Node: Miscellaneous output571257
+Ref: core--c-r571452
+Ref: core--space571721
+Ref: core--spaces571768
+Ref: gforth--out571817
+Ref: gforth--dot-backslash-quote572274
+Ref: core--dot-quote572433
+Ref: core-ext--dot-paren572736
+Node: Displaying characters and strings575003
+Ref: core--type575218
+Ref: xchar--x-emit575343
+Ref: core--emit575410
+Ref: gforth--typewhite575638
+Node: Terminal output575819
+Ref: facility--at-x-y576087
+Ref: gforth--at-deltaxy576216
+Ref: gforth--form576427
+Ref: facility--page576505
+Node: Color output576695
+Ref: gforth--default-color577088
+Ref: gforth--error-color577187
+Ref: gforth--error-hl-inv577281
+Ref: gforth--error-hl-ul577413
+Ref: gforth--warning-color577531
+Ref: gforth--info-color577678
+Ref: gforth--success-color577831
+Ref: gforth--input-color577935
+Ref: gforth--status-color578122
+Ref: gforth--compile-color578264
+Ref: gforth--postpone-color578408
+Ref: Color output-Footnote-1578586
+Node: Color themes578650
+Ref: gforth--light-mode579540
+Ref: gforth--dark-mode579691
+Ref: gforth--uncolored-mode579841
+Ref: gforth--magenta-input580117
+Ref: gforth--default-input580299
+Node: Single-key input580451
+Ref: core--key580764
+Ref: gforth--key-ior580833
+Ref: facility--key-question580984
+Ref: xchar--x-key581118
+Ref: xchar--x-key-query581311
+Ref: facility-ext--e-key582301
+Ref: xchar-ext--e-key-to-x-char582408
+Ref: facility-ext--e-key-to-char582596
+Ref: facility-ext--e-key-to-f-key582846
+Ref: facility-ext--e-key-question583050
+Ref: facility-ext--k-left583247
+Ref: facility-ext--k-right583283
+Ref: facility-ext--k-up583320
+Ref: facility-ext--k-down583354
+Ref: facility-ext--k-home583390
+Ref: facility-ext--k-end583438
+Ref: facility-ext--k-prior583473
+Ref: facility-ext--k-next583522
+Ref: facility-ext--k-insert583570
+Ref: facility-ext--k-delete583608
+Ref: facility-ext--k-f-1583755
+Ref: facility-ext--k-f-2583797
+Ref: facility-ext--k-f-3583839
+Ref: facility-ext--k-f-4583881
+Ref: facility-ext--k-f-5583923
+Ref: facility-ext--k-f-6583965
+Ref: facility-ext--k-f-7584007
+Ref: facility-ext--k-f-8584049
+Ref: facility-ext--k-f-9584091
+Ref: facility-ext--k-f-10584133
+Ref: facility-ext--k-f-11584177
+Ref: facility-ext--k-f-12584221
+Ref: facility-ext--k-shift-mask584413
+Ref: facility-ext--k-ctrl-mask584455
+Ref: facility-ext--k-alt-mask584496
+Ref: gforth--k-enter584734
+Ref: gforth--k-backspace584769
+Ref: gforth--k-tab584808
+Ref: gforth--k-winch584916
+Ref: gforth--k-pause585127
+Ref: gforth--k-mute585162
+Ref: gforth--k-volup585196
+Ref: gforth--k-voldown585231
+Ref: gforth--k-sel585268
+Ref: gforth--k-eof585301
+Ref: gforth--fkey-dot586541
+Ref: gforth--simple-fkey-string586737
+Node: String input from the terminal587000
+Ref: Line input and conversion587192
+Ref: core--accept587329
+Ref: gforth--edit-line587685
+Ref: gforth-obsolete--expect587834
+Ref: gforth-obsolete--span588325
+Node: Pipes588542
+Ref: gforth--open-pipe588864
+Ref: gforth--close-pipe589257
+Ref: gforth--broken-pipe-error589872
+Node: CSV reading and writing589955
+Ref: gforth-experimental--read-csv590256
+Ref: gforth-experimental--csv-separator590604
+Ref: gforth-experimental--csv-quote590793
+Ref: gforth-experimental--dot-quoted-csv590944
+Node: OS command line arguments591166
+Ref: gforth--next-arg591648
+Ref: gforth--arg592209
+Ref: gforth--shift-args592665
+Ref: gforth--argc592929
+Ref: gforth--argv593100
+Node: Locals593365
+Node: Gforth locals593722
+Node: Locals definition words598756
+Ref: local-ext--open-brace-colon599228
+Ref: local-ext--dash-dash599324
+Ref: local-ext--bar599591
+Ref: gforth--colon-close-brace599778
+Ref: gforth--open-brace599881
+Ref: gforth--close-brace600022
+Ref: local-ext--locals-bar600181
+Ref: gforth--w-colon600421
+Ref: gforth--w-caret600742
+Ref: gforth--d-colon600920
+Ref: gforth--d-caret601260
+Ref: gforth--c-colon601449
+Ref: gforth--c-caret601770
+Ref: gforth--f-colon601948
+Ref: gforth--f-caret602267
+Ref: gforth--z-colon602446
+Ref: gforth--z-caret602789
+Ref: gforth--x-t-colon602979
+Node: Where are locals visible by name?605095
+Ref: gforth--scope605571
+Ref: gforth--endscope605635
+Ref: gforth--UNREACHABLE607718
+Ref: gforth--ASSUME-LIVE611435
+Ref: Where are locals visible by name?-Footnote-1612881
+Node: How long do locals live?612980
+Node: POSTPONEing locals613434
+Node: Locals programming style615143
+Node: Locals implementation617847
+Ref: gforth-internal--fetch-local-n618547
+Ref: gforth-internal--f-fetch-local-n618679
+Ref: gforth-internal--store-local-n618817
+Ref: gforth-internal--lp-plus-n618940
+Ref: gforth-internal--lp-plus-store619075
+Ref: gforth-internal--to-l619227
+Ref: gforth-internal--f-to-l619299
+Ref: gforth-internal--common-list623118
+Ref: gforth-internal--sub-list-question623178
+Ref: gforth-internal--list-size623252
+Node: Standard Forth locals624946
+Ref: local--paren-local-paren625871
+Node: Object-oriented Forth626443
+Node: Why object-oriented programming?627248
+Node: Object-Oriented Terminology628605
+Node: Objects630462
+Node: Properties of the Objects model631605
+Node: Basic Objects Usage633394
+Node: The Objects base class635803
+Node: Creating objects636293
+Node: Object-Oriented Programming Style637087
+Node: Class Binding638083
+Node: Method conveniences640335
+Ref: Method conveniences-Footnote-1642491
+Node: Classes and Scoping642689
+Node: Dividing classes644161
+Node: Object Interfaces645413
+Node: Objects Implementation647425
+Ref: Objects Implementation-Footnote-1652284
+Node: Objects Glossary652362
+Ref: objects--bind652522
+Ref: objects--less-bind-to652621
+Ref: objects--bind-tick652745
+Ref: objects--left-bracket-bind-right-bracket652850
+Ref: objects--class653020
+Ref: objects--class--to-map653174
+Ref: objects--class-inst-size653383
+Ref: objects--class-override-store653565
+Ref: objects--class-previous653708
+Ref: objects--class-to-order653881
+Ref: objects--construct653996
+Ref: objects--current-tick654153
+Ref: objects--left-bracket-current-right-bracket654268
+Ref: objects--current-interface654448
+Ref: objects--dict-new654563
+Ref: objects--end-class654685
+Ref: objects--end-class-noname654826
+Ref: objects--end-interface654942
+Ref: objects--end-interface-noname655097
+Ref: objects--end-methods655221
+Ref: objects--exitm655371
+Ref: objects--heap-new655452
+Ref: objects--implementation655559
+Ref: objects--init-object655741
+Ref: objects--inst-value655893
+Ref: objects--inst-var656048
+Ref: objects--interface656220
+Ref: objects--m-colon656286
+Ref: objects--colon-m656415
+Ref: objects--semicolon-m656579
+Ref: objects--method656693
+Ref: objects--methods656848
+Ref: objects--object657034
+Ref: objects--overrides657101
+Ref: objects--left-bracket-parent-right-bracket657281
+Ref: objects--print657473
+Ref: objects--protected657625
+Ref: objects--public657721
+Ref: objects--selector657885
+Ref: objects--this658111
+Ref: objects--less-to-inst-to658212
+Ref: objects--left-bracket-to-inst-right-bracket658318
+Ref: objects--to-this658473
+Ref: objects--xt-new658574
+Node: OOF658698
+Node: Properties of the OOF model659385
+Node: Basic OOF Usage660437
+Node: The OOF base class662745
+Ref: oof--object-class663627
+Ref: oof--object-definitions663670
+Ref: oof--class-query663712
+Ref: oof--object-init664089
+Ref: oof--object-dispose664128
+Ref: oof--object-new664323
+Ref: oof--new-array664359
+Ref: oof--define664411
+Ref: oof--object-ptr664459
+Ref: oof--object-asptr664500
+Ref: oof--array664545
+Ref: oof--scope664816
+Ref: oof--object-super664864
+Ref: oof--object-self664959
+Ref: oof--object-bind665106
+Ref: oof--object-bound665150
+Ref: oof--object-link665204
+Ref: oof--object-is665257
+Ref: oof--tick665454
+Ref: oof--object-postpone665503
+Ref: oof--object-with665814
+Ref: oof--object-endwith665851
+Node: Class Declaration665889
+Ref: oof--var666055
+Ref: oof--ptr666144
+Ref: oof--asptr666203
+Ref: oof--defer666330
+Ref: oof--early666414
+Ref: oof--method666492
+Ref: oof--static666582
+Ref: oof--how-to666682
+Ref: oof--end-class666762
+Node: Mini-OOF666849
+Node: Basic Mini-OOF Usage667338
+Ref: mini-oof--object667760
+Ref: mini-oof---method667841
+Ref: mini-oof---var667964
+Ref: mini-oof---class668139
+Ref: mini-oof---end-class668325
+Ref: mini-oof--defines668518
+Ref: mini-oof--new668613
+Ref: mini-oof--double-colon668696
+Node: Mini-OOF Example668831
+Node: Mini-OOF Implementation670377
+Node: Mini-OOF2674429
+Ref: new--to-o674905
+Ref: new--o-restore675042
+Ref: mini-oof---rec-moof-two675290
+Ref: gforth-experimental--colon-method675845
+Node: Comparison of object models675998
+Ref: Comparison with other object models676172
+Ref: Comparison of object models-Footnote-1680624
+Node: Closures680782
+Ref: gforth--free-closure684248
+Ref: gforth--open-bracket-n-colon-l684483
+Ref: gforth--open-bracket-d-colon-l684598
+Ref: gforth--open-bracket-r-colon-l684713
+Ref: gforth--open-bracket-n-colon-d684828
+Ref: gforth--open-bracket-d-colon-d684943
+Ref: gforth--open-bracket-r-colon-d685058
+Ref: gforth--open-bracket-n-colon-h685173
+Ref: gforth--open-bracket-d-colon-h685288
+Ref: gforth--open-bracket-r-colon-h685403
+Ref: gforth--open-bracket-n-colon-h1685518
+Ref: gforth--open-bracket-d-colon-h1685635
+Ref: gforth--open-bracket-r-colon-h1685752
+Ref: gforth--start-closure687089
+Ref: gforth--close-brace-locals688037
+Ref: gforth--colon-close-brace-d688230
+Ref: gforth--colon-close-brace-h688422
+Ref: gforth--colon-close-brace-h-one688721
+Ref: gforth--colon-close-brace-x-t689037
+Ref: gforth-internal--to-addr689317
+Node: How do I read outer locals?690663
+Node: How do I write outer locals?691864
+Ref: gforth-obsolete--start-homelocation696156
+Ref: gforth-obsolete--end-homelocation696288
+Node: Regular Expressions696492
+Ref: regexp-pattern--paren-paren697650
+Ref: regexp-pattern--close-paren-close-paren697725
+Ref: regexp-cg--charclass698060
+Ref: regexp-cg--plus-char698116
+Ref: regexp-cg---char698202
+Ref: regexp-cg--dot-dot-char698281
+Ref: regexp-cg--plus-chars698386
+Ref: regexp-cg--plus-class698487
+Ref: regexp-cg---class698591
+Ref: regexp-pattern--c-question698874
+Ref: regexp-pattern---c-question698978
+Ref: regexp-pattern--backslash-d699088
+Ref: regexp-pattern--backslash-s699164
+Ref: regexp-pattern--dot-question699241
+Ref: regexp-pattern----backslash-d699334
+Ref: regexp-pattern----backslash-s699416
+Ref: regexp-pattern--backtick699498
+Ref: regexp-pattern--backtick-question699576
+Ref: regexp-pattern----backtick699635
+Ref: regexp-pattern--backslash-caret699813
+Ref: regexp-pattern--backslash-dollar699899
+Ref: regexp-pattern--str-equals-question699984
+Ref: regexp-pattern--equals-quote700131
+Ref: regexp-pattern--begin-greedy-star700286
+Ref: regexp-pattern--end-greedy-star700385
+Ref: regexp-pattern--begin-greedy-plus700478
+Ref: regexp-pattern--end-greedy-plus700576
+Ref: regexp-pattern--begin-non-greedy-star700668
+Ref: regexp-pattern--end-non-greedy-star700774
+Ref: regexp-pattern--begin-non-greedy-plus700887
+Ref: regexp-pattern--end-non-greedy-plus700992
+Ref: regexp-pattern--slash-slash701200
+Ref: regexp-pattern--begin-alternatives701301
+Ref: regexp-pattern--next-alternative701394
+Ref: regexp-pattern--end-alternatives701499
+Ref: regexp-pattern--backslash-paren701680
+Ref: regexp-pattern--backslash-close-paren701803
+Ref: regexp-pattern--backslash-zero701897
+Ref: regexp-replace--s-to-to702043
+Ref: regexp-replace--to-to702128
+Ref: regexp-replace--less-less702284
+Ref: regexp-replace--less-less-quote702420
+Ref: regexp-replace--s-slash-slash702550
+Ref: regexp-replace--slash-slash-s702639
+Ref: regexp-replace--slash-slash-o702706
+Ref: regexp-replace--slash-slash-g702809
+Ref: gforth--FORK703370
+Ref: gforth--JOIN703492
+Node: Programming Tools703684
+Node: Text interpreter status704512
+Ref: gforth--"minus-status"705866
+Ref: gforth--plus-status705971
+Node: Locating source code definitions706072
+Ref: gforth--locate707372
+Ref: gforth-internal--fancy-after-l707556
+Ref: gforth--xt-locate708589
+Ref: gforth--l709024
+Ref: gforth--n709172
+Ref: gforth--b709313
+Ref: gforth--g709454
+Ref: gforth--before-locate709696
+Ref: gforth--after-locate709799
+Ref: gforth--edit709982
+Ref: gforth--browse710127
+Node: Locating uses of a word710416
+Ref: gforth--where710637
+Ref: gforth--ww710914
+Ref: gforth--nw711269
+Ref: gforth--bw711599
+Ref: gforth--gg711942
+Ref: gforth--ll712244
+Ref: gforth--whereg712508
+Ref: gforth--short-where712741
+Ref: gforth--expand-where712838
+Ref: gforth--prepend-where712961
+Ref: gforth--unused-words713211
+Node: Locating backtrace entry source713281
+Ref: gforth--tt713869
+Ref: gforth--nt714288
+Ref: gforth--bt714617
+Node: Examining compiled code714959
+Ref: tools--see715445
+Ref: gforth--xt-see715744
+Ref: gforth--simple-see715826
+Ref: gforth--xt-simple-see715995
+Ref: gforth--simple-see-range716096
+Ref: gforth--see-code716207
+Ref: gforth--xt-see-code716857
+Ref: gforth--see-code-range716955
+Node: Examining data721977
+Ref: gforth--dot-dot-dot722205
+Ref: tools--dot-s722554
+Ref: gforth--f-dot-s722777
+Ref: gforth--f-dot-s-precision722987
+Ref: gforth--maxdepth-dot-s723158
+Ref: core--depth723571
+Ref: floating--f-depth723707
+Ref: gforth--clear-stack723834
+Ref: gforth--f-clearstack723945
+Ref: gforth--clear-stacks724040
+Ref: tools--question724163
+Ref: tools--dump724273
+Node: Forgetting words724557
+Ref: core-ext--marker724833
+Node: Debugging725887
+Ref: gforth--tilde-tilde727170
+Ref: gforth--print-debug-data727309
+Ref: gforth--print-debug-line727368
+Ref: gforth--@i{File-id}727623
+Ref: gforth--once728006
+Ref: gforth--tilde-tilde-bt728077
+Ref: gforth--tilde-tilde-one-bt728157
+Ref: gforth--question-question-question728247
+Ref: gforth--WTF-question-question728330
+Ref: gforth--store-store-FIXME-store-store728441
+Ref: gforth--replace-word728545
+Ref: gforth--tilde-tilde-Variable728645
+Ref: gforth--tilde-tilde-Value728919
+Ref: gforth--plus-ltrace729413
+Ref: gforth---ltrace729484
+Ref: gforth--number-loc729542
+Node: Assertions729657
+Ref: gforth--assert-zero730978
+Ref: gforth--assert-one731083
+Ref: gforth--assert-two731174
+Ref: gforth--assert-three731246
+Ref: gforth--assert-paren731421
+Ref: gforth--close-paren731501
+Ref: gforth--assert-level732271
+Node: Singlestep Debugger733048
+Ref: gforth--dbg735260
+Ref: gforth--break-colon735296
+Ref: gforth--break-quote735342
+Node: Code Coverage735395
+Ref: gforth-experimental--dot-coverage736967
+Ref: gforth-experimental--annotate-cov737067
+Ref: gforth--bw-cover737518
+Ref: gforth--color-cover737619
+Ref: gforth-experimental--save-cov737849
+Ref: gforth-experimental--load-cov737919
+Ref: gforth--nocov-bracket738087
+Ref: gforth--bracket-nocov738181
+Ref: gforth-experimental--cov-plus738282
+Ref: gforth-experimental--question-cov-plus738378
+Ref: gforth-experimental--cov-percent738736
+Ref: gforth-experimental--dot-cover-raw738893
+Node: Standard Report738985
+Node: Stack depth changes741377
+Node: Multitasker743377
+Node: Pthreads744042
+Node: Basic multi-tasking745024
+Ref: gforth-experimental--newtask745433
+Ref: gforth-experimental--task745565
+Ref: gforth-experimental--newtask-four745732
+Ref: gforth-experimental--stacksize746052
+Ref: gforth-experimental--stacksize-four746144
+Ref: gforth-experimental--initiate746426
+Ref: gforth-experimental--execute-task746739
+Ref: gforth-experimental--kill-task747086
+Ref: gforth-experimental--kill747161
+Ref: gforth-experimental--stop747286
+Ref: gforth-experimental--stop-ns747396
+Ref: gforth-experimental--stop-dns747511
+Ref: gforth-experimental--thread-deadline747629
+Ref: gforth-experimental--halt748046
+Ref: gforth-experimental--sleep748142
+Ref: gforth-experimental--wake748319
+Ref: gforth-experimental--restart748376
+Ref: gforth-experimental--pause748487
+Node: Task-local data748832
+Ref: gforth--User749349
+Ref: gforth--AUser749512
+Ref: gforth--uallot749653
+Ref: gforth--UValue749799
+Ref: gforth--UDefer749887
+Ref: new--up-fetch750064
+Ref: gforth-experimental--user-tick750224
+Ref: gforth-experimental--tick-s750361
+Node: Mutexes750665
+Ref: Semaphores750827
+Ref: gforth-experimental--mutex751098
+Ref: gforth-experimental--lock751223
+Ref: gforth-experimental--unlock751341
+Ref: gforth-experimental--critical-section751482
+Node: Atomic memory accesses and memory ordering751703
+Ref: Hardware operations for multi-tasking751934
+Ref: gforth-experimental--atomic-store-fetch752327
+Ref: gforth-experimental--atomic-plus-store-fetch752484
+Ref: gforth-experimental--atomic-question-store-fetch752686
+Ref: gforth-experimental--barrier753318
+Node: Message queues753474
+Ref: gforth-experimental--send-event754459
+Ref: gforth-experimental--question-events754866
+Ref: gforth-experimental--event-loop755006
+Node: Cilk755392
+Ref: cilk--cores756450
+Ref: cilk--cilk-init756730
+Ref: cilk--spawn756806
+Ref: cilk--spawn-one757076
+Ref: cilk--spawn-two757159
+Ref: cilk--cilk-sync757250
+Ref: cilk--cilk-bye757320
+Node: C Interface757374
+Node: Existing C interface libraries758570
+Node: Calling C Functions760633
+Ref: Calling C Functions-Footnote-1763210
+Node: Declaring C Functions763422
+Ref: gforth--backslash-c766837
+Ref: gforth--c-function766944
+Ref: gforth--c-value767140
+Ref: gforth--c-variable767324
+Node: Calling C function pointers767888
+Ref: gforth--c-funptr768345
+Node: Defining library interfaces769436
+Ref: gforth--c-library-name771693
+Ref: gforth--c-plus-plus--library-name771793
+Ref: gforth--c-library771924
+Ref: gforth--c-plus-plus--library772009
+Ref: gforth--end-c-library772120
+Node: C compiler and linker options772226
+Ref: Declaring OS-level libraries772432
+Ref: gforth--add-lib773313
+Ref: gforth--add-libpath773511
+Ref: gforth--add-framework773765
+Ref: gforth--add-incdir773961
+Ref: gforth--add-cflags774200
+Ref: gforth--add-ldflags774319
+Node: Callbacks774435
+Ref: gforth--c-callback775453
+Ref: gforth--c-callback-thread775721
+Ref: gforth-experimental--callback-number776475
+Node: C interface internals777300
+Node: Low-Level C Interface Words778772
+Ref: gforth--open-lib778998
+Ref: gforth--lib-sym779195
+Ref: gforth--lib-error779427
+Ref: gforth--call-c779548
+Node: Automated interface generation using SWIG779797
+Node: Migrating the C interface from earlier Gforth782164
+Node: Assembler and Code Words782864
+Node: Assembler Definitions783561
+Ref: tools-ext--assembler785266
+Ref: gforth--init-asm785399
+Ref: gforth--abi-code785487
+Ref: gforth--semicolon-abi-code785908
+Ref: gforth--end-code786480
+Ref: tools-ext--code786729
+Ref: tools-ext--semicolon-code787097
+Ref: gforth--flush-icache787384
+Node: Common Assembler791285
+Node: Common Disassembler793982
+Ref: gforth--discode794285
+Ref: gforth--disasm-two796046
+Ref: gforth--intel-syntax796286
+Ref: gforth--at-and-t-syntax796487
+Ref: gforth--disasm796704
+Ref: gforth--disasm-gdb796935
+Node: 386 Assembler797199
+Node: Alpha Assembler801638
+Node: AMD64 Assembler802600
+Node: ARM A32 assembler809750
+Ref: ARM Assembler809931
+Node: LoongArch assembler814737
+Node: MIPS assembler815585
+Node: PowerPC assembler819006
+Node: RISC-V assembler820019
+Node: Other assemblers821732
+Node: Carnal words823656
+Node: Header fields824046
+Node: Header methods827117
+Ref: gforth--dot-h-m828052
+Ref: gforth--set-execute828761
+Ref: gforth--set-to-int831772
+Ref: gforth--set-to-comp832396
+Ref: gforth--immediate-question832553
+Ref: gforth--set-name-to-string833133
+Ref: gforth--set-name-to-link833301
+Node: Threading Words833463
+Ref: gforth--threading-method835090
+Ref: gforth--to-code-address835251
+Ref: gforth-obsolete--code-address-store835364
+Ref: gforth--docol-colon835589
+Ref: gforth--docon-colon835683
+Ref: gforth--dovar-colon835775
+Ref: gforth--douser-colon835871
+Ref: gforth--dodefer-colon835970
+Ref: gforth--dofield-colon836070
+Ref: gforth-experimental--dovalue-colon836163
+Ref: gforth--dodoes-colon836509
+Ref: gforth--doabicode-colon836613
+Ref: gforth--to-does-code837080
+Ref: gforth--does-code-store837536
+Ref: gforth--to-definer837808
+Ref: gforth-obsolete--definer-store838068
+Node: Passing Commands to the OS838508
+Ref: gforth--sh838842
+Ref: gforth--system838999
+Ref: gforth--sh-get839462
+Ref: gforth--dollar-question839652
+Ref: gforth--getenv839794
+Node: Keeping track of Time840109
+Ref: facility-ext--ms840290
+Ref: gforth--ns840346
+Ref: facility-ext--time-and-date840401
+Ref: gforth--to-time-and-date840601
+Ref: gforth--utime840903
+Ref: gforth--ntime841061
+Ref: gforth--cputime841165
+Node: Miscellaneous Words841541
+Ref: core--quit841819
+Node: Error messages842126
+Node: Standard conformance846490
+Node: The Core Words849413
+Node: core-idef849773
+Node: core-ambcond856971
+Node: core-other866340
+Node: The optional Block word set867664
+Node: block-idef868065
+Node: block-ambcond868493
+Node: block-other869441
+Node: The optional Double Number word set869884
+Node: double-ambcond870196
+Node: The optional Exception word set870470
+Node: exception-idef870787
+Node: The optional Facility word set871682
+Node: facility-idef872048
+Node: facility-ambcond873226
+Node: The optional File-Access word set873625
+Node: file-idef874002
+Node: file-ambcond876804
+Node: The optional Floating-Point word set878121
+Node: floating-idef878502
+Node: floating-ambcond879820
+Node: The optional Locals word set882716
+Node: locals-idef883087
+Node: locals-ambcond883650
+Node: The optional Memory-Allocation word set884149
+Node: memory-idef884492
+Node: The optional Programming-Tools word set884957
+Node: programming-idef885361
+Node: programming-ambcond886263
+Node: The optional Search-Order word set887748
+Node: search-idef888094
+Node: search-ambcond888440
+Node: Standard vs Extensions889625
+Node: Integrating Gforth892942
+Node: Emacs and Gforth896713
+Node: Installing gforth.el898607
+Node: Emacs Tags899436
+Node: Hilighting901763
+Node: Auto-Indentation903603
+Node: Blocks Files905000
+Node: Image Files906382
+Node: Image Licensing Issues907130
+Node: Image File Background908318
+Ref: Image File Background-Footnote-1911705
+Node: Fully Relocatable Image Files911821
+Node: gforthmi912739
+Ref: gforth-experimental--tick-image916044
+Node: cross.fs917435
+Node: Non-Relocatable Image Files918145
+Ref: gforth--savesystem920675
+Node: Stack and Dictionary Sizes920719
+Node: Running Image Files921809
+Ref: gforth--hash-bang924640
+Ref: Running Image Files-Footnote-1924740
+Node: Modifying the Startup Sequence925105
+Ref: gforth--tick-cold927128
+Ref: gforth--bootmessage927336
+Ref: gforth--process-option927507
+Node: Optimizations927654
+Node: Threaded code928308
+Node: Dynamic Superinstructions934597
+Node: Static Superinstructions941224
+Node: Stack caching944379
+Node: IP-update optimization947944
+Node: Literal-based optimizations953463
+Node: Differences between the engines955261
+Node: Performance958632
+Node: Engine Construction961344
+Ref: Engine961495
+Node: Portability and Performance961840
+Ref: Portability962041
+Node: Primitives965284
+Node: Native code of primitive variants966783
+Node: Source code of primitive variants975925
+Node: Cross Compiler979364
+Node: Using the Cross Compiler979892
+Node: How the Cross Compiler Works984527
+Node: MINOS2984708
+Node: MINOS2 object framework984899
+Ref: minos---actor985218
+Ref: minos---widget985298
+Node: actor methods985363
+Ref: minos---caller-w985544
+Ref: minos---active-w985629
+Ref: minos---act-name-string985719
+Ref: minos---clicked985811
+Ref: minos---scrolled985874
+Ref: minos---touchdown985934
+Ref: minos---touchup985996
+Ref: minos---ukeyed986054
+Ref: minos---ekeyed986142
+Ref: minos---query-inside986207
+Ref: minos---focus986311
+Ref: minos---defocus986363
+Ref: minos---entered986419
+Ref: minos---left986492
+Ref: minos---show986561
+Ref: minos---hide986606
+Ref: minos---get986652
+Ref: minos---set986729
+Ref: minos---show-you986806
+Node: widget methods986859
+Ref: minos---parent-w987010
+Ref: minos---act987073
+Ref: minos---name-string987123
+Ref: minos---x987214
+Ref: minos---y987262
+Ref: minos---w987310
+Ref: minos---h987351
+Ref: minos---d987408
+Ref: minos---gap987464
+Ref: minos---baseline987512
+Ref: minos---kerning987569
+Ref: minos---raise987615
+Ref: minos---border987663
+Ref: minos---borderv987731
+Ref: minos---bordert987788
+Ref: minos---borderl987840
+Ref: minos---w-color987893
+Ref: minos---draw-init987971
+Ref: minos---draw988015
+Ref: minos---split988056
+Ref: minos---lastfit988170
+Ref: minos---hglue988235
+Ref: minos---dglue988306
+Ref: minos---vglue988390
+Ref: minos---hglue-fetch988474
+Ref: minos---dglue-fetch988564
+Ref: minos---vglue-fetch988654
+Ref: minos---xywh988744
+Ref: minos---xywhd988840
+Ref: minos---store-resize988942
+Ref: minos---store-size989020
+Ref: minos---dispose-widget989102
+Ref: minos---print-widget989161
+Ref: minos---par-split989255
+Ref: minos---resized989322
+Ref: minos---to-animate989787
+Ref: minos---color-colon990129
+Ref: minos---new-color-colon990247
+Ref: minos---text-color-colon990362
+Ref: minos---text-emoji-color-colon990532
+Ref: minos---fade-color-colon990736
+Ref: minos---text-emoji-fade-color-colon991065
+Ref: minos---re-color991447
+Ref: minos---re-text-color991577
+Ref: minos---re-emoji-color991717
+Ref: minos---re-fade-color991900
+Ref: minos---re-text-emoji-fade-color992058
+Ref: minos---vp-top992386
+Ref: minos---vp-bottom992452
+Ref: minos---vp-left992524
+Ref: minos---vp-right992592
+Ref: minos---vp-reslide992662
+Ref: minos---vp-needed992758
+Node: MINOS2 tutorial992838
+Node: Bugs993695
+Node: Origin994648
+Node: Forth-related information997804
+Node: Licenses998679
+Node: GNU Free Documentation License998965
+Node: Copying1021380
+Node: Word Index1058932
+Node: Concept Index1229547
+
+End Tag Table
+
+
+Local Variables:
+coding: utf-8
+End:
