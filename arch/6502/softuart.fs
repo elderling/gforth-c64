@@ -7,7 +7,11 @@ label a-out
         2 $ BNE,
         $0D #. LDA,         \ Map to C64 newline ($0D)
         $FFD2 JMP,
-2 $:    $61 #. CMP,         \ < 'a'?
+2 $:    $08 #. CMP,         \ Forth #bs ($08)?
+        3 $ BNE,
+        $9D #. LDA,         \ Map to C64 CRSR-LEFT ($9D)
+        $FFD2 JMP,
+3 $:    $61 #. CMP,         \ < 'a'?
         1 $ BCC,
         $7B #. CMP,         \ >= 'z'+1?
         1 $ BCS,

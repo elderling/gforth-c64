@@ -2246,7 +2246,11 @@ constant obsolete-mask
 : restrict      restrict-mask flag! ;
 : compile-only  restrict-mask flag! ;
 : obsolete      obsolete-mask flag! ;
+X has? new-cfa [IF]
 : >code-address t>cfa T @ H ;
+[ELSE]
+: >code-address T @ H ;
+[THEN]
 
 : isdoer	
 \G define a forth word as doer, this makes obviously only sense on
