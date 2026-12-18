@@ -21,9 +21,9 @@
 : ?struc      ( flag -- )       abort" unstructured " ;
 : sys?        ( sys -- )        dup 0= ?struc ;
 : >mark       ( -- sys )        here  cell allot ;
-: >resolve    ( sys -- )        here swap
+: >resolve    ( sys -- )        here over - swap
     [ has? flash [IF] ] flash! [ [ELSE] ] ! [  [THEN] ] ;
-: <resolve    ( sys -- )        , ;
+: <resolve    ( sys -- )        here - , ;
 
 : BUT       sys? swap ;                      immediate restrict
 : YET       sys? dup ;                       immediate restrict

@@ -19,11 +19,9 @@
 hex
 
 start-macros
-$10
-dup EQU ip 3 +
-dup EQU W 2 +
-dup EQU N 8 +
-drop
+$02 EQU ip
+$06 EQU W
+$08 EQU N
 
 \ Debugging stuff
 
@@ -42,18 +40,28 @@ drop
 \	a-out	JSR, 
 \ ;
 
-4 EQU XT>BODY
+2 EQU XT>BODY
+0 EQU BOT-
 end-macros
 
 UNLOCK also assembler definitions
 : back2 -2 tdp +! ;
 LOCK
 
-0 CONSTANT BOT-
+\ moved below :dodefer
 
 LABEL IP-R 0 ,
+LABEL MAIN-R 0 ,
+LABEL c64-cold
+	FF #. LDX,
+	TXS,
+	CLD,
+	MAIN-R LDA,
+	11 STA,
+	MAIN-R 1+ LDA,
+	12 STA,
 LABEL IntoForth
-	FF #. 	LDX,
+	BC #. 	LDX,
 	IP-R	LDA,
 	IP	STA,
 	IP-R 1+ LDA,
@@ -64,8 +72,9 @@ LABEL "Next"
 LABEL Next
 	'. dout
 \	.depth
-	1 #.	LDY,
-	IP ).	LDA,
+	0 #.	LDY,
+	IP )Y	LDA,
+			INY,
 	W	STA,
 	IP )Y	LDA,
 	W 1+ 	STA,	\ n points to cfa now
@@ -99,6 +108,18 @@ Code: :docol	\
 end-code
 
 Code: :docon	\
+	'1 dout
+	XT>BODY #. 	LDY,	\ put body content on stack
+	W )Y		LDA,
+			DEX, DEX,
+	BOT- ,X		STA,
+			INY,
+	W )Y		LDA,
+	BOT- 1+ ,X 	STA,			
+			Next,
+end-code
+
+Code: :doacon	\
 	'1 dout
 	XT>BODY #. 	LDY,	\ put body content on stack
 	W )Y		LDA,
@@ -144,8 +165,9 @@ Code: :dodoes
 	0 $		BCC,
 	W 1+		INC,
 0 $:
-	1 #.		LDY,	\ fetch IP from does field
-	W ).		LDA,
+	0 #.		LDY,	\ fetch IP from does field
+	W )Y		LDA,
+			INY,
 	IP		STA,
 	W )Y		LDA,
 	IP 1+		STA,		
@@ -164,6 +186,7 @@ Code: :dodefer
 	W		STA,
 	Next1		JMP,
 end-code
+0 CONSTANT BOT-
 
 require ./zero.fs
 
@@ -185,10 +208,6 @@ end-code
 code: :doesjump
 end-code
 
-require ./softuart.fs
-
-: up! up ! ;
-
 code ;s		\
 	'; dout
 			PLA,
@@ -197,6 +216,9 @@ code ;s		\
 	IP 1+		STA,
 			Next,
 end-code
+
+
+
 
 
 code execute               \ ( Addr1 ---  )
@@ -211,8 +233,9 @@ end-code
 
 code branch
 label dobranch
-	1 #.		LDY,
-	IP ).		LDA,
+	0 #.		LDY,
+	IP )Y		LDA,
+			INY,
 			CLC,
 	IP		ADC,
 			PHA,
@@ -297,6 +320,7 @@ CODE !           \
   	INX, INX, INX, INX,
 	Next,
 end-code
+
 
 CODE XOR   	
 	'x dout
@@ -620,8 +644,9 @@ end-code
 
 code lit
 			DEX, DEX,
-	1 #.		LDY,
-	IP ).		LDA,
+	0 #.		LDY,
+	IP )Y		LDA,
+			INY,
 	BOT- ,X		STA,
 	IP )Y		LDA,
 	BOT- 1+ ,X	STA,
@@ -646,8 +671,9 @@ code (find-samelen) ( u f83name1 -- u f83name2/0 )
 	1F #.		AND,
 	BOT- 2+ ,X	CMP,
 	1 $		BEQ,
-			DEY,
-	N ).		LDA,
+		0 #. LDY,
+	N )Y		LDA,
+			INY,
 			PHA,
 	N )Y		LDA,
 	N 1+		STA,
@@ -680,8 +706,9 @@ code (f83find) ( addr len f83name -- f83name|0 )
 	1F #.		AND,
 	BOT- 2+ ,X	CMP,
 	1 $		BEQ,
-			DEY,
-3 $:	N ).		LDA,	\ next word
+		0 #. LDY,
+3 $:	N )Y		LDA,	\ next word
+			INY,
 			PHA,
 	N )Y		LDA,
 	N 1+		STA,
@@ -721,7 +748,7 @@ code (f83find) ( addr len f83name -- f83name|0 )
 	13 $		BCC,
 	'z 1+ #.	CMP,
 	5 $		BCC,
-13 $:	1 #.		LDY,
+13 $:	0 #.		LDY,
 	3 $		JMP,	\ don't make case insensitive ->
 end-code
 
@@ -752,8 +779,9 @@ code (hashfind) ( addr len a_addr -- f83name|0 )
 	1F #.		AND,
 	BOT- 2+ ,X	CMP,
 	1 $		BEQ,
-			DEY,
-3 $:	W ).		LDA,	\ next word
+		0 #. LDY,
+3 $:	W )Y		LDA,	\ next word
+			INY,
 			PHA,
 	W )Y		LDA,
 	W 1+		STA,
@@ -798,7 +826,7 @@ code (hashfind) ( addr len a_addr -- f83name|0 )
 	13 $		BCC,
 	'z #.		CMP,
 	5 $		BCC,
-13 $:	1 #.		LDY,
+13 $:   0 #.		LDY,
 	3 $		JMP,	\ don't make case insensitive ->
 end-code
 [THEN]
@@ -1063,7 +1091,27 @@ code (name) ( -- adr len )
 			Next,
 end-code
 	
+: (?do)  ( #a_target nlimit nstart -- R:nlimit R:nstart )
+  2dup =
+  IF   r> swap rot >r >r
+       dup @ + >r
+  ELSE r> swap rot >r >r
+       cell+ >r
+  THEN ;
+
+: (+loop)  ( #a_target n R:nlimit R:n1 -- R:nlimit R:n2 )
+  r> swap
+  r> r> 2dup - >r
+  2 pick r@ + r@ xor 0< 0=
+  3 pick r> xor 0< 0= or
+  IF    >r + >r dup @ + >r
+  ELSE  >r >r drop cell+ >r THEN ;
+
 \ load high level primitives
 UNDEF-WORDS	include kernel/prim.fs	ALL-WORDS
 \ fill doers
 include kernel/doers.fs
+
+require ./softuart.fs
+: up! up ! ;
+

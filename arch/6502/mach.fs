@@ -31,17 +31,20 @@ false Constant bigendian
 
 : prims-include  ." Include primitives" cr s" arch/6502/prim.fs" included ;
 : asm-include    ." Include assembler" cr s" arch/6502/asm.fs" included ;
-: >boot ;
+: >boot ." Prepare booting" cr s" ' boot >body IP-R ! ' main-task >body MAIN-R !" evaluate ;
 
 >ENVIRON
 
 true SetValue ec
-true SetValue crlf
-true SetValue rom
+false SetValue crlf
+true SetValue tib0
+false SetValue rom
+$080D SetValue kernel-start
+false SetValue header
 false SetValue peephole
 false SetValue new-input     \ disables object oriented input
 
-cell 2 = [IF] 32 [ELSE] 256 [THEN] KB Constant kernel-size
+$97F3 Constant kernel-size
 
 16 KB		Constant stack-size
 15 KB 512 +	Constant fstack-size

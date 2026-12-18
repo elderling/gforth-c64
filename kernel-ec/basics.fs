@@ -28,7 +28,7 @@ hex
 
 \ labels for some code addresses
 
-\- NIL NIL AConstant NIL \ gforth
+\- NIL 0 AConstant NIL \ gforth
 
 \ Aliases
 

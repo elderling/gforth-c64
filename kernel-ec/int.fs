@@ -207,7 +207,7 @@ AVariable forth-wordlist
 : find-name ( c-addr u -- nt | 0 ) \ gforth
     \g Find the name @i{c-addr u} in the current search
     \g order. Return its @i{nt}, if found, otherwise 0.
-    forth-wordlist (f83find) ;
+    forth-wordlist @ (f83find) ;
 
 \ \ header, finding, ticks                              17dec92py
 
@@ -305,9 +305,9 @@ const Create ???  0 , 3 , char ? c, char ? c, char ? c,
 : >head-noprim ( cfa -- nt ) \ gforth  to-head-noprim
     $25 cell do ( cfa )
 	dup i - dup @ [ alias-mask lcount-mask or ] literal
-	[ 1 bits/char 3 - lshift 1 - 1 bits/char 1 - lshift or
-	-1 cells allot bigendian [IF]   c, -1 1 cells 1- times
-	[ELSE] -1 1 cells 1- times c, [THEN] ]
+	[ 1 bits/char 3 - lshift 1 - 1 bits/char 1 - lshift or -256 + ] literal
+	[ 1 bits/char 3 - lshift 1 - 1 bits/char 1 - lshift or -256 + ] literal
+	[ 1 bits/char 3 - lshift 1 - 1 bits/char 1 - lshift or -256 + ] literal
 	and ( cfa len|alias )
 	swap + cell + cfaligned over alias-mask + =
 	if ( cfa ) i - cell - unloop exit

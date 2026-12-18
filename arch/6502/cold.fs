@@ -1,24 +1,17 @@
-
 hex
 
+\ 12-byte C64 BASIC stub at $0801: "10 SYS 2061"
+080b ,          \ Next BASIC line pointer ($080B)
+000a ,          \ Line number 10
+9e c,           \ SYS token
+char 2 c, char 0 c, char 6 c, char 1 c,
+00 c,           \ End of BASIC line
+0000 ,          \ End of BASIC program (current target address is now $080D = 2061)
+
 label cpu-cold
-     FF #. LDX,
-           TXS,
-           SEI,             \ disable IRQ
-           CLD,             \ Decimal off
-02 #. LDA,
-\ LED BIT1 #. LDA,            \ LED on
-        WP STA,
-     03 #. LDA,             \ Init Port
-   WPSHD   STA,
-   WP      STA,
-   IntoForth JMP,
+    F7 #. LDX,
+          TXS,
+          CLD,             \ Decimal mode off (keep IRQs enabled for C64 KERNAL)
+    IntoForth JMP,
 end-label
 
-unlock >rom $fff6 tdp !
-lock
-	  0 , \ FFF6
-cpu-cold ,  \ FFF8 Warm-Start
-0  ,  \ FFFA IRQ
-cpu-cold ,  \ FFFC Cold-Start
-0  ,  \ FFFE NMI

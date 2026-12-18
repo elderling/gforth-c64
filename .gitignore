@@ -1,0 +1,17 @@
+*.bak
+*.fi
+*.fi-
+*.prg
+*.d64
+*.o
+*.lo
+*.la
+.libs/
+Makefile
+config.log
+config.status
+kernl*.fi*
+gforth-ditc
+gforth-fast
+gforth-ll
+gforth-itc
