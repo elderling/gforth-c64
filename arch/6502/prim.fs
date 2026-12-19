@@ -50,7 +50,17 @@ LOCK
 
 \ moved below :dodefer
 
-LABEL IP-R 0 ,
+\ PRG header: the image is a loadable .prg
+$0801 ,          \ load address
+\ BASIC stub at $0801: 10 SYS 2065
+$080B ,          \ next line pointer
+$000A ,          \ line number 10
+$9E c,           \ SYS token
+$32 c, $30 c, $36 c, $35 c,   \ "2065"
+$00 c,           \ end of line
+$0000 ,          \ end of program
+
+LABEL IP-R 0 ,   \ $080D
 LABEL MAIN-R 0 ,
 LABEL c64-cold
 	FF #. LDX,

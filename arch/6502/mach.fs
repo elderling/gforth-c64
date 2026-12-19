@@ -39,12 +39,12 @@ true SetValue ec
 false SetValue crlf
 true SetValue tib0
 false SetValue rom
-$080D SetValue kernel-start
+$07FF SetValue kernel-start \ PRG load address, 2 bytes below $0801
 false SetValue header
 false SetValue peephole
 false SetValue new-input     \ disables object oriented input
 
-$97F3 Constant kernel-size
+$9801 Constant kernel-size   \ ends at $A000
 
 16 KB		Constant stack-size
 15 KB 512 +	Constant fstack-size

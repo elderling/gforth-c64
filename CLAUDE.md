@@ -1,0 +1,73 @@
+# GForth 1.0.0 on the Commodore 64
+
+Porting GForth to the C64 (NMOS 6510): `arch/6502/` with the `kernel-ec/`
+embedded kernel. The upstream `kernel-ec` had not fully kept up with the rest
+of the 1.0.0 source; that is resolved for this project's goals.
+
+## Conserve usage
+
+The user is on a limited plan.
+
+- Start from "Key files" below. Do not survey or re-scan the repository.
+- Search within `arch/6502/`, `kernel-ec/` and `kernel/` first. Look elsewhere
+  only when an include or an error leads there.
+- The many `.fs` files in the root are mostly host GForth. Open one only when
+  needed.
+- Read the parts of a file you need, and trim long command output.
+- Don't use subagents unless asked.
+- When you learn where something lives, add one line to this file.
+
+## Build
+
+- **Do not optimize or rework the build.** `c64.sh` only has to keep working.
+  A slower build is fine. Change it only to fix a breakage or when asked.
+
+- `./c64.sh` builds `kernl-6502.fi`, `gforth-c64.prg` and `gforth-c64.d64`.
+- Tools: `x64sc` (VICE) and `c1541`, both in `~/bin`.
+
+## Key files
+
+- `arch/6502/prim.fs`: primitives, `c64-cold` entry, `ip`/`W`/`N`
+- `kernl-6502.fi` is itself a `.prg` (header in `prim.fs`, start `$07FF` in
+  `arch/6502/mach.fs`). `c64.sh` still prepends a second header.
+- `arch/6502/zero.fs`: more zero page variables, `tib0`
+- `arch/6502/softuart.fs`: console I/O through the KERNAL, PETSCII mapping
+- `arch/6502/c64file.fs`: KERNAL file primitives
+- `kernel-ec/c64io.fs`: ANS-style file words, `bload`, `bsave`, `include`
+
+## Zero page
+
+BASIC ROM's use of zero page is ignored, except for its floating point
+routines. Addresses used by the KERNAL are off limits.
+
+| Address | Use |
+|---|---|
+| `$02` | `ip` |
+| `$06` | `W` (`$05` holds the `JMP ()` opcode) |
+| `$08` | `N` scratch |
+| `$10` up | `wpshd`, `up`, `>tib`, `#tib`, `tibstack`, `>in` |
+| `$8E` down | data stack (X register) |
+| `$90`-`$FF` | KERNAL, do not touch |
+
+The source is authoritative. Open point: BASIC's floating point work area
+(about `$57`-`$70`) lies in the data stack's growth path. Check this before
+using ROM floating point.
+
+## Text and characters
+
+- **Keep generated Forth source lines within 40 columns.** This appears to be
+  a current limit. It may be addressed later.
+- The C64 uses PETSCII, not ASCII. Watch screen output and filenames.
+- Newline on the C64 is CR (13). It does not treat CR/LF as a dumb terminal
+  or printer does.
+- Filenames written with `c1541`: use lowercase.
+
+## Status
+
+Last commit work: KERNAL file I/O and `include` from disk. See `git log`.
+
+## Old session notes
+
+`gforth-c64-session.md` is a Gemini chat export of about 480 KB. **Do not read
+it whole**; search it. Its closing summary (error -14, zero page at `$58` and
+up, stack at `$BC`) is out of date.

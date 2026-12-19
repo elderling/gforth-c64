@@ -65,3 +65,5 @@ gforth-itc
 /unix/*.fsx.sed
 /unix/wayland-fsi-fixed.c
 /engine/*-ll-reg.i
+
+.claude/*
