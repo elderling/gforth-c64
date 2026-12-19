@@ -38,7 +38,8 @@ false Constant bigendian
 true SetValue ec
 false SetValue crlf
 true SetValue tib0
-false SetValue rom
+false SetValue rom          \ false: .prg with BASIC stub
+\ kernel-start and kernel-size are .prg values
 $07FF SetValue kernel-start \ PRG load address, 2 bytes below $0801
 false SetValue header
 false SetValue peephole

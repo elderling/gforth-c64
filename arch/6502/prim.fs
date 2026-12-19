@@ -50,7 +50,9 @@ LOCK
 
 \ moved below :dodefer
 
-\ PRG header: the image is a loadable .prg
+has? rom 0= [IF]
+\ PRG header: the image is a loadable .prg.
+\ A ROM image has no load address or BASIC.
 $0801 ,          \ load address
 \ BASIC stub at $0801: 10 SYS 2065
 $080B ,          \ next line pointer
@@ -59,8 +61,9 @@ $9E c,           \ SYS token
 $32 c, $30 c, $36 c, $35 c,   \ "2065"
 $00 c,           \ end of line
 $0000 ,          \ end of program
+[THEN]
 
-LABEL IP-R 0 ,   \ $080D
+LABEL IP-R 0 ,   \ $080D in a .prg
 LABEL MAIN-R 0 ,
 LABEL c64-cold
 	FF #. LDX,

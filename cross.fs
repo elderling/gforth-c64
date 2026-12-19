@@ -4110,7 +4110,9 @@ magic 7 + c!
       bl parse 2drop
   THEN
   >rom dictionary >rmem @ there
-  s" rom" X $has? IF  dictionary >rstart @ -  THEN
+  \ end address to length; relocatable images keep the old length
+  s" rom" X $has?  s" relocate" X $has? 0=  or
+  IF  dictionary >rstart @ -  THEN
   r@ write-file throw \ write image
   s" relocate" X $has? IF
       dictionary >rbm @ there 1- tcell>bit rshift 1+

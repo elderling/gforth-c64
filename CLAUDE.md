@@ -29,7 +29,7 @@ The user is on a limited plan.
 
 - `arch/6502/prim.fs`: primitives, `c64-cold` entry, `ip`/`W`/`N`
 - `kernl-6502.fi` is itself a `.prg` (header in `prim.fs`, start `$07FF` in
-  `arch/6502/mach.fs`). `c64.sh` still prepends a second header.
+  `arch/6502/mach.fs`).
 - `arch/6502/zero.fs`: more zero page variables, `tib0`
 - `arch/6502/softuart.fs`: console I/O through the KERNAL, PETSCII mapping
 - `arch/6502/c64file.fs`: KERNAL file primitives
