@@ -61,7 +61,7 @@ LABEL c64-cold
 	MAIN-R 1+ LDA,
 	12 STA,
 LABEL IntoForth
-	BC #. 	LDX,
+	8E #. 	LDX,
 	IP-R	LDA,
 	IP	STA,
 	IP-R 1+ LDA,
@@ -1113,5 +1113,7 @@ UNDEF-WORDS	include kernel/prim.fs	ALL-WORDS
 include kernel/doers.fs
 
 require ./softuart.fs
+require ./c64file.fs
+
 : up! up ! ;
 

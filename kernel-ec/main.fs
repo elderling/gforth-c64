@@ -91,6 +91,7 @@ include ./getdoers.fs
 
 \ Setup                                                13feb93py
 
+include ./c64io.fs
 include ./pass.fs                    \ pass pointers from cross to target
 
 >boot

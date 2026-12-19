@@ -1,0 +1,206 @@
+\ C64 KERNAL File I/O 6502 primitives for GForth 1.0.0 (arch/6502)
+require ./softuart.fs
+
+hex
+
+8 constant default-drive
+variable drive
+variable next-lfn
+variable inc-fid
+
+0 constant r/o
+1 constant w/o
+
+create fname-buf 40 allot
+create line-buf  82 allot
+
+\ KERNAL SETLFS ( lfn dev sa -- )
+code k-setlfs
+  BOT- 2+  ,X LDA,
+  N           STA,   \ N = dev
+  BOT-     ,X LDY,   \ Y = sa
+  BOT- 4 + ,X LDA,   \ A = lfn
+  wpshd       STX,
+  N           LDX,   \ X = dev
+  $FFBA       JSR,   \ KERNAL SETLFS
+  wpshd       LDX,
+  INX, INX, INX, INX, INX, INX,
+  Next,
+end-code
+
+\ KERNAL SETNAM ( addr u -- )
+code k-setnam
+  BOT- 2+ ,X LDA,
+  N          STA,    \ N = addr lo
+  BOT- 3 + ,X LDA,
+  N 1+       STA,    \ N+1 = addr hi
+  BOT-    ,X LDA,    \ A = len
+  wpshd      STX,
+  N          LDX,    \ X = addr lo
+  N 1+       LDY,    \ Y = addr hi
+  $FFBD      JSR,    \ KERNAL SETNAM
+  wpshd      LDX,
+  INX, INX, INX, INX,
+  Next,
+end-code
+
+\ KERNAL OPEN ( -- ior )  0 = ok, non-zero = KERNAL error code
+code k-open
+  wpshd      STX,
+  $FFC0      JSR,    \ KERNAL OPEN (Carry=1 -> error in A)
+  wpshd      LDX,
+  DEX, DEX,
+  1 $        BCS,
+  0 #.       LDA,
+1 $:
+  BOT-    ,X STA,
+  0 #.       LDA,
+  BOT- 1+ ,X STA,
+  Next,
+end-code
+
+\ KERNAL CLOSE ( lfn -- )
+code k-close
+  BOT-    ,X LDA,
+  INX, INX,
+  wpshd      STX,
+  $FFC3      JSR,    \ KERNAL CLOSE
+  wpshd      LDX,
+  Next,
+end-code
+
+\ KERNAL CHKIN ( lfn -- ior )  KERNAL CHKIN takes LFN in X
+code k-chkin
+  BOT-    ,X LDA,
+  N          STA,
+  wpshd      STX,
+  N          LDX,
+  $FFC6      JSR,    \ KERNAL CHKIN (X = lfn)
+  wpshd      LDX,
+  1 $        BCS,
+  0 #.       LDA,
+1 $:
+  BOT-    ,X STA,
+  0 #.       LDA,
+  BOT- 1+ ,X STA,
+  Next,
+end-code
+
+\ KERNAL CHKOUT ( lfn -- ior )  KERNAL CHKOUT takes LFN in X
+code k-chkout
+  BOT-    ,X LDA,
+  N          STA,
+  wpshd      STX,
+  N          LDX,
+  $FFC9      JSR,    \ KERNAL CHKOUT (X = lfn)
+  wpshd      LDX,
+  1 $        BCS,
+  0 #.       LDA,
+1 $:
+  BOT-    ,X STA,
+  0 #.       LDA,
+  BOT- 1+ ,X STA,
+  Next,
+end-code
+
+\ KERNAL CLRCHN ( -- )
+code k-clrchn
+  wpshd      STX,
+  $FFCC      JSR,    \ KERNAL CLRCHN
+  wpshd      LDX,
+  Next,
+end-code
+
+\ KERNAL CHRIN ( -- byte )
+code k-chrin
+  wpshd      STX,
+  $FFCF      JSR,    \ KERNAL CHRIN
+  wpshd      LDX,
+  DEX, DEX,
+  BOT-    ,X STA,
+  0 #.       LDA,
+  BOT- 1+ ,X STA,
+  Next,
+end-code
+
+\ KERNAL CHROUT ( byte -- )
+code k-chrout
+  BOT-    ,X LDA,
+  INX, INX,
+  wpshd      STX,
+  $FFD2      JSR,    \ KERNAL CHROUT
+  wpshd      LDX,
+  Next,
+end-code
+
+\ KERNAL READST ( -- status )
+code k-readst
+  wpshd      STX,
+  $FFB7      JSR,    \ KERNAL READST
+  wpshd      LDX,
+  DEX, DEX,
+  BOT-    ,X STA,
+  0 #.       LDA,
+  BOT- 1+ ,X STA,
+  Next,
+end-code
+
+\ KERNAL LOAD ( addr verify -- end-addr ior )  verify: 0=load, 1=verify
+code k-load
+  BOT-    ,X LDA,    \ A = verify flag
+  N          STA,
+  BOT- 2+ ,X LDA,    \ X = load addr lo
+  N 1+       STA,
+  BOT- 3 + ,X LDA,   \ Y = load addr hi
+  N 2+       STA,
+  wpshd      STX,
+  N          LDA,
+  N 1+       LDX,
+  N 2+       LDY,
+  $FFD5      JSR,    \ KERNAL LOAD -> Carry=1 err in A, Carry=0 end in X/Y
+  N 1+       STX,
+  N 2+       STY,
+  wpshd      LDX,
+  1 $        BCS,
+  N 1+       LDA,
+  BOT- 2+ ,X STA,
+  N 2+       LDA,
+  BOT- 3 + ,X STA,
+  0 #.       LDA,
+  BOT-    ,X STA,
+  BOT- 1+ ,X STA,
+  Next,
+1 $:
+  BOT-    ,X STA,
+  0 #.       LDA,
+  BOT- 1+ ,X STA,
+  Next,
+end-code
+
+\ KERNAL SAVE ( start-addr end-addr -- ior )
+code k-save
+  BOT- 2+ ,X LDA,    \ start lo -> ZP $08
+  $08        STA,
+  BOT- 3 + ,X LDA,   \ start hi -> ZP $09
+  $09        STA,
+  BOT-    ,X LDA,    \ end lo -> X
+  N          STA,
+  BOT- 1+ ,X LDA,    \ end hi -> Y
+  N 1+       STA,
+  INX, INX,
+  wpshd      STX,
+  $08 #.     LDA,    \ ZP pointer address ($08)
+  N          LDX,
+  N 1+       LDY,
+  $FFD8      JSR,    \ KERNAL SAVE
+  wpshd      LDX,
+  1 $        BCS,
+  0 #.       LDA,
+1 $:
+  BOT-    ,X STA,
+  0 #.       LDA,
+  BOT- 1+ ,X STA,
+  Next,
+end-code
+
+decimal
