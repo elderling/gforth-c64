@@ -34,6 +34,7 @@ The user is on a limited plan.
 - `arch/6502/softuart.fs`: console I/O through the KERNAL, PETSCII mapping
 - `arch/6502/c64file.fs`: KERNAL file primitives
 - `kernel-ec/c64io.fs`: ANS-style file words, `bload`, `bsave`, `include`
+- Line limits: `/line` in `kernel-ec/vars.fs` (keyboard), `included` in `c64io.fs` (files)
 
 ## Zero page
 
