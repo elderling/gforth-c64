@@ -35,6 +35,8 @@ The user is on a limited plan.
 - `arch/6502/c64file.fs`: KERNAL file primitives
 - `kernel-ec/c64io.fs`: ANS-style file words, `bload`, `bsave`, `include`
 - Line limits: `/line` in `kernel-ec/vars.fs` (keyboard), `included` in `c64io.fs` (files)
+- Word set: include list in `kernel-ec/main.fs`, feature flags in `arch/6502/mach.fs`; `/ mod` aliases are only in `kernel/main.fs`
+- Embedded-kernel traps: cross `interpret/compile:` and `field` words are broken on this target; use `:` definitions
 
 ## Zero page
 

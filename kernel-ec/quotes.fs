@@ -43,38 +43,14 @@ require ./vars.fs
     postpone if [char] " parse postpone cliteral postpone c(abort")
     postpone then ; immediate restrict
 
-\ create s"-buffer /line chars allot
-has? compiler 0= 
-[IF] : s" [ELSE] :noname [THEN]
-	[char] " parse
-[ has? OS [IF] ]
-    save-mem
-[ [THEN] ]
-;
-\    	/line min >r s"-buffer r@ cmove
-\    	s"-buffer r> ;
-has? compiler [IF]
-:noname [char] " parse postpone SLiteral ;
-interpret/compile: S" ( compilation 'ccc"' -- ; run-time -- c-addr u )	\ core,file	s-quote
-  \G Compilation: Parse a string @i{ccc} delimited by a @code{"}
-  \G (double quote). At run-time, return the length, @i{u}, and the
-  \G start address, @i{c-addr} of the string. Interpretation: parse
-  \G the string as before, and return @i{c-addr}, @i{u}. Gforth
-  \G @code{allocate}s the string. The resulting memory leak is usually
-  \G not a problem; the exception is if you create strings containing
-  \G @code{S"} and @code{evaluate} them; then the leak is not bounded
-  \G by the size of the interpreted files and you may want to
-  \G @code{free} the strings.  ANS Forth only guarantees one buffer of
-  \G 80 characters, so in standard programs you should assume that the
-  \G string lives only until the next @code{s"}.
-[THEN]
+\ State-smart: the cross compiler's interpret/compile: words
+\ do not dispatch on STATE in this embedded kernel.
+: S" ( compilation 'ccc"' -- ; run-time -- c-addr u ) \ core,file s-quote
+    [char] " parse
+    state @ IF  postpone SLiteral  THEN ; immediate
 
-:noname    [char] " parse type ;
-:noname    [char] " parse postpone sLiteral postpone type ;
-interpret/compile: ." ( compilation 'ccc"' -- ; run-time -- )  \ core	dot-quote
-  \G Compilation: Parse a string @i{ccc} delimited by a " (double
-  \G quote). At run-time, display the string. Interpretation semantics
-  \G for this word are undefined in ANS Forth. Gforth's interpretation
-  \G semantics are to display the string. This is the simplest way to
-  \G display a string from within a definition; see examples below.
+: ." ( compilation 'ccc"' -- ; run-time -- )  \ core dot-quote
+    [char] " parse
+    state @ IF  postpone SLiteral postpone type  ELSE  type  THEN ; immediate
+
 

@@ -315,7 +315,8 @@ const Create ???  0 , 3 , char ? c, char ? c, char ? c,
 	cell +loop
     drop ??? ( wouldn't 0 be better? ) ;
 
-cell% 2* 0 0 field >body ( xt -- a_addr ) \ core to-body
+: >body ( xt -- a_addr ) cell+ ; \ core to-body
+\ Not a FIELD: cross.fs stores no offset for it here.
 \G Get the address of the body of the word represented by @i{xt} (the
 \G address of the word's data field).
 drop drop
