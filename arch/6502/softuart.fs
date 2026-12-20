@@ -20,10 +20,23 @@ label a-out
         RTS,
 end-label
 
+\ KERNAL cursor blink, C64/VIC-20 addresses:
+\ $CC enable (0=blink), $CD countdown,
+\ $CF 1=character currently reversed
 label a-in
+        0 #. LDA,
+        CC STA,             \ cursor on
 0 $:    $FFE4 JSR,          \ C64 KERNAL GETIN
         0 #. CMP,
         0 $ BEQ,
+        1 #. LDX,
+        CD STX,             \ next phase at next IRQ
+3 $:    CLI,
+        SEI,
+        CF LDX,             \ wait until un-reversed
+        3 $ BNE,
+        CC INC,             \ cursor off
+        CLI,
         $14 #. CMP,         \ C64 DEL key?
         2 $ BNE,
         $08 #. LDA,         \ Map to Forth #bs ($08)
