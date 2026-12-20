@@ -123,6 +123,18 @@ code k-chrin
   Next,
 end-code
 
+\ KERNAL GETIN ( -- byte )  0 = no key
+code k-getin
+  wpshd      STX,
+  $FFE4      JSR,    \ KERNAL GETIN
+  wpshd      LDX,
+  DEX, DEX,
+  BOT-    ,X STA,
+  0 #.       LDA,
+  BOT- 1+ ,X STA,
+  Next,
+end-code
+
 \ KERNAL CHROUT ( byte -- )
 code k-chrout
   BOT-    ,X LDA,
