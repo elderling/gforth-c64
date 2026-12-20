@@ -23,7 +23,7 @@ end-label
 \ KERNAL cursor blink, C64/VIC-20 addresses:
 \ $CC enable (0=blink), $CD countdown,
 \ $CF 1=character currently reversed
-label a-in
+label a-raw-in
         0 #. LDA,
         CC STA,             \ cursor on
 0 $:    $FFE4 JSR,          \ C64 KERNAL GETIN
@@ -37,6 +37,11 @@ label a-in
         3 $ BNE,
         CC INC,             \ cursor off
         CLI,
+        RTS,
+end-label
+
+label a-in
+        a-raw-in JSR,
         $14 #. CMP,         \ C64 DEL key?
         2 $ BNE,
         $08 #. LDA,         \ Map to Forth #bs ($08)
@@ -49,7 +54,7 @@ label a-in
 1 $:    RTS,
 end-label
 
-Code (emit)
+Code ascii-emit
         BOT- ,X         LDA,
                         INX, INX,
         wpshd           STX,
@@ -58,7 +63,16 @@ Code (emit)
                         Next,
 end-code
 
-Code (key)
+Code raw-emit
+        BOT- ,X         LDA,
+                        INX, INX,
+        wpshd           STX,
+        $FFD2           JSR,
+        wpshd           LDX,
+                        Next,
+end-code
+
+Code ascii-key
         wpshd           STX,
         a-in            JSR,
         wpshd           LDX,
@@ -69,6 +83,25 @@ Code (key)
                         Next,
 end-code
 
+Code raw-key
+        wpshd           STX,
+        a-raw-in        JSR,
+        wpshd           LDX,
+                        DEX, DEX,
+        BOT- ,X         STA,
+        0 #.            LDA,
+        BOT- 1+ ,X      STA,
+                        Next,
+end-code
+
 : (key?) -1 ;
-: emit (emit) ;
-: key  (key) ;
+defer emit
+defer key
+' ascii-emit is emit
+' ascii-key is key
+: ascii-mode
+  ['] ascii-emit is emit
+  ['] ascii-key is key ;
+: petscii-mode
+  ['] raw-emit is emit
+  ['] raw-key is key ;

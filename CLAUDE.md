@@ -31,7 +31,7 @@ The user is on a limited plan.
 - `kernl-6502.fi` is itself a `.prg` (header in `prim.fs`, start `$07FF` in
   `arch/6502/mach.fs`).
 - `arch/6502/zero.fs`: more zero page variables, `tib0`
-- `arch/6502/softuart.fs`: console I/O through the KERNAL, PETSCII mapping
+- `arch/6502/softuart.fs`: console I/O through the KERNAL, PETSCII mapping; `emit`/`key` are `defer`s (`ascii-mode`, `petscii-mode`)
 - `arch/6502/c64file.fs`: KERNAL file primitives
 - `kernel-ec/c64io.fs`: ANS-style file words, `bload`, `bsave`, `include`
 - `kernel-ec/c64dos.fs`: `dos` shell (drive status, directory, commands, `t:` viewer). `CHKIN` hangs on an absent device; probe with `CHKOUT`

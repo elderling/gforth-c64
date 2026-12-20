@@ -69,6 +69,8 @@ LABEL c64-cold
 	FF #. LDX,
 	TXS,
 	CLD,
+	0E #. LDA,
+	FFD2 JSR,	\ lowercase charset
 	MAIN-R LDA,
 	11 STA,
 	MAIN-R 1+ LDA,
