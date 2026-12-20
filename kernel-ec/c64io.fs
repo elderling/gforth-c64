@@ -50,19 +50,17 @@ Variable eof-lfn  Variable rd-lfn
     then
     k-chrin
     k-readst if
-      dup 32 < over 126 > or if
+      dup 10 = if
         drop
       else
-        dup 65 >= over 90 <= and if 32 or then
         2 pick r@ + c! r> 1+ >r
       then
       rd-lfn @ eof-lfn !
       k-clrchn 2drop r> dup 0<> 0 exit
     then
-    dup 13 = over 10 = or if
+    dup 10 = if
       drop k-clrchn 2drop r> -1 0 exit
     then
-    dup 65 >= over 90 <= and if 32 or then
     2 pick r@ + c!
     r> 1+ >r
   repeat
@@ -72,15 +70,13 @@ Variable eof-lfn  Variable rd-lfn
   k-chkout dup if nip nip exit then drop
   0 ?do
     dup i + c@
-    dup 10 = if drop 13 then
-    dup 97 >= over 122 <= and if 223 and then
     k-chrout
   loop
   drop k-clrchn 0 ;
 
 : write-line ( c-addr u fileid -- ior )
   dup >r write-file dup if r> drop exit then drop
-  13 r> k-chkout drop k-chrout k-clrchn 0 ;
+  10 r> k-chkout drop k-chrout k-clrchn 0 ;
 
 : bload ( addr c-addr u -- end-addr ior )
   >petscii-name
