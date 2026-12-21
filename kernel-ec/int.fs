@@ -60,6 +60,18 @@ Defer source ( -- c-addr u ) \ core
     over  swap r>  scan >r
     over - dup r> IF 1+ THEN  >in +! ;
 
+\ word, from unused.fs (not in the build); new-input is off here.
+\ The counted string goes at HERE, with a trailing blank.
+
+: sword ( char -- addr len ) \ gforth-internal s-word
+    source 2dup >r >r >in @ over min /string
+    rot dup bl = IF  drop (parse-white)  ELSE  (word)  THEN
+    2dup + r> - 1+ r> min >in ! ;
+
+: word ( char "<chars>ccc<char>" -- c-addr ) \ core
+    sword dup word-pno-size u>= IF  -18 throw  THEN
+    here place  bl here count + c!  here ;
+
 \ name                                                 13feb93py
 
 [IFUNDEF] (name) \ name might be a primitive
