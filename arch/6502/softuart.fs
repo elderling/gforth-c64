@@ -2,22 +2,56 @@ require ./zero.fs
 
 hex
 
+\ ASCII control/graphic table for $7B-$7E:
+\ { ($B3), | ($A5), } ($AB), ~ ($B1)
+label a-sym
+        $B3 c, $A5 c, $AB c, $B1 c,
+end-label
+
+\ ASCII in A -> PETSCII to CHROUT. Controls:
+\ LF/CR newline, BS left, FF clear; others and
+\ bytes >= $7F are ignored.
 label a-out
-        $0A #. CMP,         \ Forth #lf ($0A)?
-        2 $ BNE,
-        $0D #. LDA,         \ Map to C64 newline ($0D)
-        $FFD2 JMP,
-2 $:    $08 #. CMP,         \ Forth #bs ($08)?
-        3 $ BNE,
-        $9D #. LDA,         \ Map to C64 CRSR-LEFT ($9D)
-        $FFD2 JMP,
-3 $:    $61 #. CMP,         \ < 'a'?
-        1 $ BCC,
-        $7B #. CMP,         \ >= 'z'+1?
-        1 $ BCS,
-        $DF #. AND,         \ Convert ASCII a-z ($61-$7A) to PETSCII A-Z ($41-$5A)
-1 $:    $FFD2 JSR,          \ C64 KERNAL CHROUT
+        $20 #. CMP,
+        0 $ BCS,
+        $0A #. CMP,
+        1 $ BEQ,
+        $0D #. CMP,
+        1 $ BEQ,
+        $08 #. CMP,
+        2 $ BEQ,
+        $0C #. CMP,
+        3 $ BEQ,
         RTS,
+1 $:    $0D #. LDA,         \ newline
+        $FFD2 JMP,
+2 $:    $9D #. LDA,         \ CRSR-LEFT
+        $FFD2 JMP,
+3 $:    $93 #. LDA,         \ clear screen
+        $FFD2 JMP,
+0 $:    $7F #. CMP,
+        4 $ BCC,
+        RTS,
+4 $:    $41 #. CMP,
+        9 $ BCC,            \ unchanged
+        $5B #. CMP,
+        5 $ BCC,            \ A-Z
+        $60 #. CMP,
+        6 $ BEQ,            \ grave
+        9 $ BCC,            \ [ \ ] ^ _
+        $7B #. CMP,
+        7 $ BCC,            \ a-z
+        SEC,
+        $7B #. SBC,
+        TAY,
+        a-sym ,Y LDA,
+        $FFD2 JMP,
+5 $:    $80 #. ORA,         \ A-Z -> $C1-$DA
+        $FFD2 JMP,
+6 $:    $AD #. LDA,         \ grave
+        $FFD2 JMP,
+7 $:    $DF #. AND,         \ a-z -> $41-$5A
+9 $:    $FFD2 JMP,
 end-label
 
 \ KERNAL cursor blink, C64/VIC-20 addresses:
@@ -48,9 +82,15 @@ label a-in
         RTS,
 2 $:    $41 #. CMP,         \ < 'A'?
         1 $ BCC,
-        $5B #. CMP,         \ >= 'Z'+1?
+        $5B #. CMP,
+        3 $ BCC,            \ $41-$5A -> a-z
+        $C1 #. CMP,
+        1 $ BCC,
+        $DB #. CMP,
         1 $ BCS,
-        $20 #. ORA,         \ Convert PETSCII A-Z ($41-$5A) to ASCII a-z ($61-$7A)
+        $7F #. AND,         \ $C1-$DA -> A-Z
+        RTS,
+3 $:    $20 #. ORA,
 1 $:    RTS,
 end-label
 
@@ -99,9 +139,4 @@ defer emit
 defer key
 ' ascii-emit is emit
 ' ascii-key is key
-: ascii-mode
-  ['] ascii-emit is emit
-  ['] ascii-key is key ;
-: petscii-mode
-  ['] raw-emit is emit
-  ['] raw-key is key ;
+: page 0C emit ;
