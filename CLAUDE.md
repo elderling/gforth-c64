@@ -35,7 +35,7 @@ The user is on a limited plan.
 - `arch/6502/c64file.fs`: KERNAL file primitives
 - `kernel-ec/c64io.fs`: ANS-style file words, `bload`, `bsave`, `include`
 - `kernel-ec/c64dos.fs`: `dos` shell (drive status, directory, commands, `t:` viewer). `CHKIN` hangs on an absent device; probe with `CHKOUT`
-- Fed line editor port: `../Fed/fed64.fs` (`fed64.cbm` = CR copy for disk, loaded with `include fed`)
+- Fed line editor port: `../Fed/fed64.fs`
 - Line limits: `/line` in `kernel-ec/vars.fs` (keyboard), `included` in `c64io.fs` (files)
 - Word set: include list in `kernel-ec/main.fs`, feature flags in `arch/6502/mach.fs`; `/ mod` aliases are only in `kernel/main.fs`
 - Embedded-kernel traps: cross `interpret/compile:` and `field` words are broken on this target; use `:` definitions
@@ -60,11 +60,12 @@ using ROM floating point.
 
 ## Text and characters
 
-- **Keep generated Forth source lines within 40 columns.** This appears to be
-  a current limit. It may be addressed later.
-- The C64 uses PETSCII, not ASCII. Watch screen output and filenames.
-- Newline on the C64 is CR (13). It does not treat CR/LF as a dumb terminal
-  or printer does.
+- Forth source files loaded by `include` are ASCII with LF line ends
+  (`read-line` splits on 10; `write-line` writes 10).
+- File line length and `include` depth limits, and why, are
+  commented at `file-line` / `file-depth` in `arch/6502/mach.fs`.
+- Put the reasons for decisions in source comments, not here.
+- The console is the KERNAL: PETSCII, and RETURN gives CR (13).
 - Filenames written with `c1541`: use lowercase.
 
 ## Status
@@ -87,3 +88,4 @@ up, stack at `$BC`) is out of date.
 - "Artifact" from the user means the SE sense (a build product such as `kernl-6502.fi`), not a claude.ai page
 - Next work: see "Next step" in `GOALS.md`. Word set ratings are in `inventory/words.tsv`
 - Headless VICE: `~/opt/vice-headless/bin/x64sc`. Drive it with `tmux`; Ctrl-C breaks into the monitor
+- `test/c64/loadtest.py`: source-loading checks in headless VICE (about 10 minutes)

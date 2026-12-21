@@ -12,7 +12,17 @@ variable inc-fid
 1 constant w/o
 
 create fname-buf 64 allot
-create line-buf  82 allot
+has? file-line constant /file-line
+\ The loader (kernel-ec/c64io.fs) keeps one
+\ line buffer per nesting level, indexed
+\ by depth, so an outer file's current
+\ line is not overwritten by an inner
+\ include. Both sizes come from mach.fs.
+has? file-depth constant /file-depth
+\ One buffer per INCLUDED level, each
+\ with 2 extra, as READ-LINE requires
+create line-buf
+has? file-line 2 + has? file-depth * allot
 
 \ KERNAL SETLFS ( lfn dev sa -- )
 code k-setlfs

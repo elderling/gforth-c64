@@ -27,6 +27,12 @@ The base kernel must still boot on a stock C64 + 1541.
 REU-backed overlays/paging for any big program, not only the
 compiler.
 
+## Known deviations from Forth 2012
+
+- Include nesting is 3, not the standard's 8 (drive limit). Reasons
+  and the reopen alternative are in the comment at `file-depth`,
+  `arch/6502/mach.fs`. Line limits are documented there too.
+
 ## Next step
 
 Inventory done 2026-12-21 (tables in `inventory/`). Not tested

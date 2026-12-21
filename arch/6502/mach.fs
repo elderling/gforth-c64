@@ -39,6 +39,42 @@ true SetValue ec
 false SetValue crlf
 true SetValue tib0
 false SetValue rom          \ false: .prg with BASIC stub
+\ --- Limits on loading source files ---
+\ Both are DefaultValue, so a custom
+\ kernel can set them before this file.
+\
+\ file-line: longest line INCLUDED reads,
+\ in characters. Forth 2012 11.3.5 says
+\ at least 128, so that is the default.
+\ A longer line is silently split in two.
+\ The keyboard line is separate: /line in
+\ kernel-ec/vars.fs (80, the standard's
+\ minimum for the terminal buffer).
+\ Costs file-line+2 bytes per level.
+128 DefaultValue file-line
+\
+\ file-depth: how deeply INCLUDED nests.
+\ Forth 2012 11.3.3 requires at least 8,
+\ so 3 is a KNOWN DEVIATION, kept because
+\ every file stays open while its
+\ includes run and a 1541 (and, we
+\ believe, other Commodore drives) holds
+\ only 3 sequential files open. (SD2IEC
+\ is unknown.) Past 3, the drive refuses
+\ the OPEN. Raising this value alone
+\ does nothing on such drives.
+\ To reach 8 one could close the
+\ outermost file when the drive's limit
+\ is hit and, on return to it, reopen it
+\ by name and skip the lines already
+\ read. That needs a per-level name
+\ (64 bytes) and state table, about
+\ 1.6 KB in all. We judged it not worth
+\ it: our test files nest 3 deep, and
+\ the kernel can be loaded from a flat
+\ list of files. 11.4.1.1 only asks that
+\ the limit be documented, as here.
+3 DefaultValue file-depth
 \ kernel-start and kernel-size are .prg values
 $07FF SetValue kernel-start \ PRG load address, 2 bytes below $0801
 false SetValue header

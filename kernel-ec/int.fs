@@ -186,11 +186,18 @@ const Create bases   0A , 10 ,   2 ,   0A ,
 
 \ \ Comments ( \ \G
 
+\ Called when ( finds no ) ; the file
+\ loader overrides it.
+Defer (unclosed)
+: (paren-eol) ( -- ) ;
+' (paren-eol) IS (unclosed)
+
 : ( ( compilation 'ccc<close-paren>' -- ; run-time -- ) \ thisone- core,file	paren
     \G ** this will not get annotated. The alias in glocals.fs will instead **
     \G It does not work to use "wordset-" prefix since this file is glossed
     \G by cross.fs which doesn't have the same functionalty as makedoc.fs
-    [char] ) parse 2drop ; immediate
+    [char] ) parse + source + =
+    if (unclosed) then ; immediate
 
 : \ ( compilation 'ccc<newline>' -- ; run-time -- ) \ thisone- core-ext,block-ext backslash
     \G ** this will not get annotated. The alias in glocals.fs will instead ** 

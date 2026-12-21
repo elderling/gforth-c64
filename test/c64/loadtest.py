@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Check how the C64 build loads source, in headless VICE.
+
+Run from the project root after ./c64.sh:
+    python3 test/c64/loadtest.py [name ...]
+Needs tmux, c1541 and a headless x64sc (set X64SC to override).
+Each case gets a fresh boot. Test files are generated here
+because several depend on exact bytes (TAB, CR, no final LF).
+"""
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+X64SC = os.environ.get(
+    "X64SC", os.path.expanduser("~/opt/vice-headless/bin/x64sc"))
+
+
+def pad(a, b, n):
+    return a + " " * (n - len(a) - len(b)) + b + "\n"
+
+
+NAME = "n" * 30
+
+# Shared file, printed by cases that include it.
+B = "22 .\n"
+# Extra files that cases may include.
+MORE = {
+    "l2": "include l3\n2 .\n",
+    "l3": "3 .\n",
+    "m2": "include m3\n2 .\n",
+    "m3": "include b\n3 .\n",
+    "p": "( open\n1 .\n",
+    "deep": "include m2\n",
+    "bad": "1 drop\nnosuchword\n",
+    "many": "include b\n" * 16 + "99 .\n",
+}
+D = ".\n"
+
+# name: (source, expected output, keyboard commands or None)
+# A source of None means the case only uses keyboard commands.
+CASES = {
+    "len128": (pad("111", "222 + .", 128), "333", None),
+    "nest": ("include b\n88 .\n", "22 88", None),
+    "missing": ("include nothere\n77 .\n", "#-38", None),
+    "reinc": (None, "22", ["include b"] * 16),
+    "recover": ("nosuchword\n", "22",
+                ["include recover", "include b"]),
+    "paren": ("( one\ntwo )\n5 .\n", "5", None),
+    "bslash": ("\\ 9 .\n7 .\n", "7", None),
+    "tab": ("1\t2 + .\n", "3", None),
+    "crlf": ("1 2 + .\r\n4 .\r\n", "3 4", None),
+    "cronly": ("1 2 + .\r4 .\r", "3 4", None),
+    "noeol": ("5 .", "5", None),
+    "empty": ("\n\n6 .\n", "6", None),
+    "multidef": (": t\n 1\n 2 + . ;\nt\n", "3", None),
+    "eval": (': t s" 4 ." evaluate ;\nt 5 .\n', "4 5", None),
+    "squote": ('s" abc" type\n', "abc", None),
+    "squote2": ('s" abc" s" xyz" type type\n', "xyzabc", None),
+    "squote80": ('s" ' + "a" * 80 + '" nip .\n', "80", None),
+    "name31": (f": {NAME}a 1 . ;\n: {NAME}b 2 . ;\n{NAME}a\n",
+               "1", None),
+    "hold34": (": t 0 0 <# 34 0 do 88 hold loop\n"
+               " #> nip . ;\nt\n", "34", None),
+    "pad84": (": t pad 84 88 fill\n pad 83 + c@ . ;\nt\n",
+              "88", None),
+    "dstack32": ("".join(f"{i}\n" for i in range(1, 33))
+                 + "depth .\n: s 31 0 do + loop ; s .\n",
+                 "32 528", None),
+    "rstack24": (": t\n" + "".join(f" {i} >r\n" for i in range(1, 25))
+                 + " 0\n" + " r> +\n" * 24 + " . ;\nt\n",
+                 "300", None),
+    "depth0": (None, "0", ["depth ."]),
+    "depthfile": ("depth .\n", "0", None),
+    "nofile": (None, "#-38", ["include nothere"]),
+    "openfail": (None, "-1", [
+        's" nothere" r/o open-file 0<> . drop']),
+    "depthafter": (None, "22 0", ["include b depth ."]),
+    "passarg": (None, "5", ["5 include d"]),
+    "nest3": ("include l2\n1 .\n", "3 2 1", None),
+    "nest4": ("include m2\n1 .\n",
+              "?nested too deeply", None),
+    "nestlast": ("include l3", "3", None),
+    "nestmany": ("include many\n88 .\n",
+                 "22 " * 16 + "99 88", None),
+    "nesterr": ("include bad\n",
+                "?line 2: nosuchword line 1: include bad", None),
+    "afterdeep": (None, "22 3 2",
+                  ["include deep", "include m2"]),
+    "parenin": ("include p\n7 .\n", "7", None),
+    "parenclose": ("( a\n b ) 5 .\n( c ) 6 .\n", "5 6", None),
+    "pareneval": (': t s" ( x" evaluate ;\nt\n8 .\n', "8", None),
+    "parencolon": (": t ( a\n -- ) 4 . ;\nt\n", "4", None),
+    "bracketif": ("0 [if]\n1 .\n[then]\n2 .\n", "2", None),
+}
+
+
+def tmux(sock, *args):
+    return subprocess.run(["tmux", "-S", sock, *args], check=True,
+                          capture_output=True, text=True).stdout
+
+
+def screen(sock):
+    """Break into the monitor and return the C64 screen as text."""
+    tmux(sock, "send-keys", "-t", "v", "C-c")
+    time.sleep(0.5)
+    tmux(sock, "clear-history", "-t", "v")
+    tmux(sock, "send-keys", "-t", "v", "screen", "Enter")
+    time.sleep(1)
+    out = tmux(sock, "capture-pane", "-p", "-t", "v", "-S", "-100")
+    # Blank rows lose their trailing spaces, so those are optional.
+    rows = re.findall(r"^\*C:[0-9a-f]{4}(?:  (.*))?$", out, re.M)
+    return "".join(r.ljust(40)[:40] for r in rows[-25:]).lower()
+
+
+def resume(sock, seconds):
+    tmux(sock, "send-keys", "-t", "v", "x", "Enter")
+    time.sleep(seconds)
+
+
+def run(name, work):
+    source, want, cmds = CASES[name]
+    disk = os.path.join(work, name + ".d64")
+    shutil.copy("gforth-c64.d64", disk)
+    files = {"b": B, "d": D, **MORE}
+    if source is not None:
+        files[name] = source
+    for fname, text in files.items():
+        path = os.path.join(work, fname + ".fs")
+        with open(path, "w", newline="") as f:
+            f.write(text)
+        subprocess.run(["c1541", disk, "-write", path, fname + ",s"],
+                       check=True, capture_output=True)
+    cmds = cmds or ["include " + name]
+    sock = os.path.join(work, name + ".sock")
+    tmux(sock, "new", "-d", "-s", "v", "-x", "100", "-y", "500",
+         f"{X64SC} -config {work}/vicerc +sound -warp "
+         f"-autostart {disk}")
+    try:
+        time.sleep(8)
+        for _ in range(10):
+            if "license" in screen(sock):
+                break
+            resume(sock, 3)
+        else:
+            return "BOOT FAILED"
+        for cmd in cmds:
+            tmux(sock, "send-keys", "-t", "v",
+                 f"keybuf {cmd}\\x0d", "Enter")
+            time.sleep(0.3)
+            resume(sock, 3)
+            text = screen(sock)
+        resume(sock, 3)
+        text = screen(sock)
+    finally:
+        subprocess.run(["tmux", "-S", sock, "kill-server"])
+    # One command: keep everything, including "line N:" reports.
+    cut = text.partition if len(cmds) == 1 else text.rpartition
+    got = cut(cmds[-1])[2]
+    return " ".join(got.split())
+
+
+def main():
+    failed = 0
+    with tempfile.TemporaryDirectory() as work:
+        for name in sys.argv[1:] or CASES:
+            got = run(name, work)
+            want = CASES[name][1]
+            if want[0] in "#?":  # output must contain this
+                ok = want.lstrip("?") in got
+            else:
+                ok = got.removesuffix("ok").strip() == want
+            failed += not ok
+            print(f"{'pass' if ok else 'FAIL'}  {name:10} "
+                  f"want [{want}] got [{got}]", flush=True)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

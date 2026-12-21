@@ -44,9 +44,61 @@ decimal
 : drive@ ( -- dev )
   drive @ dup 8 < over 15 > or if drop default-drive dup drive ! then ;
 
+\ The KERNAL gives no way to ask for a free
+\ logical file number, so read its table.
+\ A file number doubles as the drive
+\ channel, so two open files must differ.
+: lfn-slot ( lfn -- index | -1 )
+  \ KERNAL file table: count $98,
+  \ logical file numbers at $259
+  -1 swap 152 c@ 0 ?do
+    dup 601 i + c@ = if nip i swap then
+  loop drop ;
+
+\ Skip numbers still in use.
 : alloc-lfn ( -- lfn )
-  next-lfn @ dup 2 < over 14 > or if drop 2 then
-  dup 1+ dup 14 > if drop 2 then next-lfn ! ;
+  begin
+    next-lfn @ dup 2 < over 14 > or
+    if drop 2 then
+    dup 1+ next-lfn !
+    dup lfn-slot 0< 0=
+  while drop repeat ;
+
+\ OPEN of a missing file SUCCEEDS on the
+\ KERNAL side; only the drive's error
+\ channel (15) reports it. So after each
+\ OPEN we read channel 15.
+\ Closing channel 15 closes EVERY open
+\ file on a 1541, so it is opened once
+\ and left open. (Words in c64dos.fs that
+\ close it would break a file being
+\ included; they are not meant to be
+\ used from inside one.) Reopened only if
+\ the drive number has changed.
+: cmd-open ( -- )
+  15 lfn-slot dup 0< 0= if
+    611 + c@ drive@ = if exit then
+    15 k-close
+  else drop then
+  15 drive@ 15 k-setlfs
+  fname-buf 0 k-setnam k-open drop ;
+
+: drive-digit ( -- n ) k-chrin 48 - ;
+
+\ 0, or a THROW code: -38 (non-existent
+\ file, drive error 62) or -37 (any other
+\ drive error of 20 or more).
+: drive-ior ( -- ior )
+  cmd-open
+  0 144 c!
+  15 k-chkin ?dup if drop -37 exit then
+  drive-digit 10 * drive-digit +
+  begin
+    k-chrin 13 = k-readst 0<> or
+  until
+  k-clrchn
+  dup 20 < if drop 0 exit then
+  62 = if -38 else -37 then ;
 
 \ The device's status is not kept between reads, so
 \ read-line must remember which file reached the end.
@@ -57,7 +109,9 @@ Variable eof-lfn  Variable rd-lfn
   alloc-lfn dup eof-lfn @ = if 0 eof-lfn ! then dup drive@
   r> 0= if over else 1 then k-setlfs
   rot rot k-setnam
-  dup k-open dup if nip 0 swap else drop 0 then ;
+  0 144 c!
+  k-open if -37 else drive-ior then
+  dup if swap k-close 0 swap then ;
 
 : create-file ( c-addr u fam -- fileid ior )
   drop w/o open-file ;
@@ -125,23 +179,79 @@ Variable eof-lfn  Variable rd-lfn
 
 Variable inc-line
 Variable inc-len
+Variable inc-depth
+Variable inc-paren  \ in a ( comment
 
-: included ( c-addr u -- )
-  r/o open-file if drop exit then
-  inc-fid !  0 inc-line !
+\ State per nesting level lives on the
+\ return stack (see INCLUDED), the line
+\ buffer per level in line-buf.
+
+: inc-buf ( -- addr )
+  inc-depth @ 1-
+  /file-line 2 + * line-buf + ;
+
+\ Forth 2012 lets ( span lines in a file.
+\ ( itself only calls this when it finds
+\ no ) on the line. We say "in a file"
+\ by checking that the source is inside
+\ line-buf, so ( in an EVALUATEd string
+\ or typed at the keyboard stays on one
+\ line. inc-eval then skips lines until
+\ one has the ).
+: paren-open ( -- )
+  source drop line-buf -
+  /file-line 2 + /file-depth * u<
+  if -1 inc-paren ! then ;
+' paren-open IS (unclosed)
+
+: inc-eval ( c-addr u -- )
+  inc-paren @ if
+    [char] ) scan
+    dup 0= if 2drop exit then
+    1 /string  0 inc-paren !
+  then
+  eval-line ;
+
+: (included) ( -- )
   begin
-    line-buf 80 inc-fid @ read-line
-    if drop inc-fid @ close-file drop exit then
+    inc-buf /file-line 1+
+    inc-fid @ read-line throw
   while
-    dup inc-len !  1 inc-line +!
-    line-buf swap ['] eval-line catch
-    ?dup if
-      cr ." line " inc-line @ 0 .r ." : "
-      line-buf inc-len @ type
-      inc-fid @ close-file drop  throw
-    then
-  repeat
-  drop inc-fid @ close-file drop ;
+    inc-len !  1 inc-line +!
+    inc-buf inc-len @ inc-eval
+  repeat drop ;
+
+\ Each level saves the loader's variables
+\ on the return stack, runs its file with
+\ CATCH, and restores them, so an error
+\ unwinds every level and each prints
+\ its own "line N:" report.
+\ eof-lfn is saved too: it names the one
+\ file that reached its end, and an
+\ inner file would overwrite it.
+\ The file stays open while its lines run,
+\ which is what limits depth (see
+\ file-depth in arch/6502/mach.fs).
+: included ( c-addr u -- )
+  inc-depth @ /file-depth =
+  abort" include nested too deeply"
+  r/o open-file throw
+  inc-fid @ >r  inc-line @ >r
+  inc-len @ >r  inc-paren @ >r
+  eof-lfn @ >r
+  inc-fid !  0 inc-line !
+  0 inc-paren !  1 inc-depth +!
+  ['] (included) catch
+  dup if
+    cr ." line " inc-line @ 0 .r ." : "
+    inc-buf inc-len @ type
+  then
+  inc-fid @ close-file drop
+  -1 inc-depth +!
+  r> eof-lfn !  r> inc-paren !
+  r> inc-len !  r> inc-line !
+  r> inc-fid !
+  throw ;
 
 : include ( "filename" -- )
   parse-name included ;
