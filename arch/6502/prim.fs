@@ -552,13 +552,14 @@ end-code
 
 code =                         \ ( N1 N2 --- F1 )
                 0 #. LDY,
-         BOT-     ,X LDA,       \ N1 = N2    F1 = 0001
+         BOT-     ,X LDA,       \ N1 = N2    F1 = FFFF
          BOT- 2+  ,X CMP,       \ N1 >< N2   F1 = 0000
 1 $                  BNE,
          BOT- 1+  ,X LDA,
          BOT- 3 + ,X CMP,
 1 $                  BNE,
-                     INY,
+                     DEY,       \ true is all bits set (-1), not 1:
+                                \ Y=1 here once gave $0101
 1 $:     BOT- 2+  ,X STY,
          BOT- 3 + ,X STY,
                 INX, INX,
