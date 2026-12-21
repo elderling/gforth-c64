@@ -54,3 +54,17 @@ require ./vars.fs
     state @ IF  postpone SLiteral postpone type  ELSE  type  THEN ; immediate
 
 
+
+\ Core-ext words from extend.fs, which is not in the embedded kernel.
+\ State-smart for the same reason as S" above (C" is compile-only).
+: .( ( compilation&interpretation 'ccc<close-paren>' -- ) \ core-ext dot-paren
+    [char] ) parse type ; immediate
+
+: C" ( compilation "ccc<quote>" -- ; run-time -- c-addr ) \ core-ext c-quote
+    [char] " parse dup 255 u> -18 and throw postpone CLiteral
+    ; immediate restrict
+
+\ comp' leaves w xt here; w is the xt to compile for both normal and
+\ immediate words, so it is dropped-to, as in extend.fs.
+: [compile] ( compilation "name" -- ; run-time ? -- ? ) \ core-ext bracket-compile
+    comp' drop compile, ; immediate

@@ -53,7 +53,7 @@ Chunks of the 17 missing High words, in order:
 
 1. DONE `kernel-ec/main.fs`: `/ MOD /MOD */ */MOD` (floored aliases).
    Tested with coretest DIVIDE. Found and fixed `=` returning 257.
-2. `extend.fs`: `.( C" [COMPILE]` (look for tests in `coreext.fs`)
+2. DONE `kernel-ec/quotes.fs`: `.( C" [COMPILE]` (colon defs; extend.fs is not in the build). Tested: loadtest cases dotparen, cquote, cquote100, bcompile.
 3. `unused.fs`: `WORD`
 4. `hash.fs`: `ERASE`
 5. `kernel/input.fs`: `SAVE-INPUT RESTORE-INPUT`
