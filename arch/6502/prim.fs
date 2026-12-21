@@ -19,6 +19,9 @@
 hex
 
 start-macros
+\ Zero page addresses. The full map and
+\ the reasons are in arch/6502/zero.fs;
+\ keep these three in step with it.
 $02 EQU ip
 $06 EQU W
 $08 EQU N
@@ -66,23 +69,24 @@ $0000 ,          \ end of program
 LABEL IP-R 0 ,   \ $080D in a .prg
 LABEL MAIN-R 0 ,
 LABEL c64-cold
-	FF #. LDX,
-	TXS,
+	FF #. LDX,	\ return stack = whole
+	TXS,		\ hardware stack page
 	CLD,
 	0E #. LDA,
 	FFD2 JSR,	\ lowercase charset
 	MAIN-R LDA,
-	11 STA,
+	11 STA,		\ $11/$12 = up (zero.fs)
 	MAIN-R 1+ LDA,
 	12 STA,
 LABEL IntoForth
-	8E #. 	LDX,
+	8E #. 	LDX,	\ data stack pointer, grows
+			\ down from $8E (see zero.fs)
 	IP-R	LDA,
 	IP	STA,
 	IP-R 1+ LDA,
 	IP 1+	STA,
-	6C #.	LDA,
-	W 1-	STA,
+	6C #.	LDA,	\ JMP () opcode at $05,
+	W 1-	STA,	\ just below W (zero.fs)
 LABEL "Next"
 LABEL Next
 	'. dout

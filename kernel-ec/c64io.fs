@@ -46,6 +46,13 @@ decimal
 
 \ The KERNAL gives no way to ask for a free
 \ logical file number, so read its table.
+\ Raw KERNAL locations used in this file
+\ (the only ones we read or write, besides
+\ the documented JSR entry points):
+\   $90 =144  ST, the I/O status byte
+\   $98 =152  number of open files
+\   $0259=601 logical file numbers (10 slots)
+\   $0263=611 device numbers, same slots
 \ A file number doubles as the drive
 \ channel, so two open files must differ.
 : lfn-slot ( lfn -- index | -1 )
@@ -77,7 +84,7 @@ decimal
 \ the drive number has changed.
 : cmd-open ( -- )
   15 lfn-slot dup 0< 0= if
-    611 + c@ drive@ = if exit then
+    611 + c@ drive@ = if exit then  \ $0263
     15 k-close
   else drop then
   15 drive@ 15 k-setlfs
@@ -90,7 +97,7 @@ decimal
 \ drive error of 20 or more).
 : drive-ior ( -- ior )
   cmd-open
-  0 144 c!
+  0 144 c!  \ clear ST ($90)
   15 k-chkin ?dup if drop -37 exit then
   drive-digit 10 * drive-digit +
   begin
@@ -109,7 +116,7 @@ Variable eof-lfn  Variable rd-lfn
   alloc-lfn dup eof-lfn @ = if 0 eof-lfn ! then dup drive@
   r> 0= if over else 1 then k-setlfs
   rot rot k-setnam
-  0 144 c!
+  0 144 c!  \ clear ST ($90)
   k-open if -37 else drive-ior then
   dup if swap k-close 0 swap then ;
 

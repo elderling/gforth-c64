@@ -42,21 +42,11 @@ The user is on a limited plan.
 
 ## Zero page
 
-BASIC ROM's use of zero page is ignored, except for its floating point
-routines. Addresses used by the KERNAL are off limits.
-
-| Address | Use |
-|---|---|
-| `$02` | `ip` |
-| `$06` | `W` (`$05` holds the `JMP ()` opcode) |
-| `$08` | `N` scratch |
-| `$10` up | `wpshd`, `up`, `>tib`, `#tib`, `tibstack`, `>in` |
-| `$8E` down | data stack (X register) |
-| `$90`-`$FF` | KERNAL, do not touch |
-
-The source is authoritative. Open point: BASIC's floating point work area
-(about `$57`-`$70`) lies in the data stack's growth path. Check this before
-using ROM floating point.
+The authoritative map, with the risks (data stack vs BASIC floating point,
+the shared hardware stack), is the comment at the top of
+`arch/6502/zero.fs`. Read it before touching any address below `$100`, and
+update it there, not here. KERNAL zero page (`$90`-`$FF`) is off limits;
+BASIC's other zero page use is ignored.
 
 ## Text and characters
 

@@ -167,6 +167,8 @@ code k-readst
   Next,
 end-code
 
+\ N, N+1, N+2 ($08-$0A, zero.fs) are scratch
+\ here, only for the length of this word.
 \ KERNAL LOAD ( addr verify -- end-addr ior )  verify: 0=load, 1=verify
 code k-load
   BOT-    ,X LDA,    \ A = verify flag
@@ -199,6 +201,9 @@ code k-load
   Next,
 end-code
 
+\ The KERNAL SAVE call takes the address of a
+\ zero page pointer to the start address. We
+\ use $08/$09, which is N (zero.fs).
 \ KERNAL SAVE ( start-addr end-addr -- ior )
 code k-save
   BOT- 2+ ,X LDA,    \ start lo -> ZP $08

@@ -9,7 +9,7 @@ decimal
 create dos-buf 80 allot
 
 : dos-open ( c-addr u lfn sa -- ior )
-  0 $90 c!  \ OPEN may not clear ST
+  0 $90 c!  \ clear ST; OPEN may not
   >r drive@ r> k-setlfs
   >petscii-name k-setnam k-open ;
 
@@ -21,7 +21,7 @@ create dos-buf 80 allot
 
 : dos-status ( -- )
   0 0 15 15 dos-open drop
-  0 $90 c!
+  0 $90 c!  \ clear ST ($90)
   \ CHKIN hangs if there is no device,
   \ so probe with CHKOUT first.
   15 k-chkout if no-dev else
@@ -45,7 +45,8 @@ create dos-buf 80 allot
   dos-send 15 dos-done ;
 
 \ Space pauses, RUN/STOP aborts.
-\ $C6 = count of keys waiting
+\ $C6 = count of keys waiting (keyboard
+\ buffer length, KERNAL zero page)
 : dos-stop? ( lfn -- flag )
   198 c@ 0= if drop 0 exit then
   k-clrchn k-getin
