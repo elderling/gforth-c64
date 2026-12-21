@@ -86,3 +86,4 @@ up, stack at `$BC`) is out of date.
 - `inventory/words.tsv`: Forth 2012 words; `in_build` came from walking the header chain in `kernl-6502.fi` (link(2) LE, count `$80|len`, name). Built by a one-off script, not kept
 - "Artifact" from the user means the SE sense (a build product such as `kernl-6502.fi`), not a claude.ai page
 - Next work: see "Next step" in `GOALS.md`. Word set ratings are in `inventory/words.tsv`
+- Headless VICE: `~/opt/vice-headless/bin/x64sc`. Drive it with `tmux`; Ctrl-C breaks into the monitor

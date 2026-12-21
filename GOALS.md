@@ -40,3 +40,5 @@ in VICE; `in_build` means only that the name is in the image.
 
 Then: Medium word sets (space is tight, so likely loaded from
 disk), REU words, overlay design. `history` waits for REU.
+
+Parked items, not goals: `DEFERRED.md` (read only if asked).
