@@ -37,12 +37,33 @@ MORE = {
     "deep": "include m2\n",
     "bad": "1 drop\nnosuchword\n",
     "many": "include b\n" * 16 + "99 .\n",
+    "int-tester": open("test/int-tester.fs").read(),
 }
 D = ".\n"
+
+
+def coretest_slice(heading):
+    """int-tester.fs plus one coretest.fs section and the constants it uses.
+
+    Built from the real files so nothing is copied by hand. TESTING is
+    redefined quietly, as ttester does when VERBOSE is off.
+    """
+    lines = open("test/coretest.fs").read().split("\n")
+    const = [ln for ln in lines if re.search(
+        r"CONSTANT (0S|1S|MAX-UINT|MAX-INT|MIN-INT|MID-UINT\+?1?"
+        r"|<FALSE>|<TRUE>)\s*$", ln)]
+    start = next(i for i, ln in enumerate(lines)
+                 if ln.startswith("TESTING " + heading))
+    end = next(i for i in range(start + 1, len(lines))
+               if lines[i].startswith("TESTING "))
+    return ("include int-tester\n: testing source >in ! drop ;\n"
+            + "\n".join(const) + "\n"
+            + "\n".join(lines[start:end]) + "\n.errors\n")
 
 # name: (source, expected output, keyboard commands or None)
 # A source of None means the case only uses keyboard commands.
 CASES = {
+    "divide": (coretest_slice("DIVIDE"), "errors: 0", None),
     "len128": (pad("111", "222 + .", 128), "333", None),
     "nest": ("include b\n88 .\n", "22 88", None),
     "missing": ("include nothere\n77 .\n", "#-38", None),
@@ -155,6 +176,12 @@ def run(name, work):
             text = screen(sock)
         resume(sock, 3)
         text = screen(sock)
+        # Long cases (e.g. divide) are still running: wait for the output.
+        for _ in range(40):
+            if want.lstrip("#?") in text.partition(cmds[-1])[2]:
+                break
+            resume(sock, 3)
+            text = screen(sock)
     finally:
         subprocess.run(["tmux", "-S", sock, "kill-server"])
     # One command: keep everything, including "line N:" reports.
