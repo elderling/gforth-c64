@@ -55,7 +55,7 @@ Chunks of the 17 missing High words, in order:
    Tested with coretest DIVIDE. Found and fixed `=` returning 257.
 2. DONE `kernel-ec/quotes.fs`: `.( C" [COMPILE]` (colon defs; extend.fs is not in the build). Tested: loadtest cases dotparen, cquote, cquote100, bcompile.
 3. DONE (uncommitted, awaiting review) `kernel-ec/int.fs`: `WORD` and `SWORD`, copied from unused.fs minus new-input. Tested: loadtest cases word, wordq.
-4. `hash.fs`: `ERASE`
+4. DONE (uncommitted, awaiting review) `kernel-ec/basics.fs`: `ERASE` (`0 fill`, from hash.fs). Tested: loadtest cases erase, erase0.
 5. `kernel/input.fs`: `SAVE-INPUT RESTORE-INPUT`
 6. `marker.fs`: `MARKER`
 7. `compat/defer.fs`: `ACTION-OF`

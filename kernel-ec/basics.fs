@@ -123,6 +123,11 @@ has? ec has? primcentric 0= and [IF]
     \G @code{?do}.
     over + swap ;
 
+: erase ( addr u -- ) \ core-ext
+    \G Clear all bits in @i{u} aus starting at @i{addr}. From hash.fs,
+    \G which is not in the build.
+    0 fill ;
+
 \ (word)                                               22feb93py
 
 : scan   ( addr1 n1 char -- addr2 n2 ) \ gforth

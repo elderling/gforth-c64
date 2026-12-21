@@ -88,6 +88,10 @@ CASES = {
              "104 5 32 0", None),
     "wordq": (': t [char] " word count swap c@ ;\nt bye" . .\n',
               "98 3", None),
+    "erase": (": t pad 8 88 fill pad 2 + 3 erase\n"
+              " 8 0 do pad i + c@ . loop ;\nt\n",
+              "88 88 0 0 0 88 88 88", None),
+    "erase0": ("pad 1 88 fill pad 0 erase pad c@ .\n", "88", None),
     "squote": ('s" abc" type\n', "abc", None),
     "squote2": ('s" abc" s" xyz" type type\n', "xyzabc", None),
     "squote80": ('s" ' + "a" * 80 + '" nip .\n', "80", None),
