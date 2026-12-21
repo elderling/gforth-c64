@@ -1,3 +1,20 @@
+# Gforth for the Commodore 64 (fork)
+
+This is a personal fork of Gforth 1.0.0 that targets the Commodore 64
+(`arch/6502/`, `kernel-ec/`; build with `./c64.sh`). Notes:
+
+- It is a hobby project. Changes are tested on the C64 (VICE) only, and
+  only for the words that were changed. Host Gforth is not regression
+  tested, and upstream is not tracked or merged.
+- Refactoring is done where it helps the C64 build, so expect drift
+  from upstream. Changes are kept in separate commits so
+  `git log` shows what differs from the 1.0.0 import.
+- Licence is unchanged (GPL, see COPYING); upstream headers are kept.
+- Pull requests and forks are welcome, but no response is promised.
+- Goals and next steps: `GOALS.md`.
+
+The upstream README follows.
+
 # Gforth README
 
 [![Build Status Travis](https://travis-ci.org/forthy42/gforth.png?branch=master)](https://travis-ci.org/forthy42/gforth)
