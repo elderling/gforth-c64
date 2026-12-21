@@ -67,3 +67,4 @@ gforth-itc
 /engine/*-ll-reg.i
 
 .claude/*
+__pycache__/
