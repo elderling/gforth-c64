@@ -63,6 +63,7 @@ label a-raw-in
 0 $:    $FFE4 JSR,          \ C64 KERNAL GETIN
         0 #. CMP,
         0 $ BEQ,
+        $028D LDY,          \ SHFLAG: 2 = C= held
         1 #. LDX,
         CD STX,             \ next phase at next IRQ
 3 $:    CLI,
@@ -80,7 +81,39 @@ label a-in
         2 $ BNE,
         $08 #. LDA,         \ Map to Forth #bs ($08)
         RTS,
-2 $:    $41 #. CMP,         \ < 'A'?
+\ GEOS 2.0 chords, aliases for ASCII punctuation
+2 $:    $DC #. CMP,         \ C= -
+        4 $ BNE,
+        $5F #. LDA,         \ _
+        RTS,
+4 $:    $DF #. CMP,         \ C= *
+        5 $ BNE,
+        $7E #. LDA,         \ ~
+        RTS,
+5 $:    $A4 #. CMP,         \ C= @
+        6 $ BNE,
+        $60 #. LDA,         \ `
+        RTS,
+6 $:    $DE #. CMP,         \ C= up-arrow
+        7 $ BNE,
+        $7C #. LDA,         \ |
+        RTS,
+\ These codes also come from other keys, so
+\ check that C= alone was held (Y = SHFLAG).
+7 $:    $7B #. LDX,
+        $5B #. CMP,         \ C= : (the [ key)
+        8 $ BEQ,
+        $7D #. LDX,
+        $5D #. CMP,         \ C= ; (the ] key)
+        8 $ BEQ,
+        $5C #. LDX,
+        $3F #. CMP,         \ C= /
+        9 $ BNE,
+8 $:    2 #. CPY,
+        9 $ BNE,
+        TXA,
+        RTS,
+9 $:    $41 #. CMP,         \ < 'A'?
         1 $ BCC,
         $5B #. CMP,
         3 $ BCC,            \ $41-$5A -> a-z
