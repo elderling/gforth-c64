@@ -76,3 +76,13 @@ Last commit work: KERNAL file I/O and `include` from disk. See `git log`.
 `gforth-c64-session.md` is a Gemini chat export of about 480 KB. **Do not read
 it whole**; search it. Its closing summary (error -14, zero page at `$58` and
 up, stack at `$BC`) is out of date.
+- `GOALS.md`: long-term goals (self-hosting, REU, fast IEC, overlays)
+- `arch/6502/asm.fs`: 17 KB host-style 6502 assembler/disassembler (uses `asm/numref.fs`, `require`, `X c@`); included via `asm-include` in `mach.fs`; not yet C64-loadable
+- `kernel-ec/main.fs`: include list; `tools.fs` is commented out (no `.s`/`dump`/`words`?), `toolsext.fs` not included; `cbr.fs`/`cloop.fs` are in via `cond.fs`. `kernel.fs` includes `int.fs`, `comp.fs`, `saccept.fs`
+- `arch/6502/mach.fs`: image `$07FF`..`$A000` (`kernel-size`); stack-size constants look like unused cross leftovers
+- `inventory/files.tsv`: per-file inventory (master copy); `inventory/index.html` is its viewer, published at https://claude.ai/artifact/1tw9qQyTeYZmf9YFtQDyEa (private; update only in batches or when asked). `inventory/sheets/*.csv` are snapshots for Google Sheets
+- `kernel/prim.fs` IS in the C64 build (colon fallbacks for missing primitives, via `undef-words` in `kernel-ec/main.fs`): `compare`, `/string`, `move`, `fill` come from there
+- `inventory/variants.tsv`: colon words compared, `kernel-ec/` (stripped) vs `kernel/` (full); check it before porting code that expects full GForth
+- `inventory/words.tsv`: Forth 2012 words; `in_build` came from walking the header chain in `kernl-6502.fi` (link(2) LE, count `$80|len`, name). Built by a one-off script, not kept
+- "Artifact" from the user means the SE sense (a build product such as `kernl-6502.fi`), not a claude.ai page
+- Next work: see "Next step" in `GOALS.md`. Word set ratings are in `inventory/words.tsv`

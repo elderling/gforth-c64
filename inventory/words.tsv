@@ -1,0 +1,439 @@
+word	wordset	priority	in_build	source_files	stripped_vs_full
+!	CORE	High	yes	arch/6502/prim.fs cross.fs	
+#	CORE	High	yes	kernel-ec/nio.fs kernel/nio.fs	differs (interface not checked)
+#>	CORE	High	yes	kernel-ec/nio.fs kernel/nio.fs	differs (interface not checked)
+#S	CORE	High	yes	kernel-ec/nio.fs kernel/nio.fs	differs (interface not checked)
+'	CORE	High	yes	kernel-ec/int.fs kernel/int.fs cross.fs	differs (interface not checked)
+(	CORE FILE	High	yes	kernel-ec/comp.fs kernel-ec/int.fs glocals.fs	
+(LOCAL)	LOCAL	Low	no	locals.fs glocals.fs	
+*	CORE	High	yes	kernel/prim.fs wf.fs cross.fs	
+*/	CORE	High	no	kernel/main.fs	
+*/MOD	CORE	High	no	kernel/main.fs	
++	CORE	High	yes	arch/6502/prim.fs wf.fs cross.fs	
++!	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs	
++FIELD	FACILITY-EXT	Medium	no	compat/struct.fs struct0x.fs	
++LOOP	CORE	High	yes	kernel-ec/cloop.fs locals.fs kernel/cond.fs	differs (interface not checked)
++X/STRING	XCHAR-EXT	Low	no		
+,	CORE	High	yes	kernel-ec/comp.fs compat/vocabulary.fs sokoban.fs	differs (interface not checked)
+-	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs wf.fs	
+-TRAILING	STRING	Medium	no	kernel/int.fs	
+-TRAILING-GARBAGE	XCHAR-EXT	Low	no		
+.	CORE	High	yes	kernel-ec/nio.fs kernel/nio.fs wf.fs	
+."	CORE	High	yes	kernel-ec/quotes.fs cross.fs	
+.(	CORE-EXT	High	no	extend.fs cross.fs	
+.R	CORE-EXT	High	yes	kernel-ec/nio.fs kernel/nio.fs	
+.S	TOOLS	Medium	no	kernel-ec/tools.fs kernel/tools.fs cross.fs	
+/	CORE	High	no	kernel/main.fs cross.fs	
+/MOD	CORE	High	no	kernel/main.fs	
+/STRING	STRING	Medium	yes	kernel/prim.fs	
+0<	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs	
+0<>	CORE-EXT	High	yes	arch/6502/prim.fs kernel/prim.fs	
+0=	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs	
+0>	CORE-EXT	High	yes	kernel/prim.fs	
+1+	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs	
+1-	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs	
+2!	CORE	High	yes	kernel/prim.fs cross.fs	
+2*	CORE	High	yes	kernel/prim.fs regexp.fs cross.fs	
+2/	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs	
+2>R	CORE-EXT	High	yes	kernel/prim.fs	
+2@	CORE	High	yes	kernel/prim.fs cross.fs	
+2CONSTANT	DOUBLE	Medium	yes	kernel-ec/comp.fs kernel-ec/doers.fs kernel/vars.fs	differs (interface not checked)
+2DROP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs	
+2DUP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs wf.fs	
+2LITERAL	DOUBLE	Medium	yes	kernel-ec/comp.fs extend.fs kernel/comp.fs	differs (interface not checked)
+2OVER	CORE	High	yes	kernel/prim.fs	
+2R>	CORE-EXT	High	yes	kernel/prim.fs	
+2R@	CORE-EXT	High	yes	kernel/prim.fs	
+2ROT	DOUBLE-EXT	Medium	yes	kernel/prim.fs	
+2SWAP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs	
+2VALUE	DOUBLE-EXT	Medium	no	deferring.fs stuff.fs	
+2VARIABLE	DOUBLE	Medium	yes	kernel-ec/comp.fs kernel/comp.fs	differs (interface not checked)
+:	CORE	High	yes	kernel-ec/comp.fs asm/basic.fs kernel/comp.fs	differs (interface not checked)
+:NONAME	CORE-EXT	High	yes	kernel-ec/comp.fs deferring.fs kernel/comp.fs	differs (interface not checked)
+;	CORE	High	yes	kernel-ec/comp.fs asm/basic.fs locals.fs	differs (interface not checked)
+;CODE	TOOLS-EXT	Medium	no		
+<	CORE	High	yes	kernel/prim.fs	
+<#	CORE	High	yes	kernel-ec/nio.fs kernel/nio.fs	differs (interface not checked)
+<>	CORE-EXT	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs	
+=	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs	
+>	CORE	High	yes	kernel/prim.fs	
+>BODY	CORE	High	yes	kernel-ec/int.fs cross.fs	
+>FLOAT	FLOAT	Low	no		
+>IN	CORE	High	yes	arch/6502/zero.fs kernel-ec/vars.fs cross.fs	
+>NUMBER	CORE	High	yes	kernel-ec/basics.fs kernel/basics.fs	differs (interface not checked)
+>R	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs locals.fs	
+?	TOOLS	Medium	no	kernel-ec/tools.fs kernel/tools.fs wf.fs	
+?DO	CORE-EXT	High	yes	kernel-ec/cloop.fs locals.fs kernel/cond.fs	differs (interface not checked)
+?DUP	CORE	High	yes	kernel/prim.fs cross.fs	
+@	CORE	High	yes	arch/6502/prim.fs cross.fs	
+ABORT	CORE EXCEPTION-EXT	High	yes	kernel-ec/basics.fs kernel/basics.fs	
+ABORT"	CORE EXCEPTION-EXT	High	yes	kernel-ec/quotes.fs kernel/quotes.fs	differs (interface not checked)
+ABS	CORE	High	yes	kernel/prim.fs	
+ACCEPT	CORE	High	yes	kernel-ec/saccept.fs kernel/accept.fs kernel/saccept.fs	differs (interface not checked)
+ACTION-OF	CORE-EXT	High	no	compat/defer.fs cross.fs	
+AGAIN	CORE-EXT	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)
+AHEAD	TOOLS-EXT	Medium	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)
+ALIGN	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs cross.fs	differs (interface not checked)
+ALIGNED	CORE	High	yes	kernel/prim.fs cross.fs	
+ALLOCATE	MEMORY	Low	no		
+ALLOT	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs cross.fs	
+ALSO	SEARCH-EXT	Medium	no	search.fs	
+AND	CORE	High	yes	arch/6502/prim.fs cross.fs	
+ASSEMBLER	TOOLS-EXT	Medium	no		
+AT-XY	FACILITY	Medium	no		
+BASE	CORE	High	yes	kernel-ec/vars.fs kernel/vars.fs	
+BEGIN	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)
+BEGIN-STRUCTURE	FACILITY-EXT	Medium	no	struct0x.fs	
+BIN	FILE	Medium	no	kernel/files.fs	
+BL	CORE	High	yes	kernel-ec/vars.fs kernel/vars.fs cross.fs	
+BLANK	STRING	Medium	no	extend.fs	
+BLK	BLOCK	Low	no		
+BLOCK	BLOCK	Low	no	blocks.fs ds2texi.fs	
+BUFFER	BLOCK	Low	no	blocks.fs	
+BUFFER:	CORE-EXT	High	yes	kernel-ec/comp.fs kernel/comp.fs	differs (interface not checked)
+BYE	TOOLS-EXT	Medium	yes	kernel-ec/int.fs blocks.fs kernel/int.fs	
+C!	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs	
+C"	CORE-EXT	High	no	extend.fs	
+C,	CORE	High	yes	kernel-ec/comp.fs ansi.fs kernel/comp.fs	differs (interface not checked)
+C@	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs	
+CASE	CORE-EXT	High	yes	kernel-ec/cbr.fs compat/caseext.fs	
+CATCH	EXCEPTION	Medium	yes	kernel-ec/basics.fs kernel/basics.fs	
+CELL+	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs	
+CELLS	CORE	High	yes	kernel/prim.fs cross.fs	
+CFIELD:	FACILITY-EXT	Medium	no	struct0x.fs	
+CHAR	CORE XCHAR-EXT	High	yes	kernel-ec/comp.fs stuff.fs cross.fs	
+CHAR+	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs	
+CHARS	CORE	High	yes	kernel-ec/basics.fs kernel/basics.fs cross.fs	
+CLOSE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs	
+CMOVE	STRING	Medium	yes	arch/6502/prim.fs kernel/prim.fs	
+CMOVE>	STRING	Medium	yes	kernel/prim.fs	
+CODE	TOOLS-EXT	Medium	no	asm/basic.fs code.fs cross.fs	
+COMPARE	STRING	Medium	yes	kernel/prim.fs	
+COMPILE,	CORE-EXT	High	yes	kernel-ec/comp.fs kernel/int.fs cross.fs	
+CONSTANT	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs	
+COUNT	CORE	High	yes	kernel/prim.fs cross.fs	
+CR	CORE	High	yes	kernel-ec/io.fs cross.fs	
+CREATE	CORE	High	yes	kernel-ec/comp.fs kernel-ec/doers.fs kernel/doers.fs	
+CREATE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs	
+CS-PICK	TOOLS-EXT	Medium	no	kernel/cond.fs	
+CS-ROLL	TOOLS-EXT	Medium	no	kernel/cond.fs	
+D+	DOUBLE	Medium	yes	arch/6502/prim.fs kernel/prim.fs cross.fs	
+D-	DOUBLE	Medium	yes	kernel/prim.fs cross.fs	
+D.	DOUBLE	Medium	yes	kernel-ec/nio.fs kernel/nio.fs	
+D.R	DOUBLE	Medium	yes	kernel-ec/nio.fs kernel/nio.fs	differs (interface not checked)
+D0<	DOUBLE	Medium	no		
+D0=	DOUBLE	Medium	no		
+D2*	DOUBLE	Medium	yes	kernel/prim.fs	
+D2/	DOUBLE	Medium	yes	kernel/prim.fs	
+D<	DOUBLE	Medium	no		
+D=	DOUBLE	Medium	no		
+D>F	FLOAT	Low	no		
+D>S	DOUBLE	Medium	no	extend.fs	
+DABS	DOUBLE	Medium	yes	kernel-ec/basics.fs kernel/basics.fs	
+DECIMAL	CORE	High	yes	kernel-ec/basics.fs kernel/basics.fs cross.fs	differs (interface not checked)
+DEFER	CORE-EXT	High	yes	kernel-ec/comp.fs kernel-ec/doers.fs kernel/doers.fs	
+DEFER!	CORE-EXT	High	yes	kernel-ec/comp.fs compat/defer.fs	
+DEFER@	CORE-EXT	High	yes	kernel-ec/comp.fs compat/defer.fs	
+DEFINITIONS	SEARCH	Medium	no	search.fs wf.fs	
+DELETE-FILE	FILE	Medium	no		
+DEPTH	CORE	High	yes	kernel-ec/basics.fs kernel/basics.fs cross.fs	
+DF!	FLOAT-EXT	Low	no		
+DF@	FLOAT-EXT	Low	no		
+DFALIGN	FLOAT-EXT	Low	no	float.fs	
+DFALIGNED	FLOAT-EXT	Low	no	kernel/prim.fs	
+DFFIELD:	FLOAT-EXT	Low	no	struct0x.fs	
+DFLOAT+	FLOAT-EXT	Low	no		
+DFLOATS	FLOAT-EXT	Low	no		
+DMAX	DOUBLE	Medium	no	stuff.fs	
+DMIN	DOUBLE	Medium	no	stuff.fs	
+DNEGATE	DOUBLE	Medium	yes	kernel/prim.fs	
+DO	CORE	High	yes	kernel-ec/cloop.fs locals.fs kernel/cond.fs	differs (interface not checked)
+DOES>	CORE	High	yes	kernel-ec/comp.fs locals.fs cross.fs	
+DROP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs ans-report.fs	
+DU<	DOUBLE-EXT	Medium	no		
+DUMP	TOOLS	Medium	no	kernel-ec/tools.fs kernel/tools.fs stuff.fs	differs (interface not checked)
+DUP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs	
+EDITOR	TOOLS-EXT	Medium	no		
+EKEY	FACILITY-EXT	Medium	no	ekey.fs	
+EKEY>CHAR	FACILITY-EXT	Medium	no	ekey.fs	
+EKEY>FKEY	FACILITY-EXT	Medium	no	ekey.fs	
+EKEY>XCHAR	XCHAR-EXT	Low	no	ekey.fs	
+EKEY?	FACILITY-EXT	Medium	no	ekey.fs	
+ELSE	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)
+EMIT	CORE	High	yes	arch/6502/softuart.fs	
+EMIT?	FACILITY-EXT	Medium	no		
+EMPTY-BUFFERS	BLOCK-EXT	Low	no	blocks.fs	
+END-STRUCTURE	FACILITY-EXT	Medium	no	struct0x.fs	
+ENDCASE	CORE-EXT	High	yes	kernel-ec/cbr.fs compat/caseext.fs	
+ENDOF	CORE-EXT	High	yes	kernel-ec/cbr.fs compat/caseext.fs	
+ENVIRONMENT?	CORE	High	no	environ.fs cross.fs	
+ERASE	CORE-EXT	High	no	hash.fs	
+EVALUATE	BLOCK CORE	High	yes	kernel-ec/int.fs kernel/input.fs	differs (interface not checked)
+EXECUTE	CORE	High	yes	arch/6502/prim.fs	
+EXIT	CORE	High	yes	kernel-ec/cloop.fs environ.fs locals.fs	differs (interface not checked)
+F!	FLOAT	Low	no		
+F*	FLOAT	Low	no		
+F**	FLOAT-EXT	Low	no		
+F+	FLOAT	Low	no		
+F-	FLOAT	Low	no		
+F.	FLOAT-EXT	Low	no	float.fs	
+F/	FLOAT	Low	no		
+F0<	FLOAT	Low	no	kernel/prim.fs	
+F0=	FLOAT	Low	no	kernel/prim.fs	
+F<	FLOAT	Low	no	kernel/prim.fs	
+F>D	FLOAT	Low	no		
+F>S	FLOAT-EXT	Low	no		
+F@	FLOAT	Low	no		
+FABS	FLOAT-EXT	Low	no		
+FACOS	FLOAT-EXT	Low	no		
+FACOSH	FLOAT-EXT	Low	no	kernel/prim.fs	
+FALIGN	FLOAT	Low	no	kernel/comp.fs	
+FALIGNED	FLOAT	Low	yes	kernel/prim.fs	
+FALOG	FLOAT-EXT	Low	no		
+FALSE	CORE-EXT	High	yes	kernel-ec/vars.fs assert.fs gray.fs	
+FASIN	FLOAT-EXT	Low	no		
+FASINH	FLOAT-EXT	Low	no	kernel/prim.fs	
+FATAN	FLOAT-EXT	Low	no		
+FATAN2	FLOAT-EXT	Low	no		
+FATANH	FLOAT-EXT	Low	no	kernel/prim.fs	
+FCONSTANT	FLOAT	Low	no	float.fs	
+FCOS	FLOAT-EXT	Low	no		
+FCOSH	FLOAT-EXT	Low	no	kernel/prim.fs	
+FDEPTH	FLOAT	Low	no	float.fs	
+FDROP	FLOAT	Low	no		
+FDUP	FLOAT	Low	no		
+FE.	FLOAT-EXT	Low	no	float.fs	
+FEXP	FLOAT-EXT	Low	no		
+FEXPM1	FLOAT-EXT	Low	no		
+FFIELD:	FLOAT-EXT	Low	no	struct0x.fs	
+FIELD:	FACILITY-EXT	Medium	no	struct0x.fs wf.fs	
+FILE-POSITION	FILE	Medium	no		
+FILE-SIZE	FILE	Medium	no		
+FILE-STATUS	FILE-EXT	Medium	no		
+FILL	CORE	High	yes	kernel/prim.fs	
+FIND	CORE SEARCH	High	yes	kernel-ec/int.fs unused.fs	
+FLITERAL	FLOAT	Low	no	float.fs	
+FLN	FLOAT-EXT	Low	no		
+FLNP1	FLOAT-EXT	Low	no		
+FLOAT+	FLOAT	Low	no		
+FLOATS	FLOAT	Low	no	cross.fs	
+FLOG	FLOAT-EXT	Low	no		
+FLOOR	FLOAT	Low	no		
+FLUSH	BLOCK	Low	no	blocks.fs	
+FLUSH-FILE	FILE-EXT	Medium	no		
+FM/MOD	CORE	High	yes	kernel/prim.fs	
+FMAX	FLOAT	Low	no		
+FMIN	FLOAT	Low	no		
+FNEGATE	FLOAT	Low	no		
+FORGET	TOOLS-EXT	Medium	no		
+FORTH	SEARCH-EXT	Medium	no	search.fs	
+FORTH-WORDLIST	SEARCH	Medium	yes	kernel-ec/int.fs search.fs	
+FOVER	FLOAT	Low	no		
+FREE	MEMORY	Low	no		
+FROT	FLOAT	Low	no		
+FROUND	FLOAT	Low	no		
+FS.	FLOAT-EXT	Low	no	float.fs	
+FSIN	FLOAT-EXT	Low	no		
+FSINCOS	FLOAT-EXT	Low	no		
+FSINH	FLOAT-EXT	Low	no	kernel/prim.fs	
+FSQRT	FLOAT-EXT	Low	no		
+FSWAP	FLOAT	Low	no		
+FTAN	FLOAT-EXT	Low	no	kernel/prim.fs	
+FTANH	FLOAT-EXT	Low	no	kernel/prim.fs	
+FTRUNC	FLOAT-EXT	Low	no	float.fs	
+FVALUE	FLOAT-EXT	Low	no	float.fs	
+FVARIABLE	FLOAT	Low	no	float.fs	
+F~	FLOAT-EXT	Low	no	float.fs	
+GET-CURRENT	SEARCH	Medium	no	kernel/comp.fs	
+GET-ORDER	SEARCH	Medium	no	search.fs	
+HERE	CORE	High	yes	kernel-ec/basics.fs kernel-ec/comp.fs gray.fs	
+HEX	CORE-EXT	High	yes	kernel-ec/basics.fs kernel/basics.fs cross.fs	differs (interface not checked)
+HOLD	CORE	High	yes	kernel-ec/nio.fs kernel/nio.fs ec/builttag.fs	differs (interface not checked)
+HOLDS	CORE-EXT	High	yes	kernel-ec/nio.fs kernel/nio.fs prims2x0.6.2.fs	differs (interface not checked)
+I	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs	
+IF	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)
+IMMEDIATE	CORE	High	yes	kernel-ec/comp.fs compat/struct.fs closures.fs	differs (interface not checked)
+INCLUDE	FILE-EXT	Medium	yes	kernel-ec/c64io.fs kernel/require.fs kernel/saccept.fs	
+INCLUDE-FILE	FILE	Medium	no	kernel/input.fs	
+INCLUDED	FILE	Medium	yes	kernel-ec/c64io.fs compat/required.fs kernel/require.fs	differs (interface not checked)
+INVERT	CORE	High	yes	kernel/prim.fs cross.fs	
+IS	CORE-EXT	High	yes	kernel-ec/comp.fs kernel-ec/int.fs compat/defer.fs	
+J	CORE	High	yes	kernel/prim.fs	
+K-ALT-MASK	FACILITY-EXT	Medium	no	ekey.fs	
+K-CTRL-MASK	FACILITY-EXT	Medium	no	ekey.fs	
+K-DELETE	FACILITY-EXT	Medium	no		
+K-DOWN	FACILITY-EXT	Medium	no		
+K-END	FACILITY-EXT	Medium	no		
+K-F1	FACILITY-EXT	Medium	no		
+K-F10	FACILITY-EXT	Medium	no		
+K-F11	FACILITY-EXT	Medium	no		
+K-F12	FACILITY-EXT	Medium	no		
+K-F2	FACILITY-EXT	Medium	no		
+K-F3	FACILITY-EXT	Medium	no		
+K-F4	FACILITY-EXT	Medium	no		
+K-F5	FACILITY-EXT	Medium	no		
+K-F6	FACILITY-EXT	Medium	no		
+K-F7	FACILITY-EXT	Medium	no		
+K-F8	FACILITY-EXT	Medium	no		
+K-F9	FACILITY-EXT	Medium	no		
+K-HOME	FACILITY-EXT	Medium	no		
+K-INSERT	FACILITY-EXT	Medium	no		
+K-LEFT	FACILITY-EXT	Medium	no		
+K-NEXT	FACILITY-EXT	Medium	no		
+K-PRIOR	FACILITY-EXT	Medium	no		
+K-RIGHT	FACILITY-EXT	Medium	no		
+K-SHIFT-MASK	FACILITY-EXT	Medium	no	ekey.fs	
+K-UP	FACILITY-EXT	Medium	no		
+KEY	CORE	High	yes	arch/6502/softuart.fs kernel/io.fs	
+KEY?	FACILITY	Medium	no		
+LEAVE	CORE	High	yes	kernel-ec/cloop.fs kernel/cond.fs	differs (interface not checked)
+LIST	BLOCK-EXT	Low	no	blocks.fs bubble.fs	
+LITERAL	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs	differs (interface not checked)
+LOAD	BLOCK	Low	no	blocks.fs	
+LOCALS|	LOCAL-EXT	Low	no	locals.fs glocals.fs	
+LOOP	CORE	High	yes	kernel-ec/cloop.fs locals.fs kernel/cond.fs	differs (interface not checked)
+LSHIFT	CORE	High	yes	kernel/prim.fs cross.fs	
+M*	CORE	High	yes	kernel/prim.fs	
+M*/	DOUBLE	Medium	no	extend.fs	
+M+	DOUBLE	Medium	yes	kernel/prim.fs	
+MARKER	CORE-EXT	High	no	marker.fs	
+MAX	CORE	High	yes	kernel/prim.fs	
+MIN	CORE	High	yes	kernel/prim.fs	
+MOD	CORE	High	no	kernel/main.fs	
+MOVE	CORE	High	yes	kernel/prim.fs	
+MS	FACILITY-EXT	Medium	no	kernel/io.fs	
+N>R	TOOLS-EXT	Medium	no	stuff.fs	
+NAME>COMPILE	TOOLS-EXT	Medium	no	search.fs	
+NAME>INTERPRET	TOOLS-EXT	Medium	no	search.fs	
+NAME>STRING	TOOLS-EXT	Medium	yes	kernel-ec/int.fs	
+NEGATE	CORE	High	yes	kernel/prim.fs	
+NIP	CORE-EXT	High	yes	kernel/prim.fs	
+NR>	TOOLS-EXT	Medium	no	stuff.fs	
+OF	CORE-EXT	High	yes	kernel-ec/cbr.fs compat/caseext.fs float.fs	
+ONLY	SEARCH-EXT	Medium	no	search.fs	
+OPEN-FILE	FILE	Medium	yes	kernel-ec/c64io.fs	
+OR	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs	
+ORDER	SEARCH-EXT	Medium	no	search.fs	
+OVER	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs compat/struct.fs	
+PAD	CORE-EXT	High	yes	kernel-ec/nio.fs kernel/nio.fs	differs (interface not checked)
+PAGE	FACILITY	Medium	yes	arch/6502/softuart.fs	
+PARSE	CORE-EXT XCHAR-EXT	High	yes	kernel-ec/int.fs kernel/int.fs	
+PARSE-NAME	CORE-EXT	High	yes	kernel-ec/int.fs kernel/int.fs cross.fs	
+PICK	CORE-EXT	High	yes	kernel/prim.fs	
+POSTPONE	CORE	High	yes	kernel-ec/comp.fs kernel/recognizer.fs obsolete.fs	differs (interface not checked)
+PRECISION	FLOAT-EXT	Low	no	float.fs	
+PREVIOUS	SEARCH-EXT	Medium	no	search.fs	
+QUIT	CORE	High	yes	kernel-ec/int.fs kernel/int.fs	
+R/O	FILE	Medium	yes	arch/6502/c64file.fs kernel/files.fs	
+R/W	FILE	Medium	no	kernel/files.fs	
+R>	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs gray.fs	
+R@	CORE	High	yes	kernel-ec/basics.fs kernel/main.fs	
+READ-FILE	FILE	Medium	no		
+READ-LINE	FILE	Medium	yes	kernel-ec/c64io.fs kernel/input.fs	differs (interface not checked)
+RECURSE	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs	
+REFILL	BLOCK-EXT CORE-EXT FILE-EXT	High	yes	kernel-ec/int.fs	
+RENAME-FILE	FILE-EXT	Medium	no		
+REPEAT	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)
+REPLACES	STRING-EXT	Medium	no	substitute.fs	
+REPOSITION-FILE	FILE	Medium	no		
+REPRESENT	FLOAT	Low	no		
+REQUIRE	FILE-EXT	Medium	no	kernel/require.fs cross.fs	
+REQUIRED	FILE-EXT	Medium	no	compat/required.fs kernel/require.fs cross.fs	
+RESIZE	MEMORY	Low	no		
+RESIZE-FILE	FILE	Medium	no		
+RESTORE-INPUT	CORE-EXT	High	no	kernel/input.fs cross.fs	
+ROLL	CORE-EXT	High	yes	kernel-ec/basics.fs kernel/basics.fs	
+ROT	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs	
+RSHIFT	CORE	High	yes	kernel/prim.fs	
+S"	CORE FILE	High	yes	kernel-ec/quotes.fs cross.fs	
+S>D	CORE	High	yes	kernel-ec/basics.fs kernel/basics.fs	
+S>F	FLOAT-EXT	Low	no		
+SAVE-BUFFERS	BLOCK	Low	no	blocks.fs	
+SAVE-INPUT	CORE-EXT	High	no	kernel/input.fs	
+SCR	BLOCK-EXT	Low	no	blocks.fs	
+SEARCH	STRING	Medium	no	extend.fs ds2texi.fs	
+SEARCH-WORDLIST	SEARCH	Medium	no	kernel/int.fs	
+SEE	TOOLS	Medium	no	see.fs	
+SET-CURRENT	SEARCH	Medium	no	search.fs wf.fs	
+SET-ORDER	SEARCH	Medium	no	search.fs	
+SET-PRECISION	FLOAT-EXT	Low	no	float.fs	
+SF!	FLOAT-EXT	Low	no		
+SF@	FLOAT-EXT	Low	no		
+SFALIGN	FLOAT-EXT	Low	no	float.fs	
+SFALIGNED	FLOAT-EXT	Low	no	kernel/prim.fs	
+SFFIELD:	FLOAT-EXT	Low	no	struct0x.fs	
+SFLOAT+	FLOAT-EXT	Low	no		
+SFLOATS	FLOAT-EXT	Low	no		
+SIGN	CORE	High	yes	kernel-ec/nio.fs kernel/nio.fs	differs (interface not checked)
+SLITERAL	STRING	Medium	yes	kernel-ec/quotes.fs kernel/quotes.fs	differs (interface not checked)
+SM/REM	CORE	High	yes	kernel/prim.fs	
+SOURCE	CORE	High	yes	kernel-ec/int.fs	
+SOURCE-ID	CORE-EXT FILE	High	no		
+SPACE	CORE	High	yes	kernel-ec/io.fs kernel/io.fs	
+SPACES	CORE	High	yes	kernel-ec/io.fs kernel/io.fs	
+STATE	CORE TOOLS-EXT	High	yes	kernel-ec/vars.fs kernel/vars.fs prims2x.fs	
+SUBSTITUTE	STRING-EXT	Medium	no	substitute.fs	
+SWAP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs kernel/recognizer.fs	
+SYNONYM	TOOLS-EXT	Medium	no	kernel/comp.fs	
+S\"	CORE-EXT FILE-EXT	High	no		
+THEN	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)
+THROW	EXCEPTION	Medium	yes	kernel-ec/basics.fs kernel/basics.fs	
+THRU	BLOCK-EXT	Low	no	blocks.fs	
+TIME&DATE	FACILITY-EXT	Medium	no	stuff.fs	
+TO	CORE-EXT	High	yes	kernel-ec/comp.fs kernel-ec/int.fs locals.fs	
+TRAVERSE-WORDLIST	TOOLS-EXT	Medium	no	kernel/tools.fs	
+TRUE	CORE-EXT	High	yes	kernel-ec/vars.fs gray.fs kernel/vars.fs	
+TUCK	CORE-EXT	High	yes	kernel/prim.fs	
+TYPE	CORE	High	yes	kernel-ec/io.fs	
+U.	CORE	High	yes	kernel-ec/nio.fs kernel/nio.fs	
+U.R	CORE-EXT	High	yes	kernel-ec/nio.fs kernel/nio.fs	
+U<	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs	
+U>	CORE-EXT	High	yes	kernel/prim.fs	
+UM*	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs	
+UM/MOD	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs	
+UNESCAPE	STRING-EXT	Medium	no	substitute.fs	
+UNLOOP	CORE	High	yes	kernel/prim.fs	
+UNTIL	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)
+UNUSED	CORE-EXT	High	yes	kernel-ec/basics.fs kernel/basics.fs	
+UPDATE	BLOCK	Low	no	blocks.fs	
+VALUE	CORE-EXT	High	yes	kernel-ec/comp.fs deferring.fs kernel/comp.fs	differs (interface not checked)
+VARIABLE	CORE	High	yes	kernel-ec/comp.fs deferring.fs kernel/comp.fs	differs (interface not checked)
+W/O	FILE	Medium	yes	arch/6502/c64file.fs kernel/files.fs	
+WHILE	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)
+WITHIN	CORE-EXT	High	yes	kernel/prim.fs	
+WORD	CORE	High	no	unused.fs	
+WORDLIST	SEARCH	Medium	no	search.fs	
+WORDS	TOOLS	Medium	no	kernel-ec/tools.fs search.fs kernel/tools.fs	differs (interface not checked)
+WRITE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs	
+WRITE-LINE	FILE	Medium	yes	kernel-ec/c64io.fs kernel/files.fs	differs (interface not checked)
+X-SIZE	XCHAR	Low	no		
+X-WIDTH	XCHAR-EXT	Low	no		
+XC!+	XCHAR	Low	no		
+XC!+?	XCHAR	Low	no		
+XC,	XCHAR	Low	no	kernel/xchars.fs	
+XC-SIZE	XCHAR	Low	no		
+XC-WIDTH	XCHAR-EXT	Low	no	utf-8.fs	
+XC@+	XCHAR	Low	no		
+XCHAR+	XCHAR	Low	no		
+XCHAR-	XCHAR-EXT	Low	no		
+XEMIT	XCHAR	Low	no		
+XHOLD	XCHAR-EXT	Low	no	kernel/xchars.fs	
+XKEY	XCHAR	Low	no		
+XKEY?	XCHAR	Low	no	ekey.fs	
+XOR	CORE	High	yes	arch/6502/prim.fs cross.fs	
+X\STRING-	XCHAR-EXT	Low	no		
+[	CORE	High	yes	kernel-ec/comp.fs kernel/recognizer.fs	differs (interface not checked)
+[']	CORE	High	yes	kernel-ec/comp.fs compat/defer.fs substitute.fs	differs (interface not checked)
+[CHAR]	CORE XCHAR-EXT	High	yes	kernel-ec/comp.fs stuff.fs	
+[COMPILE]	CORE-EXT	High	no	extend.fs	
+[DEFINED]	TOOLS-EXT	Medium	no	kernel-ec/toolsext.fs kernel/toolsext.fs	differs (interface not checked)
+[ELSE]	TOOLS-EXT	Medium	no	kernel-ec/toolsext.fs kernel/toolsext.fs cross.fs	
+[IF]	TOOLS-EXT	Medium	no	kernel-ec/toolsext.fs kernel/toolsext.fs cross.fs	
+[THEN]	TOOLS-EXT	Medium	no	kernel-ec/toolsext.fs kernel/toolsext.fs cross.fs	
+[UNDEFINED]	TOOLS-EXT	Medium	no	kernel-ec/toolsext.fs kernel/toolsext.fs	
+\	BLOCK-EXT CORE-EXT	High	yes		
+]	CORE	High	yes	kernel-ec/comp.fs kernel/recognizer.fs cross.fs	differs (interface not checked)
+{:	LOCAL-EXT	Low	no	compat/xlocals.fs glocals.fs	
+--	LOCAL-EXT	Low	no	glocals.fs wf.fs	
+|	LOCAL-EXT	Low	no	glocals.fs cross.fs	
+:}	LOCAL-EXT	Low	no	glocals.fs	

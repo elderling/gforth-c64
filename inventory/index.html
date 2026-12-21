@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GForth C64 file inventory</title>
+<meta name="claude:search" content="A sortable, filterable table of the Forth source files in a GForth port to the Commodore 64, with each file's purpose, Forth 2012 relevance, guessed size and kernel status.">
+<style>
+:root{color-scheme:light dark}body{font:14px system-ui,sans-serif;margin:16px}
+h1{font-size:18px}input,select{font:inherit;margin:0 8px 8px 0}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #8886;padding:3px 6px;text-align:left;vertical-align:top}
+th{cursor:pointer;position:sticky;top:0;background:Canvas}td:first-child{font-family:monospace;white-space:nowrap}
+#wrap{overflow-x:auto}.p{opacity:.5}
+</style></head><body>
+<h1>GForth C64 file inventory</h1>
+<p>Sizes are untested guesses. Empty rows are not reviewed yet. NA = ruled out as a group. depends_on lists only explicit include/require lines. verified: no = judged from source or names; VICE = checked in the emulator. Forth 2012: High = Core words, Medium = common optional word sets, Support = no standard words but the system needs it.</p>
+<p><label>Table <select id="view"><option value="files.tsv">Files</option><option value="words.tsv">Forth 2012 words</option><option value="variants.tsv">Words: stripped vs full kernel</option></select></label></p>
+<p>Stripped vs full compares only the source text of colon definitions. "differs" may be a harmless C64 optimisation or a real interface change; that has not been checked.</p>
+<p>Forth 2012 words: in_build means a header with that name is in kernl-6502.fi, not that the word was tested. source_files lists up to 3 files that appear to define it.</p>
+<div id="f"></div><div id="n"></div><div id="wrap"><table id="t"></table></div>
+<script>
+let H,R,sort=0,dir=1;
+const el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e};
+let ctl={};
+function draw(){
+ const q=ctl.q.value.toLowerCase();
+ const rows=R.filter(r=>r.join(' ').toLowerCase().includes(q)
+  &&H.every((h,i)=>!ctl[h]||!ctl[h].value||(ctl[h].value==='(pending)'?!r[i]:r[i]===ctl[h].value))
+  &&(!ctl.done?.checked||(r[1]&&r[2]!=='NA')))
+  .sort((a,b)=>dir*a[sort].localeCompare(b[sort],undefined,{numeric:true}));
+ const t=document.getElementById('t');t.replaceChildren();
+ const hr=el('tr');H.forEach((h,i)=>{const th=el('th',h+(i===sort?(dir>0?' ▲':' ▼'):''));th.onclick=()=>{dir=sort===i?-dir:1;sort=i;draw()};hr.append(th)});t.append(hr);
+ for(const r of rows){const tr=el('tr');if(!r[1])tr.className='p';H.forEach((h,i)=>tr.append(el('td',r[i])));t.append(tr)}
+ const b=H.indexOf('est_bytes');
+ document.getElementById('n').textContent=rows.length+' rows'+(b<0?'':', ~'+rows.reduce((s,r)=>s+(+r[b]||0),0)+' bytes');
+}
+const view=document.getElementById('view');
+let saved=window.claude?.hot?.data??{};
+function load(){fetch(view.value).then(r=>r.text()).then(x=>{
+ [H,...R]=x.trimEnd().split('\n').map(l=>l.split('\t'));
+ R.forEach(r=>{while(r.length<H.length)r.push('')});
+ const f=document.getElementById('f');f.replaceChildren();ctl={};sort=0;dir=1;
+ ctl.q=el('input');ctl.q.placeholder='search';f.append(ctl.q);
+ for(const h of ['forth2012','kernel','verified','comparison','wordset','priority','in_build','stripped_vs_full']){const i=H.indexOf(h);if(i<0)continue;const s=el('select');s.append(new Option('all '+h,''),new Option('(pending)'));
+  [...new Set(R.map(r=>r[i]).filter(Boolean))].sort().forEach(v=>s.append(new Option(v)));ctl[h]=s;f.append(s)}
+ if(H.includes('est_bytes')){const l=el('label');ctl.done=el('input');ctl.done.type='checkbox';l.append(ctl.done,'reviewed only');f.append(l)}
+ for(const k in ctl){const c=ctl[k],p=c.type==='checkbox'?'checked':'value';if(k in saved)c[p]=saved[k];c.oninput=draw}
+ saved={};draw();
+});}
+if(saved.view)view.value=saved.view;
+view.onchange=load;
+window.claude?.hot?.snapshot(()=>({view:view.value,...Object.fromEntries(Object.entries(ctl).map(([k,c])=>[k,c.type==='checkbox'?c.checked:c.value]))}));
+load();
+</script></body></html>
