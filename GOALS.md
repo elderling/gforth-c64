@@ -35,14 +35,35 @@ compiler.
 
 ## Next step
 
-Inventory done 2026-12-21 (tables in `inventory/`). Not tested
-in VICE; `in_build` means only that the name is in the image.
+Process (agreed 2026-12-21): add the missing High words one source
+file at a time, most useful file first. After each chunk: build, run
+only the existing tests that cover the added words (in VICE), fix
+failures at once (stop and ask if a fix spreads over more than one
+other file), then report. Test only what we add or change; do not test
+upstream words just to prove them. Assess every test for CPU, memory
+and storage cost and report if unreasonable. Commit one chunk at a
+time. Ask rather than assume; add no unrequested features.
 
-1. Test some words marked present, in VICE.
-2. Add the 17 missing High words: `/ MOD /MOD */ */MOD .(`
-   `ACTION-OF C" ENVIRONMENT? ERASE MARKER RESTORE-INPUT`
-   `SAVE-INPUT SOURCE-ID S\" WORD [COMPILE]`.
-3. Review `test/` for coverage of the words we choose.
+Tests: `test/int-tester.fs` (integer `{ -> }` harness, CORE words only)
+plus cases in `test/c64/loadtest.py`. `ttester.fs` cannot load yet: it
+needs `ENVIRONMENT?` and `[IF]`. `coretest.fs` slices are built by
+`coretest_slice()` in `loadtest.py`; add a case per section.
+
+Chunks of the 17 missing High words, in order:
+
+1. DONE `kernel-ec/main.fs`: `/ MOD /MOD */ */MOD` (floored aliases).
+   Tested with coretest DIVIDE. Found and fixed `=` returning 257.
+2. `extend.fs`: `.( C" [COMPILE]` (look for tests in `coreext.fs`)
+3. `unused.fs`: `WORD`
+4. `hash.fs`: `ERASE`
+5. `kernel/input.fs`: `SAVE-INPUT RESTORE-INPUT`
+6. `marker.fs`: `MARKER`
+7. `compat/defer.fs`: `ACTION-OF`
+8. `environ.fs`: `ENVIRONMENT?`
+9. no source file listed: `SOURCE-ID`, `S\"`
+
+Other flag primitives (`<`, `u<`, ...) were not checked after the `=`
+bug; worth a look when their tests come up.
 
 Then: Medium word sets (space is tight, so likely loaded from
 disk), REU words, overlay design. `history` waits for REU.

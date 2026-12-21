@@ -60,7 +60,8 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last commit work: KERNAL file I/O and `include` from disk. See `git log`.
+Last work: division aliases, `=` flag fix, integer test harness. See `git log`
+and "Next step" in `GOALS.md` (chunk 2 is next).
 
 ## Old session notes
 
@@ -79,3 +80,5 @@ up, stack at `$BC`) is out of date.
 - Next work: see "Next step" in `GOALS.md`. Word set ratings are in `inventory/words.tsv`
 - Headless VICE: `~/opt/vice-headless/bin/x64sc`. Drive it with `tmux`; Ctrl-C breaks into the monitor
 - `test/c64/loadtest.py`: source-loading checks in headless VICE (about 10 minutes)
+- `test/int-tester.fs`: portable integer `{ -> }` harness; `test/c64/loadtest.py` case `divide` runs a coretest slice (also polls up to ~2 min for output)
+- Fork policy is in `README.md`: C64-only testing, no host regression checks, no upstream tracking
