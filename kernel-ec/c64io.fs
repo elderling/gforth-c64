@@ -3,12 +3,40 @@
 
 decimal
 
+: ascii>petscii ( c -- c' )
+  dup 97 123 within if 223 and exit then
+  dup 65 91 within if 128 or exit then
+  dup 123 = if drop 179 exit then
+  dup 124 = if drop 165 exit then
+  dup 125 = if drop 171 exit then
+  dup 126 = if drop 177 exit then
+  dup 96 = if drop 173 then ;
+
+: petscii>ascii ( c -- c' )
+  dup 65 91 within if 32 or exit then
+  dup 193 219 within if 127 and exit then
+  dup 179 = if drop 123 exit then
+  dup 165 = if drop 124 exit then
+  dup 171 = if drop 125 exit then
+  dup 177 = if drop 126 exit then
+  dup 173 = if drop 96 then ;
+
+: >petscii ( c-addr u -- )
+  0 ?do
+    dup i + dup c@ ascii>petscii swap c!
+  loop drop ;
+
+: >ascii ( c-addr u -- )
+  0 ?do
+    dup i + dup c@ petscii>ascii swap c!
+  loop drop ;
+
+\ Copy, so the caller's string is untouched.
 : >petscii-name ( addr u -- fname-buf u' )
   63 min dup >r
   fname-buf swap
   0 ?do
-    over i + c@
-    dup 97 >= over 122 <= and if 223 and then
+    over i + c@ ascii>petscii
     over i + c!
   loop
   nip r> ;

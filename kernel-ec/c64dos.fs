@@ -1,6 +1,7 @@
 \ DOS shell (IEC wedge) for the C64
 \ Compiled after kernel-ec/c64io.fs
-\ Strings here are PETSCII.
+\ Strings here are ASCII; names and drive
+\ text are converted at the IEC boundary.
 \ LFN 1 = data, LFN 15 = command
 
 decimal
@@ -10,7 +11,7 @@ create dos-buf 80 allot
 : dos-open ( c-addr u lfn sa -- ior )
   0 $90 c!  \ OPEN may not clear ST
   >r drive@ r> k-setlfs
-  k-setnam k-open ;
+  >petscii-name k-setnam k-open ;
 
 : dos-done ( lfn -- )
   k-clrchn k-close ;
@@ -28,7 +29,7 @@ create dos-buf 80 allot
     begin
       k-chrin dup 13 <>
       k-readst 130 and 0= and
-    while emit repeat
+    while petscii>ascii emit repeat
     drop cr
   then
   15 dos-done ;
@@ -41,7 +42,7 @@ create dos-buf 80 allot
   if no-dev 15 dos-done then ;
 
 : dos-cmd ( c-addr u -- )
-  >petscii-name dos-send 15 dos-done ;
+  dos-send 15 dos-done ;
 
 \ Space pauses, RUN/STOP aborts.
 \ $C6 = count of keys waiting
@@ -61,7 +62,7 @@ create dos-buf 80 allot
     k-chrin dup 0<> k-readst 0= and
   while
     dup 18 <> over 146 <> and
-    if emit else drop then
+    if petscii>ascii emit else drop then
   repeat
   drop cr ;
 
@@ -118,7 +119,7 @@ create dos-buf 80 allot
 
 : dos-type? ( c-addr u -- flag )
   1 > if
-    dup c@ 84 = swap 1+ c@
+    dup c@ 32 or 116 = swap 1+ c@
     dup 58 = swap 32 = or and
   else drop 0 then ;
 
@@ -142,6 +143,6 @@ create dos-buf 80 allot
     dos-buf 80 accept cr
     dup
   while
-    dos-buf swap >petscii-name dos-run
+    dos-buf swap dos-run
   repeat
   drop 15 dos-done ;

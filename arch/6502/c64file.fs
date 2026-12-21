@@ -11,7 +11,7 @@ variable inc-fid
 0 constant r/o
 1 constant w/o
 
-create fname-buf 40 allot
+create fname-buf 64 allot
 create line-buf  82 allot
 
 \ KERNAL SETLFS ( lfn dev sa -- )
