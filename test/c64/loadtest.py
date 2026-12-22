@@ -348,6 +348,21 @@ CASES = {
     # 1000 ms against the 60 Hz jiffy clock at 162.
     "ms": ("include facility\n: t 162 c@ 1000 ms 162 c@ swap -\n"
            " 255 and dup . 59 63 within . ;\n0 ms t\n", "?-1", None),
+    # Cases for include structure. The cfield: between
+    # two field:s leaves a one-byte gap. Then fields of
+    # two records are stored and read back, a field is
+    # used in a definition, and a structure is nested.
+    "struct": ("include structure\n"
+               "begin-structure p\n field: p.x\n cfield: p.c\n"
+               " field: p.y\n 3 +field p.s\nend-structure\n"
+               "p . 0 p.x . 0 p.c . 0 p.y . 0 p.s .\n"
+               "create a p allot create b p allot\n"
+               "11 a p.x ! 12 a p.c c! 13 a p.y ! 14 b p.x !\n"
+               "a p.x @ . a p.c c@ . a p.y @ . b p.x @ .\n"
+               ": t p.y @ ; a t .\n"
+               "begin-structure q\n cfield: q.c\n p +field q.p\n"
+               "end-structure\n q . 0 q.p p.y .\n",
+               "9 0 2 4 6 11 12 13 14 13 10 5", None),
 }
 # mos-sim cannot write files or send drive commands,
 # and has no screen, keyboard buffer or timers.
@@ -445,7 +460,7 @@ def run_sim(name, work):
     # Libraries go on only when used: the RAM disk is small.
     used = (source or "") + " ".join(cmds or [])
     for lib in ("tools", "toolsext", "string", "double", "file", "see",
-                "see-flow", "facility"):
+                "see-flow", "facility", "structure"):
         if re.search(rf"include {lib}(?![\w-])", used):
             with open(f"kernel-ec/{lib}.fs", "rb") as f:
                 files[lib] = f.read()  # c64.sh puts it on the d64

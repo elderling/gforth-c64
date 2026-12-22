@@ -76,9 +76,8 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work (2026-12-22): `include facility` and `2VALUE DU<` in `include
-double`; full VICE run passed (103 cases). Next: the structure words, see
-"Next session" in `GOALS.md`.
+Last work (2026-12-22): `include structure` (`kernel-ec/structure.fs`);
+sim and full VICE runs passed (104 cases). Next is not yet chosen (`GOALS.md`).
 Search-Order is deferred to the self-hosting work. A kernel size pass is
 wanted later (end of `GOALS.md`). `CREATE-FILE` fixed in the kernel; sim and
 full VICE runs passed. The user does not read very low-level source yet: finish,

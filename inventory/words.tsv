@@ -11,7 +11,7 @@ word	wordset	priority	in_build	source_files	stripped_vs_full	percent_complete	no
 */MOD	CORE	High	yes	kernel-ec/main.fs		100	floored alias; coretest DIVIDE
 +	CORE	High	yes	arch/6502/prim.fs wf.fs cross.fs			
 +!	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs			
-+FIELD	FACILITY-EXT	Medium	no	compat/struct.fs struct0x.fs			
++FIELD	FACILITY-EXT	Medium	no	kernel-ec/structure.fs		100	Loaded from disk: include structure. A CREATE ... DOES> word: adds its offset to an address.
 +LOOP	CORE	High	yes	kernel-ec/cloop.fs locals.fs kernel/cond.fs	differs (interface not checked)		
 +X/STRING	XCHAR-EXT	Low	no				
 ,	CORE	High	yes	kernel-ec/comp.fs compat/vocabulary.fs sokoban.fs	differs (interface not checked)		
@@ -83,7 +83,7 @@ ASSEMBLER	TOOLS-EXT	Medium	no
 AT-XY	FACILITY	Medium	no	kernel-ec/facility.fs		100	Loaded from disk: include facility. 40 x 25, column then row; moves with KERNAL cursor keys and ends quote mode. Not range checked.
 BASE	CORE	High	yes	kernel-ec/vars.fs kernel/vars.fs			
 BEGIN	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
-BEGIN-STRUCTURE	FACILITY-EXT	Medium	no	struct0x.fs			
+BEGIN-STRUCTURE	FACILITY-EXT	Medium	no	kernel-ec/structure.fs		100	Loaded from disk: include structure. The name gives the size.
 BIN	FILE	Medium	no	kernel-ec/file.fs kernel/files.fs		100	Loaded from disk: include file. No effect: all files are read byte for byte.
 BL	CORE	High	yes	kernel-ec/vars.fs kernel/vars.fs cross.fs			
 BLANK	STRING	Medium	no	kernel-ec/string.fs extend.fs		100	Loaded from disk: include string.
@@ -100,7 +100,7 @@ CASE	CORE-EXT	High	yes	kernel-ec/cbr.fs compat/caseext.fs
 CATCH	EXCEPTION	Medium	yes	kernel-ec/basics.fs kernel/basics.fs			
 CELL+	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
 CELLS	CORE	High	yes	kernel/prim.fs cross.fs			
-CFIELD:	FACILITY-EXT	Medium	no	struct0x.fs			
+CFIELD:	FACILITY-EXT	Medium	no	kernel-ec/structure.fs		100	Loaded from disk: include structure.
 CHAR	CORE XCHAR-EXT	High	yes	kernel-ec/comp.fs stuff.fs cross.fs			
 CHAR+	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
 CHARS	CORE	High	yes	kernel-ec/basics.fs kernel/basics.fs cross.fs			
@@ -163,7 +163,7 @@ ELSE	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (i
 EMIT	CORE	High	yes	arch/6502/softuart.fs			
 EMIT?	FACILITY-EXT	Medium	no				
 EMPTY-BUFFERS	BLOCK-EXT	Low	no	blocks.fs			
-END-STRUCTURE	FACILITY-EXT	Medium	no	struct0x.fs			
+END-STRUCTURE	FACILITY-EXT	Medium	no	kernel-ec/structure.fs		100	Loaded from disk: include structure.
 ENDCASE	CORE-EXT	High	yes	kernel-ec/cbr.fs compat/caseext.fs			
 ENDOF	CORE-EXT	High	yes	kernel-ec/cbr.fs compat/caseext.fs			
 ENVIRONMENT?	CORE	High	yes	kernel-ec/environ.fs		100	Own version: Forth 2012 queries only, no environment wordlist. loadtest envq
@@ -206,7 +206,7 @@ FE.	FLOAT-EXT	Low	no	float.fs
 FEXP	FLOAT-EXT	Low	no				
 FEXPM1	FLOAT-EXT	Low	no				
 FFIELD:	FLOAT-EXT	Low	no	struct0x.fs			
-FIELD:	FACILITY-EXT	Medium	no	struct0x.fs wf.fs			
+FIELD:	FACILITY-EXT	Medium	no	kernel-ec/structure.fs		100	Loaded from disk: include structure. Starts at an even offset (ALIGNED rounds up).
 FILE-POSITION	FILE	Medium	no				Not yet: needs more than sequential files (no read-only version wanted). REL files might do it (untested).
 FILE-SIZE	FILE	Medium	no				Not yet: needs more than sequential files (no read-only version wanted). REL files might do it (untested).
 FILE-STATUS	FILE-EXT	Medium	no	kernel-ec/file.fs		100	Loaded from disk: include file. x is always 0.

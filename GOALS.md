@@ -43,13 +43,10 @@ first: `.S ? DUMP WORDS` (`include tools`), `[IF] [ELSE] [THEN]
 (`include string`), and so is Double-Number (`include double`,
 2026-12-22). File is done except the positioning group below.
 
-**Next session: the structure words** (`BEGIN-STRUCTURE END-STRUCTURE
-+FIELD FIELD: CFIELD:`), loaded from disk. They are the last of the
-small Medium words chosen 2026-12-22; `AT-XY KEY? MS` (`include
-facility`) and `2VALUE DU<` (`include double`) are done. `struct0x.fs`
-is the upstream code but leans on `value` internals and floats; a plain
-`CREATE ... DOES>` version is likely simpler (`DOES>` works in code
-loaded on the C64, not in cross-compiled code).
+The structure words are done (`include structure`, 2026-12-22), the
+last of the small Medium words chosen then; `AT-XY KEY? MS` (`include
+facility`) and `2VALUE DU<` (`include double`) too. What comes next is
+not yet chosen.
 
 ### File: state at 2026-12-22
 
