@@ -2,11 +2,15 @@
 """Check how the C64 build loads source, in headless VICE.
 
 Run from the project root after ./c64.sh:
-    python3 test/c64/loadtest.py [-j N] [name ...]
+    python3 test/c64/loadtest.py [--sim] [-j N] [name ...]
 Needs tmux, c1541 and a headless x64sc (set X64SC to override).
 Each case gets a fresh boot. Test files are generated here
 because several depend on exact bytes (TAB, CR, no final LF).
 Cases run in parallel, one emulator each; -j sets how many.
+
+--sim runs the same cases on llvm-mos's mos-sim instead (see
+test/sim/), in seconds. It needs no VICE, tmux or c1541, but
+does not test the C64 itself, so VICE remains the final check.
 """
 import argparse
 import os
@@ -17,6 +21,9 @@ import sys
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "sim"))
+import sim  # noqa: E402
 
 X64SC = os.environ.get(
     "X64SC", os.path.expanduser("~/opt/vice-headless/bin/x64sc"))
@@ -269,12 +276,34 @@ def run(name, work):
     return " ".join(got.split())
 
 
-def check(name):
+def run_sim(name, work):
+    source, want, cmds = CASES[name]
+    files = {"b": B, "d": D, **MORE}
+    if source is not None:
+        files[name] = source
+    files = {k: v.encode("ascii") for k, v in files.items()}
+    with open("kernel-ec/tools.fs", "rb") as f:
+        files["tools"] = f.read()  # c64.sh puts it on the d64
+    cmds = cmds or ["include " + name]
+    image = sim.build(work, files)
+    r = subprocess.run(
+        [os.path.join(sim.BIN, "mos-sim"), image], timeout=60,
+        input="".join(c + "\n" for c in cmds).encode("ascii"),
+        capture_output=True)
+    text = r.stdout.decode("latin-1").lower()
+    cut = text.partition if len(cmds) == 1 else text.rpartition
+    got = " ".join(cut(cmds[-1])[2].split())
+    if r.returncode:
+        got += f" [mos-sim exit {r.returncode}]"
+    return got
+
+
+def check(name, runner=run):
     """Run one case in its own directory; return (passed, output)."""
     with tempfile.TemporaryDirectory() as work:
         try:
-            got = run(name, work)
-        except (OSError, subprocess.CalledProcessError) as e:
+            got = runner(name, work)
+        except (OSError, subprocess.SubprocessError) as e:
             return False, f"ERROR {e}"
     want = CASES[name][1]
     if want[0] in "#?":  # output must contain this
@@ -285,13 +314,16 @@ def check(name):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-j", "--jobs", type=int, default=JOBS)
+    ap.add_argument("--sim", action="store_true")
     ap.add_argument("names", nargs="*", metavar="name")
     args = ap.parse_args()
     names = args.names or list(CASES)
     start = time.time()
     failed = 0
     with ThreadPoolExecutor(args.jobs) as pool:
-        for name, (ok, got) in zip(names, pool.map(check, names)):
+        runner = run_sim if args.sim else run
+        results = pool.map(lambda n: check(n, runner), names)
+        for name, (ok, got) in zip(names, results):
             xfail = name in XFAIL
             failed += ok == xfail
             label = (("XPASS" if ok else "xfail") if xfail
