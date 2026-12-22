@@ -58,9 +58,6 @@ has? file [IF]
 
 84 constant pad-minsize ( -- u )
 
-$400 Value def#tib
-\G default size of terminal input buffer. Default size is 1K
-
 \ that's enough so long
 
 \ User variables                                       13feb93py

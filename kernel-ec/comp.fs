@@ -423,19 +423,9 @@ doer? :dofield [IF]
     : (Field)  Create DOES> @ + ;
 [THEN]
 
-\ \ interpret/compile:
-
-struct
-    >body
-    cell% field interpret/compile-int
-    cell% field interpret/compile-comp
-end-struct interpret/compile-struct
-
-: interpret/compile: ( interp-xt comp-xt "name" -- ) \ gforth
-    Create immediate swap A, A,
-DOES>
-    abort" executed primary cfa of an interpret/compile: word" ;
-\    state @ IF  cell+  THEN  perform ;
+\ No interpret/compile: here. It is not Forth 2012, and cross cannot
+\ build its field words (see test/c64/check_image.py). toolsext.fs, which
+\ is not in the build, still uses it for [I].
 
 \ IS Defer What's Defers TO                            24feb93py
 

@@ -12,6 +12,9 @@ rm -f kernl-6502.fi* gforth-c64.prg gforth-c64.d64
 # instead of falling back to the installed system gforth.fi.
 make gforth kernl-6502.fi
 
+# Fail on kernel words that would crash at run time (see the script).
+python3 test/c64/check_image.py kernl-6502.fi
+
 cp kernl-6502.fi gforth-c64.prg
 
 if command -v c1541 >/dev/null 2>&1; then

@@ -337,9 +337,6 @@ const Create ???  0 , 3 , char ? c, char ? c, char ? c,
 \G address of the word's data field).
 drop drop
 
-cell% -2 * 0 0 field body> ( xt -- a_addr )
-    drop drop
-
 has? standardthreading has? compiler and [IF]
 
 ' @ alias >code-address ( xt -- c_addr ) \ gforth

@@ -61,6 +61,8 @@ Chunks of the missing High words (SAVE-INPUT and RESTORE-INPUT are now Low), in 
 6. DONE `kernel-ec/comp.fs`: `MARKER` (own version, not marker.fs). Needed
    a `DOES>` fix first (JSR stub; prim.fs, int.fs, getdoers.fs, cross.fs).
    Tested: loadtest cases does*, value, marker*.
+   Then removed `def#tib`, `body>`, `interpret/compile:` (broken cross-built
+   `DOES>` children) and added `test/c64/check_image.py`.
 7. `compat/defer.fs`: `ACTION-OF`
 8. `environ.fs`: `ENVIRONMENT?`
 9. no source file listed: `SOURCE-ID`, `S\"`

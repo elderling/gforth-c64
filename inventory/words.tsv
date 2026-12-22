@@ -148,7 +148,7 @@ DMAX	DOUBLE	Medium	no	stuff.fs
 DMIN	DOUBLE	Medium	no	stuff.fs			
 DNEGATE	DOUBLE	Medium	yes	kernel/prim.fs			
 DO	CORE	High	yes	kernel-ec/cloop.fs locals.fs kernel/cond.fs	differs (interface not checked)		
-DOES>	CORE	High	yes	kernel-ec/comp.fs locals.fs cross.fs		100	Fixed for C64: JSR stub (prim.fs :dodoes, cross.fs doeshandler,). Cross-built DOES> children (def#tib body> interpret/compile fields) are still broken.
+DOES>	CORE	High	yes	kernel-ec/comp.fs locals.fs cross.fs		100	Fixed for C64: JSR stub (prim.fs :dodoes, cross.fs doeshandler,). Cross-built DOES> children do not work; test/c64/check_image.py rejects them.
 DROP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs ans-report.fs			
 DU<	DOUBLE-EXT	Medium	no				
 DUMP	TOOLS	Medium	no	kernel-ec/tools.fs kernel/tools.fs stuff.fs	differs (interface not checked)		

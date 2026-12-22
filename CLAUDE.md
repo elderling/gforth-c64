@@ -50,7 +50,8 @@ The user is on a limited plan.
 - Fed line editor port: `../Fed/fed64.fs`
 - Line limits: `/line` in `kernel-ec/vars.fs` (keyboard), `included` in `c64io.fs` (files)
 - Word set: include list in `kernel-ec/main.fs`, feature flags in `arch/6502/mach.fs`; `/ mod` aliases are only in `kernel/main.fs`
-- Embedded-kernel traps: cross `interpret/compile:` and `field` words are broken on this target; use `:` definitions
+- Embedded-kernel traps: cross-built `DOES>` children (`field`, `Value`, ...) do not work on this target; use `:`, `Constant`, `Variable`. `c64.sh` runs `test/c64/check_image.py` to catch them
+- `DOES>` on C64: one cell code field, `JSR :dodoes` stub (`:dodoes` in `arch/6502/prim.fs`, feature `does-jsr`)
 
 ## Zero page
 
@@ -72,8 +73,9 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work: chunks 1-4 and 6 of the missing High words. See `git log`
-and "Next step" in `GOALS.md` (chunk 7, `ACTION-OF`, is next).
+Last work: chunks 1-4 and 6 of the missing High words, the `DOES>` fix
+and removal of broken cross-built words. Next is chunk 7, `ACTION-OF`:
+see "Next step" in `GOALS.md`.
 
 ## Old session notes
 
