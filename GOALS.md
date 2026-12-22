@@ -41,7 +41,48 @@ first: `.S ? DUMP WORDS` (`include tools`), `[IF] [ELSE] [THEN]
 [DEFINED] [UNDEFINED]` (`include toolsext`), `SEE` (`include see`, plus
 `include see-flow` for structures, 2026-12-22). String is done
 (`include string`), and so is Double-Number (`include double`,
-2026-12-22). Ask what comes next: File (9) or Search-Order (7).
+2026-12-22). File is in progress.
+
+### File: state at 2026-12-22
+
+Done (`include file`): `BIN READ-FILE FILE-STATUS DELETE-FILE
+RENAME-FILE`. `CREATE-FILE` replaces an existing file (fixed).
+
+- Next, straightforward: `INCLUDE-FILE` (split `included` in
+  `c64io.fs`), `REQUIRE REQUIRED`.
+- Not yet, not impossible (user, 2026-12-22): `R/W RESIZE-FILE
+  FLUSH-FILE FILE-POSITION FILE-SIZE REPOSITION-FILE`. No read-only
+  version of the position words. `SAVE-INPUT` waits on them. Sequential
+  files cannot do them. The 1541's relative (`REL`) files can be read,
+  written and positioned, so `R/W` and positioning might be done with
+  them, but it is substantial work. From memory, untested: writing
+  partway into a record wipes the rest of it, and zero bytes are
+  padding (trailing zeros lost). `RESIZE-FILE FLUSH-FILE` on `REL` are
+  unexamined. An REU file system could also support `R/W` later.
+- No Forth convention names devices or file systems (Forth 2012 leaves
+  filenames to the system); choose one when the REU work starts. An
+  access mode a device cannot do returns an `ior` from `OPEN-FILE`.
+
+### Search-Order: deferred to the self-hosting work (2026-12-22)
+
+Deferred, not rejected. The belief that self-hosting needs it is
+unchecked. When done: a small refactor adding kernel hooks, with the
+words in a new `kernel-ec/` file loaded by `include` (not a build
+option; root `search.fs` needs full GForth). 7 words, plus the
+extensions `ALSO ONLY FORTH PREVIOUS ORDER`. Kernel changes needed:
+
+- `find-name` (`kernel-ec/int.fs`) only searches `forth-wordlist`
+- `reveal` (`kernel-ec/comp.fs`) only adds to `forth-wordlist`
+- `marker` (`kernel-ec/comp.fs`) restores only that list
+- `WORDS` and `SEE` assume one list
+
+`(f83find)` takes the list as an input, so it can likely stay.
+
+### Release conformance notes (suggested, not yet agreed)
+
+A short `README.md` section using the Forth 2012 labels (section 5) and
+documentation requirements (section 4), listing the `include` for each
+disk word, caveats, rejected words and unverified (inherited) words.
 
 Process (agreed 2026-12-21): add words one source file at a time, most
 useful file first. After each chunk: build, run only the existing

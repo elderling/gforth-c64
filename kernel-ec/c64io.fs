@@ -120,8 +120,38 @@ Variable eof-lfn  Variable rd-lfn
   k-open if -37 else drive-ior then
   dup if swap k-close 0 swap then ;
 
+\ The drive reads these as "any name" or "another
+\ name". Passed through, one scratch command could
+\ erase many files, so such names are refused.
+\ 16 is the longest name a disk can hold.
+: name-ok? ( c-addr u -- flag )
+  dup 1 17 within 0= if 2drop false exit then
+  0 ?do
+    dup i + c@
+    dup [char] * = over [char] ? = or
+    over [char] , = or swap [char] = = or
+    if drop unloop false exit then
+  loop drop true ;
+
+\ Send "S0:name" to the drive. A file that is not
+\ there is not an error. The caller checks name-ok?.
+: scratch ( c-addr u -- ior )
+  cmd-open
+  15 k-chkout if drop 2drop -37 exit then
+  83 k-chrout 48 k-chrout 58 k-chrout  \ "S0:"
+  0 ?do
+    dup i + c@ ascii>petscii k-chrout
+  loop drop
+  k-clrchn drive-ior ;
+
+\ Forth 2012: an existing file is emptied. The
+\ drive will not do that, so scratch it first.
+\ (Its "@0:" replace syntax is unreliable on a
+\ 1541.) Do not use on a file that is still open.
 : create-file ( c-addr u fam -- fileid ior )
-  drop w/o open-file ;
+  drop 2dup name-ok? 0= if 2drop 0 -37 exit then
+  2dup scratch ?dup if nip nip 0 swap exit then
+  w/o open-file ;
 
 : close-file ( fileid -- ior )
   k-close 0 ;

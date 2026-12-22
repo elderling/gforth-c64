@@ -46,6 +46,7 @@ MORE = {
     "p": "( open\n1 .\n",
     "deep": "include m2\n",
     "bad": "1 drop\nnosuchword\n",
+    "dat": "abcdefg",
     "rf": ": t refill . ;\nt\n8 .\n",
     "many": "include b\n" * 16 + "99 .\n",
     "int-tester": open("test/int-tester.fs").read(),
@@ -284,7 +285,43 @@ CASES = {
     "seedoes": ("include see\ninclude see-flow\n"
                 ": k create , does> @ . ;\n7 k q\nsee k see q\n",
                 ": k create , does> @ . ; create q does> @ . ;", None),
+    # f and g are two channels on one file: g must not
+    # inherit f's end, and f's lost end still reads as 0.
+    "fread": ("include file\ncreate buf 16 allot\n"
+              ": r buf swap rot read-file >r dup . buf swap type\n"
+              '  ." /" r> . ;\n'
+              's" dat" r/o bin open-file . constant f\n'
+              's" dat" r/o open-file . constant g\n'
+              "f 16 r g 4 r g 16 r g 4 r f 4 r\n"
+              "f close-file . g close-file .\n"
+              's" dat" file-status . . s" no" file-status . drop\n',
+              "0 0 7 abcdefg/0 4 abcd/0 3 efg/0 0 /0 0 /0 0 0 0 0 -38",
+              None),
+    # Writes to the disk, so VICE only.
+    "fdel": ("include file\n"
+             ': mk w/o create-file throw dup s" x" rot write-file .\n'
+             "  close-file . ;\n"
+             's" one" mk\n'
+             's" one" s" two" rename-file .\n'
+             's" one" file-status . drop s" two" file-status . drop\n'
+             's" two" s" dat" rename-file .\n'
+             's" two" delete-file . s" two" delete-file .\n'
+             's" d*" delete-file . s" dat" file-status . drop\n',
+             "0 0 0 -38 0 -37 0 -38 -37 0", None),
+    # The second create must replace "abc", not fail.
+    "fcreate": ("include file\ncreate buf 16 allot\n"
+                ': mk s" one" w/o create-file . dup >r write-file .\n'
+                "  r> close-file . ;\n"
+                's" abc" mk s" de" mk\n'
+                's" one" r/o open-file . constant f\n'
+                "buf 16 f read-file . buf swap type f close-file .\n"
+                's" o*" w/o create-file . drop\n'
+                's" one" file-status . drop\n',
+                "0 0 0 0 0 0 0 0 de0 -37 0", None),
 }
+
+# mos-sim cannot write files or send drive commands.
+VICE_ONLY = {"fdel", "fcreate"}
 
 # Cases known to fail. They are not waited for, and one that
 # starts passing is reported so it can be removed from here.
@@ -377,7 +414,7 @@ def run_sim(name, work):
     files = {k: v.encode("ascii") for k, v in files.items()}
     # Libraries go on only when used: the RAM disk is small.
     used = (source or "") + " ".join(cmds or [])
-    for lib in ("tools", "toolsext", "string", "double", "see",
+    for lib in ("tools", "toolsext", "string", "double", "file", "see",
                 "see-flow"):
         if re.search(rf"include {lib}(?![\w-])", used):
             with open(f"kernel-ec/{lib}.fs", "rb") as f:
@@ -416,6 +453,8 @@ def main():
     ap.add_argument("names", nargs="*", metavar="name")
     args = ap.parse_args()
     names = args.names or list(CASES)
+    if args.sim:
+        names = [n for n in names if n not in VICE_ONLY]
     start = time.time()
     failed = 0
     with ThreadPoolExecutor(args.jobs) as pool:

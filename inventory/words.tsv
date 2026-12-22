@@ -77,14 +77,14 @@ ALIGN	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs cross.fs	differs (interface
 ALIGNED	CORE	High	yes	kernel/prim.fs cross.fs			
 ALLOCATE	MEMORY	Low	no				
 ALLOT	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs cross.fs			
-ALSO	SEARCH-EXT	Medium	no	search.fs			
+ALSO	SEARCH-EXT	Low	no	search.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
 AND	CORE	High	yes	arch/6502/prim.fs cross.fs			
 ASSEMBLER	TOOLS-EXT	Medium	no				
 AT-XY	FACILITY	Medium	no				
 BASE	CORE	High	yes	kernel-ec/vars.fs kernel/vars.fs			
 BEGIN	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
 BEGIN-STRUCTURE	FACILITY-EXT	Medium	no	struct0x.fs			
-BIN	FILE	Medium	no	kernel/files.fs			
+BIN	FILE	Medium	no	kernel-ec/file.fs kernel/files.fs		100	Loaded from disk: include file. No effect: all files are read byte for byte.
 BL	CORE	High	yes	kernel-ec/vars.fs kernel/vars.fs cross.fs			
 BLANK	STRING	Medium	no	kernel-ec/string.fs extend.fs		100	Loaded from disk: include string.
 BLK	BLOCK	Low	no				
@@ -114,7 +114,7 @@ CONSTANT	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs
 COUNT	CORE	High	yes	kernel/prim.fs cross.fs			
 CR	CORE	High	yes	kernel-ec/io.fs cross.fs			
 CREATE	CORE	High	yes	kernel-ec/comp.fs kernel-ec/doers.fs kernel/doers.fs			
-CREATE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs			
+CREATE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs		100	Replaces an existing file. Refuses names with * ? , = and over 16 characters.
 CS-PICK	TOOLS-EXT	Medium	no	kernel/cond.fs			
 CS-ROLL	TOOLS-EXT	Medium	no	kernel/cond.fs			
 D+	DOUBLE	Medium	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
@@ -134,8 +134,8 @@ DECIMAL	CORE	High	yes	kernel-ec/basics.fs kernel/basics.fs cross.fs	differs (int
 DEFER	CORE-EXT	High	yes	kernel-ec/comp.fs kernel-ec/doers.fs kernel/doers.fs			
 DEFER!	CORE-EXT	High	yes	kernel-ec/comp.fs compat/defer.fs			
 DEFER@	CORE-EXT	High	yes	kernel-ec/comp.fs compat/defer.fs			
-DEFINITIONS	SEARCH	Medium	no	search.fs wf.fs			
-DELETE-FILE	FILE	Medium	no				
+DEFINITIONS	SEARCH	Low	no	search.fs wf.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
+DELETE-FILE	FILE	Medium	no	kernel-ec/file.fs		100	Loaded from disk: include file. Refuses names with * ? , = and over 16 characters.
 DEPTH	CORE	High	yes	kernel-ec/basics.fs kernel/basics.fs cross.fs			
 DF!	FLOAT-EXT	Low	no				
 DF@	FLOAT-EXT	Low	no				
@@ -207,9 +207,9 @@ FEXP	FLOAT-EXT	Low	no
 FEXPM1	FLOAT-EXT	Low	no				
 FFIELD:	FLOAT-EXT	Low	no	struct0x.fs			
 FIELD:	FACILITY-EXT	Medium	no	struct0x.fs wf.fs			
-FILE-POSITION	FILE	Medium	no				
-FILE-SIZE	FILE	Medium	no				
-FILE-STATUS	FILE-EXT	Medium	no				
+FILE-POSITION	FILE	Medium	no				Not yet: needs more than sequential files (no read-only version wanted). REL files might do it (untested).
+FILE-SIZE	FILE	Medium	no				Not yet: needs more than sequential files (no read-only version wanted). REL files might do it (untested).
+FILE-STATUS	FILE-EXT	Medium	no	kernel-ec/file.fs		100	Loaded from disk: include file. x is always 0.
 FILL	CORE	High	yes	kernel/prim.fs			
 FIND	CORE SEARCH	High	yes	kernel-ec/int.fs unused.fs			
 FLITERAL	FLOAT	Low	no	float.fs			
@@ -220,13 +220,13 @@ FLOATS	FLOAT	Low	no	cross.fs
 FLOG	FLOAT-EXT	Low	no				
 FLOOR	FLOAT	Low	no				
 FLUSH	BLOCK	Low	no	blocks.fs			
-FLUSH-FILE	FILE-EXT	Medium	no				
+FLUSH-FILE	FILE-EXT	Medium	no				Not yet: not possible with sequential files. REL files unexamined.
 FM/MOD	CORE	High	yes	kernel/prim.fs			
 FMAX	FLOAT	Low	no				
 FMIN	FLOAT	Low	no				
 FNEGATE	FLOAT	Low	no				
 FORGET	TOOLS-EXT	Medium	no				
-FORTH	SEARCH-EXT	Medium	no	search.fs			
+FORTH	SEARCH-EXT	Low	no	search.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
 FORTH-WORDLIST	SEARCH	Medium	yes	kernel-ec/int.fs search.fs			
 FOVER	FLOAT	Low	no				
 FREE	MEMORY	Low	no				
@@ -244,8 +244,8 @@ FTRUNC	FLOAT-EXT	Low	no	float.fs
 FVALUE	FLOAT-EXT	Low	no	float.fs			
 FVARIABLE	FLOAT	Low	no	float.fs			
 F~	FLOAT-EXT	Low	no	float.fs			
-GET-CURRENT	SEARCH	Medium	no	kernel/comp.fs			
-GET-ORDER	SEARCH	Medium	no	search.fs			
+GET-CURRENT	SEARCH	Low	no	kernel/comp.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
+GET-ORDER	SEARCH	Low	no	search.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
 HERE	CORE	High	yes	kernel-ec/basics.fs kernel-ec/comp.fs gray.fs			
 HEX	CORE-EXT	High	yes	kernel-ec/basics.fs kernel/basics.fs cross.fs	differs (interface not checked)		
 HOLD	CORE	High	yes	kernel-ec/nio.fs kernel/nio.fs ec/builttag.fs	differs (interface not checked)		
@@ -310,10 +310,10 @@ NEGATE	CORE	High	yes	kernel/prim.fs
 NIP	CORE-EXT	High	yes	kernel/prim.fs			
 NR>	TOOLS-EXT	Medium	no	stuff.fs			
 OF	CORE-EXT	High	yes	kernel-ec/cbr.fs compat/caseext.fs float.fs			
-ONLY	SEARCH-EXT	Medium	no	search.fs			
+ONLY	SEARCH-EXT	Low	no	search.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
 OPEN-FILE	FILE	Medium	yes	kernel-ec/c64io.fs			
 OR	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
-ORDER	SEARCH-EXT	Medium	no	search.fs			
+ORDER	SEARCH-EXT	Low	no	search.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
 OVER	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs compat/struct.fs			
 PAD	CORE-EXT	High	yes	kernel-ec/nio.fs kernel/nio.fs	differs (interface not checked)		
 PAGE	FACILITY	Medium	yes	arch/6502/softuart.fs			
@@ -322,25 +322,25 @@ PARSE-NAME	CORE-EXT	High	yes	kernel-ec/int.fs kernel/int.fs cross.fs
 PICK	CORE-EXT	High	yes	kernel/prim.fs			
 POSTPONE	CORE	High	yes	kernel-ec/comp.fs kernel/recognizer.fs obsolete.fs	differs (interface not checked)		
 PRECISION	FLOAT-EXT	Low	no	float.fs			
-PREVIOUS	SEARCH-EXT	Medium	no	search.fs			
+PREVIOUS	SEARCH-EXT	Low	no	search.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
 QUIT	CORE	High	yes	kernel-ec/int.fs kernel/int.fs			
 R/O	FILE	Medium	yes	arch/6502/c64file.fs kernel/files.fs			
-R/W	FILE	Medium	no	kernel/files.fs			
+R/W	FILE	Medium	no	kernel/files.fs			Not yet: sequential files cannot read and write at once. 1541 relative (REL) files might (untested); so could an REU file system.
 R>	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs gray.fs			
 R@	CORE	High	yes	kernel-ec/basics.fs kernel/main.fs			
-READ-FILE	FILE	Medium	no				
+READ-FILE	FILE	Medium	no	kernel-ec/file.fs		100	Loaded from disk: include file. Like READ-LINE, remembers only one file as at its end; READ-FILE still returns 0 for the others.
 READ-LINE	FILE	Medium	yes	kernel-ec/c64io.fs kernel/input.fs	differs (interface not checked)		
 RECURSE	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs			
 REFILL	BLOCK-EXT CORE-EXT FILE-EXT	High	yes	kernel-ec/int.fs kernel-ec/c64io.fs		100	Keyboard, file, false for a string. No blocks. loadtest refill*
-RENAME-FILE	FILE-EXT	Medium	no				
+RENAME-FILE	FILE-EXT	Medium	no	kernel-ec/file.fs		100	Loaded from disk: include file. Fails if the new name exists. Same name limits as DELETE-FILE.
 REPEAT	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
 REPLACES	STRING-EXT	Medium	no	substitute.fs			
-REPOSITION-FILE	FILE	Medium	no				
+REPOSITION-FILE	FILE	Medium	no				Not yet: needs more than sequential files (no read-only version wanted). REL files might do it (untested).
 REPRESENT	FLOAT	Low	no				
 REQUIRE	FILE-EXT	Medium	no	kernel/require.fs cross.fs			
 REQUIRED	FILE-EXT	Medium	no	compat/required.fs kernel/require.fs cross.fs			
 RESIZE	MEMORY	Low	no				
-RESIZE-FILE	FILE	Medium	no				
+RESIZE-FILE	FILE	Medium	no				Not yet: not possible with sequential files. REL files unexamined.
 RESTORE-INPUT	CORE-EXT	Low	no	kernel/input.fs cross.fs		0	Needs saved file positions (REPOSITION-FILE) to work across lines; a one-line version was rejected as not useful.
 ROLL	CORE-EXT	High	yes	kernel-ec/basics.fs kernel/basics.fs			
 ROT	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
@@ -352,10 +352,10 @@ SAVE-BUFFERS	BLOCK	Low	no	blocks.fs
 SAVE-INPUT	CORE-EXT	Low	no	kernel/input.fs		0	Needs saved file positions (REPOSITION-FILE) to work across lines; a one-line version was rejected as not useful.
 SCR	BLOCK-EXT	Low	no	blocks.fs			
 SEARCH	STRING	Medium	no	kernel-ec/string.fs extend.fs ds2texi.fs		100	Loaded from disk: include string.
-SEARCH-WORDLIST	SEARCH	Medium	no	kernel/int.fs			
+SEARCH-WORDLIST	SEARCH	Low	no	kernel/int.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
 SEE	TOOLS	Medium	no	kernel-ec/see.fs kernel-ec/see-flow.fs		100	Loaded from disk: include see (linear listing with offsets), then include see-flow (IF, BEGIN, DO). Written for this kernel, not see.fs. About 2.6 KB plus 2.1 KB; 1 to 13 s a word at 1 MHz.
-SET-CURRENT	SEARCH	Medium	no	search.fs wf.fs			
-SET-ORDER	SEARCH	Medium	no	search.fs			
+SET-CURRENT	SEARCH	Low	no	search.fs wf.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
+SET-ORDER	SEARCH	Low	no	search.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
 SET-PRECISION	FLOAT-EXT	Low	no	float.fs			
 SF!	FLOAT-EXT	Low	no				
 SF@	FLOAT-EXT	Low	no				
@@ -402,7 +402,7 @@ W/O	FILE	Medium	yes	arch/6502/c64file.fs kernel/files.fs
 WHILE	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
 WITHIN	CORE-EXT	High	yes	kernel/prim.fs			
 WORD	CORE	High	yes	kernel-ec/int.fs		100	loadtest word, wordq; coretest section not run
-WORDLIST	SEARCH	Medium	no	search.fs			
+WORDLIST	SEARCH	Low	no	search.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
 WORDS	TOOLS	Medium	no	kernel-ec/tools.fs		100	Loaded from disk: include tools. No paging; a full list scrolls past.
 WRITE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs			
 WRITE-LINE	FILE	Medium	yes	kernel-ec/c64io.fs kernel/files.fs	differs (interface not checked)		

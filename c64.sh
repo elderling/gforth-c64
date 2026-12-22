@@ -23,6 +23,7 @@ if command -v c1541 >/dev/null 2>&1; then
         -write kernel-ec/toolsext.fs toolsext,s \
         -write kernel-ec/string.fs string,s \
         -write kernel-ec/double.fs double,s \
+        -write kernel-ec/file.fs file,s \
         -write kernel-ec/see.fs see,s \
         -write kernel-ec/see-flow.fs see-flow,s
     echo "Built gforth-c64.d64"
