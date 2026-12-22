@@ -121,14 +121,14 @@ D+	DOUBLE	Medium	yes	arch/6502/prim.fs kernel/prim.fs cross.fs
 D-	DOUBLE	Medium	yes	kernel/prim.fs cross.fs			
 D.	DOUBLE	Medium	yes	kernel-ec/nio.fs kernel/nio.fs			
 D.R	DOUBLE	Medium	yes	kernel-ec/nio.fs kernel/nio.fs	differs (interface not checked)		
-D0<	DOUBLE	Medium	no				
-D0=	DOUBLE	Medium	no				
+D0<	DOUBLE	Medium	no	kernel-ec/double.fs		100	Loaded from disk: include double.
+D0=	DOUBLE	Medium	no	kernel-ec/double.fs		100	Loaded from disk: include double.
 D2*	DOUBLE	Medium	yes	kernel/prim.fs			
 D2/	DOUBLE	Medium	yes	kernel/prim.fs			
-D<	DOUBLE	Medium	no				
-D=	DOUBLE	Medium	no				
+D<	DOUBLE	Medium	no	kernel-ec/double.fs		100	Loaded from disk: include double.
+D=	DOUBLE	Medium	no	kernel-ec/double.fs		100	Loaded from disk: include double.
 D>F	FLOAT	Low	no				
-D>S	DOUBLE	Medium	no	extend.fs			
+D>S	DOUBLE	Medium	no	kernel-ec/double.fs extend.fs		100	Loaded from disk: include double.
 DABS	DOUBLE	Medium	yes	kernel-ec/basics.fs kernel/basics.fs			
 DECIMAL	CORE	High	yes	kernel-ec/basics.fs kernel/basics.fs cross.fs	differs (interface not checked)		
 DEFER	CORE-EXT	High	yes	kernel-ec/comp.fs kernel-ec/doers.fs kernel/doers.fs			
@@ -144,8 +144,8 @@ DFALIGNED	FLOAT-EXT	Low	no	kernel/prim.fs
 DFFIELD:	FLOAT-EXT	Low	no	struct0x.fs			
 DFLOAT+	FLOAT-EXT	Low	no				
 DFLOATS	FLOAT-EXT	Low	no				
-DMAX	DOUBLE	Medium	no	stuff.fs			
-DMIN	DOUBLE	Medium	no	stuff.fs			
+DMAX	DOUBLE	Medium	no	kernel-ec/double.fs stuff.fs		100	Loaded from disk: include double.
+DMIN	DOUBLE	Medium	no	kernel-ec/double.fs stuff.fs		100	Loaded from disk: include double.
 DNEGATE	DOUBLE	Medium	yes	kernel/prim.fs			
 DO	CORE	High	yes	kernel-ec/cloop.fs locals.fs kernel/cond.fs	differs (interface not checked)		
 DOES>	CORE	High	yes	kernel-ec/comp.fs locals.fs cross.fs		100	Fixed for C64: JSR stub (prim.fs :dodoes, cross.fs doeshandler,). Cross-built DOES> children do not work; test/c64/check_image.py rejects them.
@@ -294,7 +294,7 @@ LOCALS|	LOCAL-EXT	Low	no	locals.fs glocals.fs
 LOOP	CORE	High	yes	kernel-ec/cloop.fs locals.fs kernel/cond.fs	differs (interface not checked)		
 LSHIFT	CORE	High	yes	kernel/prim.fs cross.fs			
 M*	CORE	High	yes	kernel/prim.fs			
-M*/	DOUBLE	Medium	no	extend.fs			
+M*/	DOUBLE	Medium	no	kernel-ec/double.fs extend.fs		100	Loaded from disk: include double.
 M+	DOUBLE	Medium	yes	kernel/prim.fs			
 MARKER	CORE-EXT	High	yes	kernel-ec/comp.fs		100	Own version: restores word list head, dp, udp. Tested in VICE.
 MAX	CORE	High	yes	kernel/prim.fs			

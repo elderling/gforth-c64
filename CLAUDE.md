@@ -76,17 +76,18 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work: `SEE` (2026-12-22): `kernel-ec/see.fs` (linear listing) and
-`kernel-ec/see-flow.fs` (structures, via the deferred `see-thread`), both
-loaded from disk. File, Search-Order and Double-Number remain: see "Next
-step" in `GOALS.md`, and ask which first. Both VICE and `--sim` runs passed
-(89 cases). The user does not read this level of source (too low-level for
-now): finish, test and explain in plain terms.
+Last work: Double-Number (2026-12-22): `kernel-ec/double.fs`, loaded from
+disk; the main word set is complete, extensions `2VALUE DU<` are still
+missing. File and Search-Order remain: see "Next step" in `GOALS.md`, and ask
+which first (Search-Order was suggested). A kernel size pass is wanted later
+(end of `GOALS.md`). Both VICE and `--sim` runs passed (94 cases). The user
+does not read very low-level source yet: finish, test and explain in plain
+terms.
 
 Traps (2026-12-22): colon fallbacks in `kernel/prim.fs` may never have run
 upstream (`2R@` was wrong); test one before building on it. The C64 screen
 has no `|`, so do not use it in expected test output. The full VICE run takes
-about 4 minutes (246 s, 89 cases).
+about 4 minutes (255 s, 94 cases).
 
 `>head-noprim` crashes on this build and primitives have alias headers:
 to name an xt, search the word list (`see-xt>nt` in `see.fs`). The sim

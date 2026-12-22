@@ -40,8 +40,8 @@ sets, loaded from disk, not built in (decided 2026-12-22). Tools went
 first: `.S ? DUMP WORDS` (`include tools`), `[IF] [ELSE] [THEN]
 [DEFINED] [UNDEFINED]` (`include toolsext`), `SEE` (`include see`, plus
 `include see-flow` for structures, 2026-12-22). String is done
-(`include string`). Ask what comes next: File (9), Search-Order (7) or
-Double-Number (8).
+(`include string`), and so is Double-Number (`include double`,
+2026-12-22). Ask what comes next: File (9) or Search-Order (7).
 
 Process (agreed 2026-12-21): add words one source file at a time, most
 useful file first. After each chunk: build, run only the existing
@@ -72,3 +72,13 @@ bug; worth a look when their tests come up.
 Later: REU words, overlay design. `history` waits for REU.
 
 Parked items, not goals: `DEFERRED.md` (read only if asked).
+
+## Kernel size pass (last; after the word sets are in)
+
+Wanted, not yet scheduled (2026-12-22). Move words the system does not
+use itself out of the built-in image, to load from disk. Double-Number
+candidates, about 176 bytes with headers: `d- d2* d2/ m+` and `2rot`
+(`kernel/prim.fs`), `2constant 2variable` (`kernel-ec/comp.fs`; these
+need the most testing). Look for bigger savings across the whole kernel
+at the same time. `d+ dnegate dabs d. d.r 2literal` are used by the
+system and stay.

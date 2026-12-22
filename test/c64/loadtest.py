@@ -224,6 +224,32 @@ CASES = {
                ': d s" ab" s" abc" search . type ;\nd\n'
                ': e s" ab" s" " search . type ;\ne depth .\n',
                "-1 llo-1 o0 hello0 ab-1 ab0", None),
+    # A double is typed low cell first: "1 0" is 1, "-1 -1" is -1,
+    # "-1 0" is 65535 and "0 -32768" is the most negative.
+    "dzero": ("include double\n0 0 d0= . 1 0 d0= . 0 1 d0= .\n"
+              "0 -1 d0< . -1 0 d0< . 0 0 d0< .\n",
+              "-1 0 0 -1 0 0", None),
+    "dequal": ("include double\n5 7 5 7 d= . 5 7 6 7 d= .\n"
+               "5 7 5 8 d= . -1 -1 -1 -1 d= .\n",
+               "-1 0 0 -1", None),
+    # High cells equal (low cells unsigned), then signed high cells.
+    "dless": ("include double\n1 0 -1 0 d< . -1 0 1 0 d< .\n"
+              "3 3 3 3 d< . -1 -1 0 0 d< . 0 0 -1 -1 d< .\n"
+              "0 -32768 -1 32767 d< . -1 32767 0 -32768 d< .\n",
+              "-1 0 0 -1 0 -1 0", None),
+    "dminmax": ("include double\n-1 -1 1 0 dmin d. 1 0 -1 -1 dmin d.\n"
+                "-1 -1 1 0 dmax d. 1 0 -1 -1 dmax d.\n"
+                "-1 0 1 0 dmax d. 42 0 d>s . depth .\n",
+                "-1 -1 1 1 65535 42 0", None),
+    # 100000 is "-31072 1". The last two need more than 32 bits
+    # on the way: 2000000000*1000/4000 and *-1000.
+    "mstarslash": ("include double\n"
+                   "7 0 1 2 m*/ d. -7 -1 1 2 m*/ d. 7 0 -1 2 m*/ d.\n"
+                   "-7 -1 -1 2 m*/ d. -8 -1 1 2 m*/ d.\n"
+                   "-31072 1 3 7 m*/ d.\n"
+                   "-27648 30517 1000 4000 m*/ d.\n"
+                   "-27648 30517 -1000 4000 m*/ d.\n",
+                   "3 -4 -4 3 -4 42857 500000000 -500000000", None),
     # Linear listing: offsets and jump targets.
     "seelist": ("include see\n: t if 1 then ;\nsee t\n",
                 ": t 0 ?branch >8 4 1 8 ;", None),
@@ -351,7 +377,8 @@ def run_sim(name, work):
     files = {k: v.encode("ascii") for k, v in files.items()}
     # Libraries go on only when used: the RAM disk is small.
     used = (source or "") + " ".join(cmds or [])
-    for lib in ("tools", "toolsext", "string", "see", "see-flow"):
+    for lib in ("tools", "toolsext", "string", "double", "see",
+                "see-flow"):
         if re.search(rf"include {lib}(?![\w-])", used):
             with open(f"kernel-ec/{lib}.fs", "rb") as f:
                 files[lib] = f.read()  # c64.sh puts it on the d64
