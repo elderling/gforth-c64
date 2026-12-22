@@ -203,22 +203,24 @@ end-code
 
 \ The KERNAL SAVE call takes the address of a
 \ zero page pointer to the start address. We
-\ use $08/$09, which is N (zero.fs).
+\ use $08/$09, which is N (zero.fs). The end
+\ address goes straight to X/Y: it must not be
+\ parked in N, which would overwrite the start
+\ and save no data. end-addr is one past the
+\ last byte. The result is a PRG file: the
+\ start address, then the bytes.
 \ KERNAL SAVE ( start-addr end-addr -- ior )
 code k-save
   BOT- 2+ ,X LDA,    \ start lo -> ZP $08
   $08        STA,
   BOT- 3 + ,X LDA,   \ start hi -> ZP $09
   $09        STA,
-  BOT-    ,X LDA,    \ end lo -> X
-  N          STA,
-  BOT- 1+ ,X LDA,    \ end hi -> Y
-  N 1+       STA,
+  BOT- 1+ ,X LDY,    \ Y = end hi
+  BOT-    ,X LDA,    \ A = end lo
   INX, INX,
-  wpshd      STX,
+  wpshd      STX,    \ before X is reused
+  TAX,               \ X = end lo
   $08 #.     LDA,    \ ZP pointer address ($08)
-  N          LDX,
-  N 1+       LDY,
   $FFD8      JSR,    \ KERNAL SAVE
   wpshd      LDX,
   1 $        BCS,
