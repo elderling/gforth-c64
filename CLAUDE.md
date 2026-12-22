@@ -95,5 +95,6 @@ up, stack at `$BC`) is out of date.
 - Next work: see "Next step" in `GOALS.md`. Word set ratings are in `inventory/words.tsv`
 - Headless VICE: `~/opt/vice-headless/bin/x64sc`. Drive it with `tmux`; Ctrl-C breaks into the monitor
 - `test/c64/loadtest.py`: source-loading checks in headless VICE (parallel, `-j N`; run in the background). `bracketif` is in `XFAIL` until `[IF]` is added
+- `test/sim/sim.py`: runs `kernl-6502.fi` on llvm-mos `mos-sim` with a stand-in KERNAL (`test/sim/kernal.s`); console only so far
 - `test/int-tester.fs`: portable integer `{ -> }` harness; `test/c64/loadtest.py` case `divide` runs a coretest slice (also polls up to ~2 min for output)
 - Fork policy is in `README.md`: C64-only testing, no host regression checks, no upstream tracking
