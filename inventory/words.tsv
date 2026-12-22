@@ -114,7 +114,7 @@ CONSTANT	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs
 COUNT	CORE	High	yes	kernel/prim.fs cross.fs			
 CR	CORE	High	yes	kernel-ec/io.fs cross.fs			
 CREATE	CORE	High	yes	kernel-ec/comp.fs kernel-ec/doers.fs kernel/doers.fs			
-CREATE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs		100	Replaces an existing file. Refuses names with * ? , = and over 16 characters.
+CREATE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs		100	Replaces an existing file. Refuses names with * ? , = and over 16 characters. Makes a SEQ file; with nothing written it holds one CR.
 CS-PICK	TOOLS-EXT	Medium	no	kernel-ec/stacktools.fs		100	Loaded from disk: include stacktools. Alias of PICK: a control-flow item is one data stack cell.
 CS-ROLL	TOOLS-EXT	Medium	no	kernel-ec/stacktools.fs		100	Loaded from disk: include stacktools. Alias of ROLL.
 D+	DOUBLE	Medium	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
@@ -311,7 +311,7 @@ NIP	CORE-EXT	High	yes	kernel/prim.fs
 NR>	TOOLS-EXT	Medium	no	kernel-ec/stacktools.fs		100	Loaded from disk: include stacktools. Compile-only.
 OF	CORE-EXT	High	yes	kernel-ec/cbr.fs compat/caseext.fs float.fs			
 ONLY	SEARCH-EXT	Low	no	search.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
-OPEN-FILE	FILE	Medium	yes	kernel-ec/c64io.fs			
+OPEN-FILE	FILE	Medium	yes	kernel-ec/c64io.fs			W/O and R/W open a SEQ file for writing (R/W cannot also read).
 OR	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
 ORDER	SEARCH-EXT	Low	no	search.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
 OVER	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs compat/struct.fs			
@@ -329,7 +329,7 @@ R/W	FILE	Medium	no	kernel/files.fs			Not yet: sequential files cannot read and w
 R>	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs gray.fs			
 R@	CORE	High	yes	kernel-ec/basics.fs kernel/main.fs			
 READ-FILE	FILE	Medium	no	kernel-ec/file.fs		100	Loaded from disk: include file.
-READ-LINE	FILE	Medium	yes	kernel-ec/c64io.fs kernel/input.fs	differs (interface not checked)		End of file is remembered for each open file (fixed 2026-12-22). An empty file was not tested.
+READ-LINE	FILE	Medium	yes	kernel-ec/c64io.fs kernel/input.fs	differs (interface not checked)		End of file is remembered for each open file (fixed 2026-12-22). Drive quirk (VICE, also seen from BASIC, SEQ and PRG alike): a file holding one byte, including a new empty file (the drive stores a CR), reads as 4 bytes x,0,2,x. A 0-byte file written by c1541 reads as zeros without ending.
 RECURSE	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs			
 REFILL	BLOCK-EXT CORE-EXT FILE-EXT	High	yes	kernel-ec/int.fs kernel-ec/c64io.fs		100	Keyboard, file, false for a string. No blocks. loadtest refill*
 RENAME-FILE	FILE-EXT	Medium	no	kernel-ec/file.fs		100	Loaded from disk: include file. Fails if the new name exists. Same name limits as DELETE-FILE.

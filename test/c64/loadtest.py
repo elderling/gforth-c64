@@ -351,6 +351,18 @@ CASES = {
               's" dat" file-status . . s" no" file-status . drop\n',
               "0 0 7 abcdefg/0 4 abcd/0 3 efg/0 0 /0 0 /0 0 0 0 0 -38",
               None),
+    # A file opens as the type named only if it is that
+    # type. Written files must be SEQ, BSAVE's PRG.
+    "ftype": ('create d 65 c, 66 c, 67 c, 68 c,\n'
+              'create e 5 allot e 5 0 fill\n'
+              's" x" w/o create-file . close-file .\n'
+              's" x,s" r/o open-file . close-file .\n'
+              's" x,p" r/o open-file 0= . drop\n'
+              'd d 4 + s" y" bsave .\n'
+              's" y,p" r/o open-file . close-file .\n'
+              'e s" y" bload . e - .\n'
+              'e c@ . e 3 + c@ . e 4 + c@ .\n',
+              "0 0 0 0 0 0 0 0 0 4 65 68 0", None),
     # Writes to the disk, so VICE only.
     "fdel": ("include file\n"
              ': mk w/o create-file throw dup s" x" rot write-file .\n'
@@ -456,7 +468,7 @@ CASES = {
 }
 # mos-sim cannot write files or send drive commands,
 # and has no screen, keyboard buffer or timers.
-VICE_ONLY = {"fdel", "fcreate", "atxy", "keyq", "ms"}
+VICE_ONLY = {"fdel", "fcreate", "ftype", "atxy", "keyq", "ms"}
 
 # Cases known to fail. They are not waited for, and one that
 # starts passing is reported so it can be removed from here.

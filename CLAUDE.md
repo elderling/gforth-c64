@@ -76,10 +76,10 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work (2026-12-22): `include substitute`, and end of file is now
-kept per open file (`eof-map` in `c64io.fs`); sim and full VICE runs
-passed (111 cases). Next work is not chosen: see "Next session" in
-`GOALS.md`.
+Last work (2026-12-22): `include substitute`; end of file kept per open
+file; File writes are SEQ; `BSAVE` fixed. All committed; sim and full
+VICE runs passed (112 cases). Next work is not chosen: see "Next
+session" in `GOALS.md`.
 Search-Order is deferred to the self-hosting work. A kernel size pass is
 wanted later (end of `GOALS.md`). `CREATE-FILE` fixed in the kernel; sim and
 full VICE runs passed. The user does not read very low-level source yet: finish,
@@ -99,9 +99,15 @@ to name an xt, search the word list (`see-xt>nt` in `see.fs`). The sim
 RAM disk holds ~14 KB; always run `sim.py` with `timeout`.
 
 Testing (2026-12-22): `python3 test/c64/loadtest.py --sim` after each
-change (under 1 s); the VICE run without `--sim` (about 4 minutes, in the
+change (under 1 s); the VICE run without `--sim` (about 5 minutes, in the
 background) before trusting a build. The user wants the C64 layer
 separated from generic 6502 code some day; not started.
+
+Disk traps (2026-12-22): one-byte files read back as four (drive
+quirk; see `read-line` in `c64io.fs`). VICE writes a track to the `.d64`
+only when the head leaves it: do one more disk read before inspecting
+the image. Test a KERNAL primitive's effect, not only its `ior`
+(`BSAVE` returned 0 while saving no data).
 
 ## Old session notes
 

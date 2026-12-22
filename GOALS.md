@@ -54,6 +54,8 @@ and `N>R NR> CS-PICK CS-ROLL` (`include stacktools`).
 `SUBSTITUTE REPLACES UNESCAPE` are done (`include substitute`,
 2026-12-22).
 
+File words write `SEQ` files; only `BSAVE` makes `PRG` (2026-12-22).
+
 **Next session: not yet chosen; ask.** Candidates, in no agreed order:
 an assembler (self-hosting needs one; start by listing what `asm.fs`
 lacks, before any code), the kernel

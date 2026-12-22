@@ -118,10 +118,31 @@ Variable eof-map  Variable rd-lfn
 : -eof ( lfn -- ) eof-bit invert eof-map @ and eof-map ! ;
 : +eof ( lfn -- ) eof-bit eof-map @ or eof-map ! ;
 
+\ FILE TYPE. Files written with the File words are
+\ SEQ, the Commodore type for data and text. PRG
+\ means "can be LOADed into RAM" (its first two
+\ bytes are the load address), so only BSAVE, which
+\ uses KERNAL SAVE, makes PRG files.
+\ The drive assumes PRG when a name gives no type,
+\ so a write must say ",S,W". It must also use a
+\ data channel (2-14): channels 0 and 1 are the
+\ LOAD and SAVE shortcuts, which force the mode and
+\ default to PRG. We use the file number.
+\ Reading needs no suffix: any type opens.
+\ R/W is opened for writing: a SEQ file cannot do
+\ both (see "File" in GOALS.md).
+\ https://www.pagetable.com/?p=1038
+
+\ Append ",S,W" in PETSCII. fname-buf holds 64.
+: seq-write ( c-addr u -- c-addr u2 )
+  60 min 2dup + >r
+  44 r@ c!  83 r@ 1+ c!  44 r@ 2 + c!  87 r> 3 + c!
+  4 + ;
+
 : open-file ( c-addr u fam -- fileid ior )
-  >r >petscii-name
+  >r >petscii-name  r> if seq-write then
   alloc-lfn dup -eof dup drive@
-  r> 0= if over else 1 then k-setlfs
+  over k-setlfs
   rot rot k-setnam
   0 144 c!  \ clear ST ($90)
   k-open if -37 else drive-ior then
@@ -151,6 +172,10 @@ Variable eof-map  Variable rd-lfn
   loop drop
   k-clrchn drive-ior ;
 
+\ A new file with nothing written to it is not quite
+\ empty on disk: the drive stores one CR. See the
+\ note at READ-LINE.
+\
 \ Forth 2012: an existing file is emptied. The
 \ drive will not do that, so scratch it first.
 \ (Its "@0:" replace syntax is unreliable on a
@@ -163,6 +188,22 @@ Variable eof-map  Variable rd-lfn
 : close-file ( fileid -- ior )
   k-close 0 ;
 
+\ VERY SHORT FILES read back wrongly. This is the
+\ drive, not this code, and BASIC sees the same.
+\ A file holding one byte, x, reads as four bytes:
+\ x, 0, 2, x. That includes a new "empty" file,
+\ because the drive cannot send zero bytes and so
+\ stores a CR (13) in it. Reading it therefore
+\ gives one junk line, not end of file.
+\ The bug is documented for all Commodore drives
+\ (not CMD drives): https://www.pagetable.com/?p=1038
+\ That page says one OR TWO byte files. In VICE's
+\ 1541 two-byte files read correctly; real hardware
+\ is not tested.
+\ No workaround, on purpose: a real four-byte file
+\ can hold the same bytes, so only reading the
+\ disk's sectors could tell them apart.
+\ READ-FILE is affected in the same way.
 : read-line ( c-addr u1 fileid -- u2 flag ior )
   dup rd-lfn !
   dup eof? if drop 2drop 0 0 0 exit then
