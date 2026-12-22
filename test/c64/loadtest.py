@@ -88,6 +88,12 @@ CASES = {
              "104 5 32 0", None),
     "wordq": (': t [char] " word count swap c@ ;\nt bye" . .\n',
               "98 3", None),
+    "cquotelong": ("create b 300 allot b 300 97 fill\n"
+                   "58 b c! 32 b 1+ c! 120 b 2 + c!\n"
+                   "32 b 3 + c! 99 b 4 + c!\n"
+                   "34 b 5 + c! 32 b 6 + c! 34 b 299 + c!\n"
+                   ": t b 300 evaluate ;\n"
+                   "' t catch [ .\n", "-18", None),
     "erase": (": t pad 8 88 fill pad 2 + 3 erase\n"
               " 8 0 do pad i + c@ . loop ;\nt\n",
               "88 88 0 0 0 88 88 88", None),

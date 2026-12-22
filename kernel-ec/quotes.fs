@@ -61,7 +61,7 @@ require ./vars.fs
     [char] ) parse type ; immediate
 
 : C" ( compilation "ccc<quote>" -- ; run-time -- c-addr ) \ core-ext c-quote
-    [char] " parse dup 255 u> -18 and throw postpone CLiteral
+    [char] " parse dup #255 u> #-18 and throw postpone CLiteral
     ; immediate restrict
 
 \ comp' leaves w xt here; w is the xt to compile for both normal and
