@@ -3,7 +3,7 @@
 This is a personal fork of Gforth 1.0.0 that targets the Commodore 64
 (`arch/6502/`, `kernel-ec/`; build with `./c64.sh`). Notes:
 
-- It is a hobby project. Changes are tested on the C64 (VICE) only, and
+- It is a hobby project. Changes are tested for the C64 only (VICE and `mos-sim`), and
   only for the words that were changed. Host Gforth is not regression
   tested, and upstream is not tracked or merged.
 - Refactoring is done where it helps the C64 build, so expect drift

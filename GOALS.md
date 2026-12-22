@@ -43,7 +43,8 @@ or Double-Number (8).
 
 Process (agreed 2026-12-21): add words one source file at a time, most
 useful file first. After each chunk: build, run only the existing
-tests that cover the added words (in VICE), fix failures at once (stop
+tests that cover the added words (`loadtest.py --sim`; VICE before
+trusting the build), fix failures at once (stop
 and ask if a fix spreads over more than one other file), then report.
 Test only what we add or change; do not test upstream words just to
 prove them. Assess every test for CPU, memory and storage cost and
@@ -55,6 +56,8 @@ plus cases in `test/c64/loadtest.py`. `int-tester.fs` replaces
 `ttester.fs` on this port (`ttester.fs` needs floating point support
 and more, so loading it is not a goal). `coretest.fs` slices are built by
 `coretest_slice()` in `loadtest.py`; add a case per section.
+The same cases run on `mos-sim` (`test/sim/`). A word that writes files
+needs `CHKOUT` added to the shim first, or testing in VICE only.
 
 `SAVE-INPUT RESTORE-INPUT` are Low: a one-line version was rejected as
 not useful. A real one needs saved file positions (`REPOSITION-FILE`,

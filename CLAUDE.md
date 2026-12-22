@@ -78,6 +78,11 @@ Last work: Tools words `.S ? DUMP WORDS`, loaded from disk. The other
 Medium word sets and `SEE` remain: see "Next step" in `GOALS.md`, and
 ask which first.
 
+Testing (2026-12-22): `python3 test/c64/loadtest.py --sim` after each
+change (under 1 s); the VICE run without `--sim` (about 3 minutes, in the
+background) before trusting a build. The user wants the C64 layer
+separated from generic 6502 code some day; not started.
+
 ## Old session notes
 
 `gforth-c64-session.md` is a Gemini chat export of about 480 KB. **Do not read
@@ -95,6 +100,6 @@ up, stack at `$BC`) is out of date.
 - Next work: see "Next step" in `GOALS.md`. Word set ratings are in `inventory/words.tsv`
 - Headless VICE: `~/opt/vice-headless/bin/x64sc`. Drive it with `tmux`; Ctrl-C breaks into the monitor
 - `test/c64/loadtest.py`: source-loading checks in headless VICE (parallel, `-j N`; run in the background). `bracketif` is in `XFAIL` until `[IF]` is added
-- `test/sim/sim.py`: runs `kernl-6502.fi` on llvm-mos `mos-sim` with a stand-in KERNAL (`test/sim/kernal.s`) (console, read-only RAM disk). Quick check: `python3 test/c64/loadtest.py --sim` (under 1 s); VICE stays the final check
-- `test/int-tester.fs`: portable integer `{ -> }` harness; `test/c64/loadtest.py` case `divide` runs a coretest slice (also polls up to ~2 min for output)
+- `test/sim/sim.py`: runs `kernl-6502.fi` on llvm-mos `mos-sim` with a stand-in KERNAL (`test/sim/kernal.s`, which lists what is not modelled: file writing, `LOAD`/`SAVE`, drive commands). If sim and VICE disagree, VICE is right
+- `test/int-tester.fs`: portable integer `{ -> }` harness; `test/c64/loadtest.py` case `divide` runs a coretest slice (slow in VICE, so it is polled)
 - Fork policy is in `README.md`: C64-only testing, no host regression checks, no upstream tracking
