@@ -567,6 +567,18 @@ G -1 warnings T !
 	then
     then ;
 
+\ Not marker.fs: that one restores vocabularies, sections and the
+\ included-file list, none of which this kernel has. With one unhashed
+\ word list, the list head, dp and udp are the whole state to restore.
+: marker ( "<spaces>name" -- ) \ core-ext
+    here  forth-wordlist @  udp @
+    Create , A, A,
+DOES> ( -- )
+    dup @ udp !
+    cell+ dup @ forth-wordlist !
+    cell+ @ dp !
+    0 last !  0 lastcfa ! ;
+
 ' reveal alias recursive ( compilation -- ; run-time -- ) \ gforth
 \g Make the current definition visible, enabling it to call itself
 \g recursively.

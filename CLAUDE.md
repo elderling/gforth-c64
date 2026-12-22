@@ -72,8 +72,8 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work: division aliases, `=` flag fix, integer test harness. See `git log`
-and "Next step" in `GOALS.md` (chunk 2 is next).
+Last work: chunks 1-4 of the missing High words. See `git log`
+and "Next step" in `GOALS.md` (chunk 6, `MARKER`, is next).
 
 ## Old session notes
 

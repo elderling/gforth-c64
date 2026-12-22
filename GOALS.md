@@ -45,8 +45,9 @@ and storage cost and report if unreasonable. Commit one chunk at a
 time. Ask rather than assume; add no unrequested features.
 
 Tests: `test/int-tester.fs` (integer `{ -> }` harness, CORE words only)
-plus cases in `test/c64/loadtest.py`. `ttester.fs` cannot load yet: it
-needs `ENVIRONMENT?` and `[IF]`. `coretest.fs` slices are built by
+plus cases in `test/c64/loadtest.py`. `int-tester.fs` replaces
+`ttester.fs` on this port (`ttester.fs` needs floating point support
+and more, so loading it is not a goal). `coretest.fs` slices are built by
 `coretest_slice()` in `loadtest.py`; add a case per section.
 
 Chunks of the missing High words (SAVE-INPUT and RESTORE-INPUT are now Low), in order:
