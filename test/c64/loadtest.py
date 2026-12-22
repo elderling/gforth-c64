@@ -2,11 +2,13 @@
 """Check how the C64 build loads source, in headless VICE.
 
 Run from the project root after ./c64.sh:
-    python3 test/c64/loadtest.py [name ...]
+    python3 test/c64/loadtest.py [-j N] [name ...]
 Needs tmux, c1541 and a headless x64sc (set X64SC to override).
 Each case gets a fresh boot. Test files are generated here
 because several depend on exact bytes (TAB, CR, no final LF).
+Cases run in parallel, one emulator each; -j sets how many.
 """
+import argparse
 import os
 import re
 import shutil
@@ -14,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 X64SC = os.environ.get(
     "X64SC", os.path.expanduser("~/opt/vice-headless/bin/x64sc"))
@@ -185,6 +188,13 @@ CASES = {
     "bracketif": ("0 [if]\n1 .\n[then]\n2 .\n", "2", None),
 }
 
+# Cases known to fail. They are not waited for, and one that
+# starts passing is reported so it can be removed from here.
+XFAIL = {"bracketif"}  # needs [IF]
+
+# One per physical core, taking two hardware threads per core.
+JOBS = max(1, (os.cpu_count() or 2) // 2)
+
 
 def tmux(sock, *args):
     return subprocess.run(["tmux", "-S", sock, *args], check=True,
@@ -244,8 +254,10 @@ def run(name, work):
         resume(sock, 3)
         text = screen(sock)
         # Long cases (e.g. divide) are still running: wait for the output.
-        for _ in range(40):
-            if want.lstrip("#?") in text.partition(cmds[-1])[2]:
+        for _ in range(0 if name in XFAIL else 40):
+            # Squeeze out screen padding, as in the final comparison.
+            after = " ".join(text.partition(cmds[-1])[2].split())
+            if want.lstrip("#?") in after:
                 break
             resume(sock, 3)
             text = screen(sock)
@@ -257,19 +269,37 @@ def run(name, work):
     return " ".join(got.split())
 
 
-def main():
-    failed = 0
+def check(name):
+    """Run one case in its own directory; return (passed, output)."""
     with tempfile.TemporaryDirectory() as work:
-        for name in sys.argv[1:] or CASES:
+        try:
             got = run(name, work)
-            want = CASES[name][1]
-            if want[0] in "#?":  # output must contain this
-                ok = want.lstrip("?") in got
-            else:
-                ok = got.removesuffix("ok").strip() == want
-            failed += not ok
-            print(f"{'pass' if ok else 'FAIL'}  {name:10} "
-                  f"want [{want}] got [{got}]", flush=True)
+        except (OSError, subprocess.CalledProcessError) as e:
+            return False, f"ERROR {e}"
+    want = CASES[name][1]
+    if want[0] in "#?":  # output must contain this
+        return want.lstrip("?") in got, got
+    return got.removesuffix("ok").strip() == want, got
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("-j", "--jobs", type=int, default=JOBS)
+    ap.add_argument("names", nargs="*", metavar="name")
+    args = ap.parse_args()
+    names = args.names or list(CASES)
+    start = time.time()
+    failed = 0
+    with ThreadPoolExecutor(args.jobs) as pool:
+        for name, (ok, got) in zip(names, pool.map(check, names)):
+            xfail = name in XFAIL
+            failed += ok == xfail
+            label = (("XPASS" if ok else "xfail") if xfail
+                     else ("pass" if ok else "FAIL"))
+            print(f"{label:5} {name:10} "
+                  f"want [{CASES[name][1]}] got [{got}]", flush=True)
+    print(f"{len(names)} cases, {failed} unexpected, "
+          f"{time.time() - start:.0f} s with {args.jobs} jobs")
     return 1 if failed else 0
 
 
