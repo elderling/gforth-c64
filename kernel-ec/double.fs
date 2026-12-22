@@ -69,3 +69,29 @@
   else
     drop
   then ;
+
+\ unsigned double less-than: as d<, but the high
+\ cells are compared as unsigned too.
+: du< ( ud1 ud2 -- flag )
+  rot                      \ lo1 lo2 hi2 hi1
+  2dup = if  2drop u<  else  u> nip nip  then ;
+
+: 2value ( d "name" -- )
+  create  here 2 cells allot  2!
+  does> ( -- d )  2@ ;
+
+\ The built-in TO stores one cell. This TO takes
+\ its place for definitions made after this file
+\ is loaded, so a program that does not load it
+\ pays nothing. Every 2value has the same code
+\ field, which tells them from a value.
+0 0 2value 2v-kind
+
+: to ( "name" -- )
+  ' dup @ [ ' 2v-kind @ ] literal = if
+    >body state @ if  postpone aliteral postpone 2!
+    else  2!  then
+  else
+    state @ if  postpone aliteral postpone defer!
+    else  defer!  then
+  then ; immediate

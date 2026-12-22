@@ -49,6 +49,7 @@ MORE = {
     "dat": "abcdefg",
     "rf": ": t refill . ;\nt\n8 .\n",
     "many": "include b\n" * 16 + "99 .\n",
+    "inc": "skip\nsource-id 0> .\n4 .\n",
     "int-tester": open("test/int-tester.fs").read(),
 }
 D = ".\n"
@@ -285,6 +286,12 @@ CASES = {
     "seedoes": ("include see\ninclude see-flow\n"
                 ": k create , does> @ . ;\n7 k q\nsee k see q\n",
                 ": k create , does> @ . ; create q does> @ . ;", None),
+    # Starts where READ-LINE stopped, and closes the file.
+    "incfile": ('create buf 130 allot\n'
+                's" inc" r/o open-file throw constant f\n'
+                'buf 128 f read-line . . .\n'
+                '152 c@ f include-file 152 c@ - . source-id 0> .\n',
+                "0 -1 4 -1 4 1 -1", None),
     # f and g are two channels on one file: g must not
     # inherit f's end, and f's lost end still reads as 0.
     "fread": ("include file\ncreate buf 16 allot\n"
@@ -318,10 +325,33 @@ CASES = {
                 's" o*" w/o create-file . drop\n'
                 's" one" file-status . drop\n',
                 "0 0 0 0 0 0 0 0 de0 -37 0", None),
+    "duless": ("include double\n1 0 1 0 du< . 0 0 1 0 du< .\n"
+               "1 0 0 1 du< . 0 1 1 0 du< .\n"
+               "-1 -1 0 0 du< . 0 0 -1 -1 du< .\n",
+               "0 -1 -1 0 0 -1", None),
+    # TO on a 2value, then on a value and a defer, both
+    # typed and compiled.
+    "2value": ("include double\n1 2 2value x 5 value v defer f\n"
+               "x . . 3 4 to x x . .\n"
+               ": t 7 8 to x 9 to v ['] dup to f ;\n"
+               "t x . . v . 6 to v v .\n"
+               "' drop to f action-of f ' drop = .\n",
+               "2 1 4 3 8 7 9 6 -1", None),
+    # Cases for include facility. 1909 is screen row 22,
+    # column 5; screen code 24 is a small x. The " first
+    # turns the KERNAL's quote mode on.
+    "atxy": ('include facility\n34 emit 5 22 at-xy\n'
+             'char x emit space 1909 c@ .\n', "?x 24", None),
+    # Puts a PETSCII A in the KERNAL's keyboard buffer.
+    "keyq": ("include facility\nkey? . 65 631 c! 1 198 c! "
+             "key? . key . key? .\n", "0 -1 97 0", None),
+    # 1000 ms against the 60 Hz jiffy clock at 162.
+    "ms": ("include facility\n: t 162 c@ 1000 ms 162 c@ swap -\n"
+           " 255 and dup . 59 63 within . ;\n0 ms t\n", "?-1", None),
 }
-
-# mos-sim cannot write files or send drive commands.
-VICE_ONLY = {"fdel", "fcreate"}
+# mos-sim cannot write files or send drive commands,
+# and has no screen, keyboard buffer or timers.
+VICE_ONLY = {"fdel", "fcreate", "atxy", "keyq", "ms"}
 
 # Cases known to fail. They are not waited for, and one that
 # starts passing is reported so it can be removed from here.
@@ -415,7 +445,7 @@ def run_sim(name, work):
     # Libraries go on only when used: the RAM disk is small.
     used = (source or "") + " ".join(cmds or [])
     for lib in ("tools", "toolsext", "string", "double", "file", "see",
-                "see-flow"):
+                "see-flow", "facility"):
         if re.search(rf"include {lib}(?![\w-])", used):
             with open(f"kernel-ec/{lib}.fs", "rb") as f:
                 files[lib] = f.read()  # c64.sh puts it on the d64

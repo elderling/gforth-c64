@@ -270,6 +270,14 @@ Variable inc-paren  \ in a ( comment
     inc-buf inc-len @ inc-eval
   repeat ;
 
+: ?inc-depth ( -- )
+  inc-depth @ /file-depth =
+  abort" include nested too deeply" ;
+
+\ Interpret an open file from its current
+\ position to the end, then close it.
+\ Line numbers in reports count from where
+\ reading started.
 \ Each level saves the loader's variables
 \ on the return stack, runs its file with
 \ CATCH, and restores them, so an error
@@ -281,10 +289,8 @@ Variable inc-paren  \ in a ( comment
 \ The file stays open while its lines run,
 \ which is what limits depth (see
 \ file-depth in arch/6502/mach.fs).
-: included ( c-addr u -- )
-  inc-depth @ /file-depth =
-  abort" include nested too deeply"
-  r/o open-file throw
+: include-file ( i*x fileid -- j*x )
+  ?inc-depth
   inc-fid @ >r  inc-line @ >r
   inc-len @ >r  inc-paren @ >r
   eof-lfn @ >r
@@ -301,6 +307,13 @@ Variable inc-paren  \ in a ( comment
   r> inc-len !  r> inc-line !
   r> inc-fid !
   throw ;
+
+\ The depth is checked before the OPEN: a
+\ drive with no free channel would report
+\ only a file error.
+: included ( c-addr u -- )
+  ?inc-depth
+  r/o open-file throw include-file ;
 
 : include ( "filename" -- )
   parse-name included ;

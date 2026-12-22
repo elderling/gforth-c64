@@ -41,15 +41,28 @@ first: `.S ? DUMP WORDS` (`include tools`), `[IF] [ELSE] [THEN]
 [DEFINED] [UNDEFINED]` (`include toolsext`), `SEE` (`include see`, plus
 `include see-flow` for structures, 2026-12-22). String is done
 (`include string`), and so is Double-Number (`include double`,
-2026-12-22). File is in progress.
+2026-12-22). File is done except the positioning group below.
+
+**Next session: the structure words** (`BEGIN-STRUCTURE END-STRUCTURE
++FIELD FIELD: CFIELD:`), loaded from disk. They are the last of the
+small Medium words chosen 2026-12-22; `AT-XY KEY? MS` (`include
+facility`) and `2VALUE DU<` (`include double`) are done. `struct0x.fs`
+is the upstream code but leans on `value` internals and floats; a plain
+`CREATE ... DOES>` version is likely simpler (`DOES>` works in code
+loaded on the C64, not in cross-compiled code).
 
 ### File: state at 2026-12-22
 
 Done (`include file`): `BIN READ-FILE FILE-STATUS DELETE-FILE
 RENAME-FILE`. `CREATE-FILE` replaces an existing file (fixed).
 
-- Next, straightforward: `INCLUDE-FILE` (split `included` in
-  `c64io.fs`), `REQUIRE REQUIRED`.
+  `INCLUDE-FILE` is built in: `INCLUDED` now opens and calls it.
+- `REQUIRE REQUIRED`: deferred, Low (2026-12-22). Only `see-flow`
+  depends on another library today. Revisit if several share one.
+  If done: load from disk, with a `defer` hook in `included`, so no
+  buffer is reserved unless used (a kernel buffer was rejected: RAM
+  is precious). Files included before loading it would not be known;
+  `marker` must forget the names.
 - Not yet, not impossible (user, 2026-12-22): `R/W RESIZE-FILE
   FLUSH-FILE FILE-POSITION FILE-SIZE REPOSITION-FILE`. No read-only
   version of the position words. `SAVE-INPUT` waits on them. Sequential

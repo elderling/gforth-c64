@@ -46,7 +46,7 @@ word	wordset	priority	in_build	source_files	stripped_vs_full	percent_complete	no
 2R@	CORE-EXT	High	yes	kernel/prim.fs			Fixed: the colon fallback returned the two cells swapped.
 2ROT	DOUBLE-EXT	Medium	yes	kernel/prim.fs			
 2SWAP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs			
-2VALUE	DOUBLE-EXT	Medium	no	deferring.fs stuff.fs			
+2VALUE	DOUBLE-EXT	Medium	no	kernel-ec/double.fs deferring.fs stuff.fs		100	Loaded from disk: include double. TO works on it in code loaded after that; +TO is not provided.
 2VARIABLE	DOUBLE	Medium	yes	kernel-ec/comp.fs kernel/comp.fs	differs (interface not checked)		
 :	CORE	High	yes	kernel-ec/comp.fs asm/basic.fs kernel/comp.fs	differs (interface not checked)		
 :NONAME	CORE-EXT	High	yes	kernel-ec/comp.fs deferring.fs kernel/comp.fs	differs (interface not checked)		
@@ -80,7 +80,7 @@ ALLOT	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs cross.fs
 ALSO	SEARCH-EXT	Low	no	search.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
 AND	CORE	High	yes	arch/6502/prim.fs cross.fs			
 ASSEMBLER	TOOLS-EXT	Medium	no				
-AT-XY	FACILITY	Medium	no				
+AT-XY	FACILITY	Medium	no	kernel-ec/facility.fs		100	Loaded from disk: include facility. 40 x 25, column then row; moves with KERNAL cursor keys and ends quote mode. Not range checked.
 BASE	CORE	High	yes	kernel-ec/vars.fs kernel/vars.fs			
 BEGIN	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
 BEGIN-STRUCTURE	FACILITY-EXT	Medium	no	struct0x.fs			
@@ -150,7 +150,7 @@ DNEGATE	DOUBLE	Medium	yes	kernel/prim.fs
 DO	CORE	High	yes	kernel-ec/cloop.fs locals.fs kernel/cond.fs	differs (interface not checked)		
 DOES>	CORE	High	yes	kernel-ec/comp.fs locals.fs cross.fs		100	Fixed for C64: JSR stub (prim.fs :dodoes, cross.fs doeshandler,). Cross-built DOES> children do not work; test/c64/check_image.py rejects them.
 DROP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs ans-report.fs			
-DU<	DOUBLE-EXT	Medium	no				
+DU<	DOUBLE-EXT	Medium	no	kernel-ec/double.fs		100	Loaded from disk: include double.
 DUMP	TOOLS	Medium	no	kernel-ec/tools.fs		100	Loaded from disk: include tools. 8 bytes a line for 40 columns; non-ASCII bytes print as dots.
 DUP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
 EDITOR	TOOLS-EXT	Medium	no				
@@ -254,7 +254,7 @@ I	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs
 IF	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
 IMMEDIATE	CORE	High	yes	kernel-ec/comp.fs compat/struct.fs closures.fs	differs (interface not checked)		
 INCLUDE	FILE-EXT	Medium	yes	kernel-ec/c64io.fs kernel/require.fs kernel/saccept.fs			
-INCLUDE-FILE	FILE	Medium	no	kernel/input.fs			
+INCLUDE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs		100	Built in (INCLUDED uses it). Counts toward the file-depth limit of 3.
 INCLUDED	FILE	Medium	yes	kernel-ec/c64io.fs compat/required.fs kernel/require.fs	differs (interface not checked)		
 INVERT	CORE	High	yes	kernel/prim.fs cross.fs			
 IS	CORE-EXT	High	yes	kernel-ec/comp.fs kernel-ec/int.fs compat/defer.fs			
@@ -285,7 +285,7 @@ K-RIGHT	FACILITY-EXT	Medium	no
 K-SHIFT-MASK	FACILITY-EXT	Medium	no	ekey.fs			
 K-UP	FACILITY-EXT	Medium	no				
 KEY	CORE	High	yes	arch/6502/softuart.fs kernel/io.fs			
-KEY?	FACILITY	Medium	no				
+KEY?	FACILITY	Medium	no	kernel-ec/facility.fs		100	Loaded from disk: include facility. Reads the KERNAL count of waiting keys.
 LEAVE	CORE	High	yes	kernel-ec/cloop.fs kernel/cond.fs	differs (interface not checked)		
 LIST	BLOCK-EXT	Low	no	blocks.fs bubble.fs			
 LITERAL	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs	differs (interface not checked)		
@@ -301,7 +301,7 @@ MAX	CORE	High	yes	kernel/prim.fs
 MIN	CORE	High	yes	kernel/prim.fs			
 MOD	CORE	High	yes	kernel-ec/main.fs		100	floored alias; coretest DIVIDE
 MOVE	CORE	High	yes	kernel/prim.fs			
-MS	FACILITY-EXT	Medium	no	kernel/io.fs			
+MS	FACILITY-EXT	Medium	no	kernel-ec/facility.fs kernel/io.fs		100	Loaded from disk: include facility. Timed by CIA 2 timers A and B (PAL or NTSC); not for use while RS-232 is.
 N>R	TOOLS-EXT	Medium	no	stuff.fs			
 NAME>COMPILE	TOOLS-EXT	Medium	no	search.fs			
 NAME>INTERPRET	TOOLS-EXT	Medium	no	search.fs			
@@ -337,8 +337,8 @@ REPEAT	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs 
 REPLACES	STRING-EXT	Medium	no	substitute.fs			
 REPOSITION-FILE	FILE	Medium	no				Not yet: needs more than sequential files (no read-only version wanted). REL files might do it (untested).
 REPRESENT	FLOAT	Low	no				
-REQUIRE	FILE-EXT	Medium	no	kernel/require.fs cross.fs			
-REQUIRED	FILE-EXT	Medium	no	compat/required.fs kernel/require.fs cross.fs			
+REQUIRE	FILE-EXT	Low	no	kernel/require.fs cross.fs		0	Deferred 2026-12-22: little use until several libraries share dependencies. INCLUDED must record names; see "File" in GOALS.md.
+REQUIRED	FILE-EXT	Low	no	compat/required.fs kernel/require.fs cross.fs		0	Deferred 2026-12-22: little use until several libraries share dependencies. INCLUDED must record names; see "File" in GOALS.md.
 RESIZE	MEMORY	Low	no				
 RESIZE-FILE	FILE	Medium	no				Not yet: not possible with sequential files. REL files unexamined.
 RESTORE-INPUT	CORE-EXT	Low	no	kernel/input.fs cross.fs		0	Needs saved file positions (REPOSITION-FILE) to work across lines; a one-line version was rejected as not useful.
