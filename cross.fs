@@ -2678,8 +2678,15 @@ X has? new-cfa [IF]
 : (doprim,) ( -- )
   there xt>body + ca>native T a, H ;		' (doprim,) plugin-of doprim,
 
+X has? does-jsr [IF]
+\ C64: DOES> stub, JSR :dodoes and a pad byte (arch/6502/prim.fs)
 : (doeshandler,) ( -- ) 
-    T H ; 					' (doeshandler,) plugin-of doeshandler,
+    T $20 c, H [G'] :dodoes cfaddr, T 0 c, H ;
+[ELSE]
+: (doeshandler,) ( -- ) 
+    T H ;
+[THEN]
+' (doeshandler,) plugin-of doeshandler,
 
 Defer gset-extra
 

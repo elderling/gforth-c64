@@ -479,6 +479,10 @@ doer? :dodefer [IF]
     \G binding as if @i{name} was not deferred.
     ' defer@ compile, ; immediate
 
+: does-stub, ( -- )
+    \ JSR :dodoes and a pad byte; see :dodoes in arch/6502/prim.fs
+    $20 c, dodoes: , 0 c, ;
+
 : does>-like ( xt -- )
     \ xt ( addr -- ) is !does or !;abi-code etc, addr is the address
     \ that should be stored right after the code address.
@@ -486,13 +490,14 @@ doer? :dodefer [IF]
     [ has? xconds [IF] ] exit-like [ [THEN] ]
     here [ has? peephole [IF] ] 5 [ [ELSE] ] 4 [ [THEN] ] cells +
     postpone aliteral r> compile, [compile] exit
+    does-stub,
     [ has? peephole [IF] ] finish-code [ [THEN] ]
     defstart ;
 
 : DOES> state @ IF
 	['] !does does>-like
     ELSE
-	here !does ]
+	here does-stub, !does ]
 	defstart
     THEN :-hook ; immediate
 

@@ -43,6 +43,8 @@ $08 EQU N
 \	a-out	JSR, 
 \ ;
 
+\ The code field is one cell everywhere: >body, cross.fs and does-code!
+\ must all agree.
 2 EQU XT>BODY
 0 EQU BOT-
 end-macros
@@ -163,6 +165,11 @@ Code: :dovar	\
 			Next,
 end-code
 
+\ DOES> words: the code field points to a 4 byte stub in the defining
+\ word, "JSR :dodoes" plus a pad byte, followed by the DOES> thread.
+\ The stub keeps the code field at one cell, leaving the data field
+\ alone; the pad keeps the thread even, as Next requires.
+\ JSR pushes stub+2, so the thread is at that address + 2.
 Code: :dodoes
 	'6 dout
 	        	DEX, DEX, \ put body address on stack
@@ -173,23 +180,21 @@ Code: :dodoes
         W 1+            LDA,
         0 #.            ADC,
         BOT- 1+ ,X      STA,
+			PLA,	\ JSR return address,
+	N		STA,	\ low byte first
+			PLA,
+	N 1+		STA,
 	IP 1+		LDA,	\ save IP
 			PHA,
 	IP  		LDA,
 			PHA,
 			CLC,
-	W     		LDA,	\ set W to W+2
+	N     		LDA,
 	2 #. 		ADC,
-	W		STA,
-	0 $		BCC,
-	W 1+		INC,
-0 $:
-	0 #.		LDY,	\ fetch IP from does field
-	W )Y		LDA,
-			INY,
 	IP		STA,
-	W )Y		LDA,
-	IP 1+		STA,		
+	N 1+		LDA,
+	0 #.		ADC,
+	IP 1+		STA,
 			Next,
 end-code
  	

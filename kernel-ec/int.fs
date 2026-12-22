@@ -254,13 +254,10 @@ $1f constant lcount-mask
 
 : >does-code ( xt -- a_addr ) \ gforth
 \G If @i{xt} is the execution token of a child of a @code{DOES>} word,
-\G @i{a-addr} is the start of the Forth code after the @code{DOES>};
+\G @i{a-addr} is the DOES> stub its code field points to;
 \G Otherwise @i{a-addr} is 0.
-    dup @ dodoes: = if
-	cell+ @
-    else
-	drop 0
-    endif ;
+    @ dup c@ $20 = over 1+ @ dodoes: = and
+    0= if drop 0 then ;
 
 : (x>int) ( cfa w -- xt )
     \ get interpretation semantics of name
@@ -364,11 +361,12 @@ alias code-address! ( c_addr xt -- ) \ gforth
     
 : does-code! ( a-addr xt -- ) \ gforth
 \G Create a code field at @i{xt} for a child of a @code{DOES>}-word;
-\G @i{a-addr} is the start of the Forth code after @code{DOES>}.
+\G @i{a-addr} is the DOES> stub. Only the code field is written, so
+\G the data field is kept.
     [ has? flash [IF] ]
-    dodoes: over flash! cell+ flash!
+    flash!
     [ [ELSE] ]
-    dodoes: any-code! 
+    !
     [ [THEN] ] ;
 
 2 cells constant /does-handler ( -- n ) \ gforth

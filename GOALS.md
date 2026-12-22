@@ -58,7 +58,9 @@ Chunks of the missing High words (SAVE-INPUT and RESTORE-INPUT are now Low), in 
 3. DONE `kernel-ec/int.fs`: `WORD` and `SWORD`, copied from unused.fs minus new-input. Tested: loadtest cases word, wordq.
 4. DONE `kernel-ec/basics.fs`: `ERASE` (`0 fill`, from hash.fs). Tested: loadtest cases erase, erase0.
 5. DROPPED (now Low): `SAVE-INPUT RESTORE-INPUT`. A one-line version worked but was rejected as not useful; a real one needs file REFILL, SOURCE-ID and saved file positions. Revisit with chunk 9.
-6. `marker.fs`: `MARKER`
+6. DONE `kernel-ec/comp.fs`: `MARKER` (own version, not marker.fs). Needed
+   a `DOES>` fix first (JSR stub; prim.fs, int.fs, getdoers.fs, cross.fs).
+   Tested: loadtest cases does*, value, marker*.
 7. `compat/defer.fs`: `ACTION-OF`
 8. `environ.fs`: `ENVIRONMENT?`
 9. no source file listed: `SOURCE-ID`, `S\"`

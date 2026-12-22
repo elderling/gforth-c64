@@ -148,7 +148,7 @@ DMAX	DOUBLE	Medium	no	stuff.fs
 DMIN	DOUBLE	Medium	no	stuff.fs			
 DNEGATE	DOUBLE	Medium	yes	kernel/prim.fs			
 DO	CORE	High	yes	kernel-ec/cloop.fs locals.fs kernel/cond.fs	differs (interface not checked)		
-DOES>	CORE	High	yes	kernel-ec/comp.fs locals.fs cross.fs			
+DOES>	CORE	High	yes	kernel-ec/comp.fs locals.fs cross.fs		100	Fixed for C64: JSR stub (prim.fs :dodoes, cross.fs doeshandler,). Cross-built DOES> children (def#tib body> interpret/compile fields) are still broken.
 DROP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs ans-report.fs			
 DU<	DOUBLE-EXT	Medium	no				
 DUMP	TOOLS	Medium	no	kernel-ec/tools.fs kernel/tools.fs stuff.fs	differs (interface not checked)		
@@ -296,7 +296,7 @@ LSHIFT	CORE	High	yes	kernel/prim.fs cross.fs
 M*	CORE	High	yes	kernel/prim.fs			
 M*/	DOUBLE	Medium	no	extend.fs			
 M+	DOUBLE	Medium	yes	kernel/prim.fs			
-MARKER	CORE-EXT	High	no	marker.fs			
+MARKER	CORE-EXT	High	yes	kernel-ec/comp.fs		100	Own version: restores word list head, dp, udp. Tested in VICE.
 MAX	CORE	High	yes	kernel/prim.fs			
 MIN	CORE	High	yes	kernel/prim.fs			
 MOD	CORE	High	yes	kernel-ec/main.fs		100	floored alias; coretest DIVIDE

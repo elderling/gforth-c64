@@ -79,6 +79,7 @@ false SetValue rom          \ false: .prg with BASIC stub
 $07FF SetValue kernel-start \ PRG load address, 2 bytes below $0801
 false SetValue header
 false SetValue peephole
+true SetValue does-jsr     \ DOES> uses a JSR stub
 false SetValue new-input     \ disables object oriented input
 
 $9801 Constant kernel-size   \ ends at $A000

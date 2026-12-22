@@ -62,14 +62,13 @@ doer? :dofield [IF]
     ['] >body >code-address ;
 [THEN]
 
-true [IF] \ !! don't know what to put here
-: dodoes: ( -- addr )	\ gforth
-\G The code address of a @code{DOES>}-defined word.
-    \ DOES> is interpret/compile: but cross' ['] gives the address of
-    \ a DOES>-defined word
-    ['] DOES> >code-address ;
-    
-[THEN]
+\ As in kernel/getdoers.fs: the handler address is read from a DOES>
+\ child made by cross. ['] DOES> >code-address does not work, because
+\ DOES> is a colon definition here: that gave docol: and every DOES>
+\ word made on the target crashed.
+does>-dummy (does-dummy)
+
+' (does-dummy) >code-address AConstant dodoes: ( -- addr )	\ gforth
 
 
 doer? :doabicode [IF]
