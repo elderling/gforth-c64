@@ -105,6 +105,10 @@ CASES = {
                "-1 1", None),
     "markerword": ("marker m\n: b ;\nm\nb\n", "?line 4: b", None),
     "markerself": ("marker m\nm\nm\n", "?line 3: m", None),
+    "actionof": ("defer d ' dup is d\n"
+                 "action-of d ' dup = .\n"
+                 ": t action-of d ;\n' drop is d\n"
+                 "t ' drop = .\n", "-1 -1", None),
     "squote": ('s" abc" type\n', "abc", None),
     "squote2": ('s" abc" s" xyz" type type\n', "xyzabc", None),
     "squote80": ('s" ' + "a" * 80 + '" nip .\n', "80", None),

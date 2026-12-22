@@ -506,6 +506,14 @@ doer? :dodefer [IF]
 
 ' IS alias TO
 
+\ From compat/defer.fs, which is not in the build. State-smart like IS.
+: action-of ( "name" -- xt ) \ core-ext
+    ' state @ IF
+	postpone ALiteral postpone defer@
+    ELSE
+	defer@
+    THEN ; immediate
+
 \ \ : ;                                                  	24feb93py
 
 defer :-hook ( sys1 -- sys2 )

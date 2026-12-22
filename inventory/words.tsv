@@ -70,7 +70,7 @@ ABORT	CORE EXCEPTION-EXT	High	yes	kernel-ec/basics.fs kernel/basics.fs
 ABORT"	CORE EXCEPTION-EXT	High	yes	kernel-ec/quotes.fs kernel/quotes.fs	differs (interface not checked)		
 ABS	CORE	High	yes	kernel/prim.fs			
 ACCEPT	CORE	High	yes	kernel-ec/saccept.fs kernel/accept.fs kernel/saccept.fs	differs (interface not checked)		
-ACTION-OF	CORE-EXT	High	no	compat/defer.fs cross.fs			
+ACTION-OF	CORE-EXT	High	yes	kernel-ec/comp.fs		100	From compat/defer.fs. loadtest actionof
 AGAIN	CORE-EXT	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
 AHEAD	TOOLS-EXT	Medium	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
 ALIGN	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs cross.fs	differs (interface not checked)		
