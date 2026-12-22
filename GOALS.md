@@ -35,12 +35,11 @@ compiler.
 
 ## Next step
 
-The missing High words are all in (2026-12-21). Next: the Medium word
-sets. Ask the user which set to start with, and whether it is built
-into the image or loaded from disk (not decided; space is tight, so
-loading is likely). Candidates, from `inventory/words.tsv`: File (9),
-Search-Order (7), String (3), Double-Number (8), Tools (5: `.S ? DUMP
-SEE WORDS`).
+The missing High words are all in (2026-12-21). Now: the Medium word
+sets, loaded from disk, not built in (decided 2026-12-22). Tools went
+first: `.S ? DUMP WORDS` are done (`include tools`); `SEE` (`see.fs`) is
+not. Ask what comes next: `SEE`, File (9), Search-Order (7), String (3)
+or Double-Number (8).
 
 Process (agreed 2026-12-21): add words one source file at a time, most
 useful file first. After each chunk: build, run only the existing

@@ -18,98 +18,67 @@
 \ You should have received a copy of the GNU General Public License
 \ along with this program. If not, see http://www.gnu.org/licenses/.
 
-\ May be cross-compiled
+\ Loaded from disk on the C64: include tools
+\ Not cross-compiled, to save image space, so
+\ no cross directives here. The screen is 40
+\ columns. SEE is not here.
 
-require ./io.fs		\ type ...
-require ./nio.fs	\ . <# ...
-require ./int.fs	\ wordlist-id ..
+base @ decimal
 
-hex
+\ .S
 
-\ .S            CORE / CORE EXT                         9may93jaw
+variable maxdepth-.s  9 maxdepth-.s !
 
+: .s ( -- )
+  ." <" depth 0 .r ." > "
+  depth 0 max maxdepth-.s @ min
+  dup 0 ?do  dup i - pick .  loop
+  drop ;
 
-defer .s.
-' . is .s.
+\ ?
 
-variable maxdepth-.s ( -- addr ) \ gforth maxdepth-dot-s
-\G A variable containing 9 by default.  @code{.s} and @code{f.s}
-\G display at most that many stack items.
-9 maxdepth-.s !
+: ? ( a-addr -- )  @ . ;
 
-: .s ( -- ) \ tools dot-s
-\G Display the number of items on the data stack, followed by a list
-\G of the items (but not more than specified by @code{maxdepth-.s};
-\G TOS is the right-most item.
-    ." <" depth 0 .r ." > "
-    depth 0 max maxdepth-.s @ min
-    dup 0
-    ?do
-	dup i - pick .s.
-    loop
-    drop ;
+\ DUMP: 8 bytes a line, 38 columns:
+\ "aaaa: hh hh hh hh hh hh hh hh cccccccc"
 
-\ DUMP                       2may93jaw - 9may93jaw    06jul93py
-\ looks very nice, I know
+: .byte ( c -- )  space 0 <# # # #> type ;
 
-Variable /dump
+\ Only printable ASCII: other bytes can be
+\ screen control codes.
+: .char ( c -- )
+  dup 32 127 within 0= if drop [char] . then
+  emit ;
 
-: .4 ( addr -- addr' )
-    3 FOR  -1 /dump +!  /dump @ 0<
-        IF  ."    "  ELSE  dup c@ 0 <<# # # #> type #>> space  THEN
-    char+ NEXT ;
-: .chars ( addr -- )
-    /dump @ bounds
-    ?DO I c@ dup 7f bl within
-	IF  drop [char] .  THEN  emit
-    LOOP ;
+: dump-line ( addr n -- )  \ n is 1 to 8
+  cr over 0 <# # # # # #> type [char] : emit
+  8 0 do
+    i over < if over i + c@ .byte
+    else 3 spaces then
+  loop
+  space 0 ?do dup i + c@ .char loop drop ;
 
-: .line ( addr -- )
-  dup .4 space .4 ." - " .4 space .4 drop  10 /dump +!  space .chars ;
+: dump ( addr u -- )
+  base @ >r 16 base !
+  begin dup while
+    2dup 8 min dump-line
+    dup 8 min /string
+  repeat
+  2drop r> base ! cr ;
 
-: dump  ( addr u -- ) \ tools dump
-    \G Display @var{u} lines of memory starting at address @var{addr}. Each line
-    \G displays the contents of 16 bytes. When Gforth is running under
-    \G an operating system you may get @file{Invalid memory address} errors
-    \G if you attempt to access arbitrary locations.
-    cr base @ >r hex        \ save base on return stack
-    0 ?DO  I' I - 10 min /dump !
-	dup 8 u.r ." : " dup .line cr  10 +
-	10 +LOOP
-    drop r> base ! ;
+\ WORDS
+\ Wraps before column 39: filling all 40
+\ would leave a blank line after the CR.
 
-\ ?                                                     17may93jaw
+: words ( -- )
+  cr 0 forth-wordlist
+  begin @ dup while
+    2dup name>string nip + 39 >= if
+      cr nip 0 swap
+    then
+    dup name>string dup 1+ >r type space
+    r> under+
+  repeat
+  2drop cr ;
 
-: ? ( a-addr -- ) \ tools question
-    \G Display the contents of address @var{a-addr} in the current number base.
-    @ . ;
-
-\ words visible in roots                               14may93py
-
-include  ./../termsize.fs
-
-: wordlist-words ( wid -- ) \ gforth
-    \G Display the contents of the wordlist wid.
-    [ has? ec 0= [IF] ] wordlist-id [ [THEN] ]
-    0 swap cr
-    BEGIN
-	@ dup
-    WHILE
-	2dup name>string nip 2 + dup >r +
-	cols >=
-	IF
-	    cr nip 0 swap
-	THEN
-	dup name>string type space r> under+
-    REPEAT
-    2drop ;
-
-: words
-    \G ** this will not get annotated. See other defn in search.fs .. **
-    \G It does not work to use "wordset-" prefix since this file is glossed
-    \G by cross.fs which doesn't have the same functionalty as makedoc.fs
-    [ has? ec 0= [IF] ] context @ [ [ELSE] ] forth-wordlist [ [THEN] ]
-    wordlist-words ;
-
-' words alias vlist ( -- ) \ gforth
-\g Old (pre-Forth-83) name for @code{WORDS}.
+base !

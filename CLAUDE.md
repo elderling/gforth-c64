@@ -74,9 +74,9 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work: the missing High words are all in, and `REFILL` reads the
-current source (keyboard, file, or false for a string). Next is the
-Medium word sets: see "Next step" in `GOALS.md`, and ask which first.
+Last work: Tools words `.S ? DUMP WORDS`, loaded from disk. The other
+Medium word sets and `SEE` remain: see "Next step" in `GOALS.md`, and
+ask which first.
 
 ## Old session notes
 
@@ -85,7 +85,7 @@ it whole**; search it. Its closing summary (error -14, zero page at `$58` and
 up, stack at `$BC`) is out of date.
 - `GOALS.md`: long-term goals (self-hosting, REU, fast IEC, overlays)
 - `arch/6502/asm.fs`: 17 KB host-style 6502 assembler/disassembler (uses `asm/numref.fs`, `require`, `X c@`); included via `asm-include` in `mach.fs`; not yet C64-loadable
-- `kernel-ec/main.fs`: include list; `tools.fs` is commented out (no `.s`/`dump`/`words`?), `toolsext.fs` not included; `cbr.fs`/`cloop.fs` are in via `cond.fs`. `kernel.fs` includes `int.fs`, `comp.fs`, `saccept.fs`
+- `kernel-ec/main.fs`: include list; `tools.fs` (`.s ? dump words`) is not built in: `c64.sh` writes it to the d64, `include tools`; `toolsext.fs` not included; `cbr.fs`/`cloop.fs` are in via `cond.fs`. `kernel.fs` includes `int.fs`, `comp.fs`, `saccept.fs`
 - `arch/6502/mach.fs`: image `$07FF`..`$A000` (`kernel-size`); stack-size constants look like unused cross leftovers
 - `inventory/files.tsv`: per-file inventory (master copy); `inventory/index.html` is its viewer, published at https://claude.ai/artifact/1tw9qQyTeYZmf9YFtQDyEa (private; update only in batches or when asked). `inventory/*.tsv` are the only copies (import into Google Sheets as tab-separated if needed)
 - `kernel/prim.fs` IS in the C64 build (colon fallbacks for missing primitives, via `undef-words` in `kernel-ec/main.fs`): `compare`, `/string`, `move`, `fill` come from there

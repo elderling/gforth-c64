@@ -22,7 +22,7 @@ word	wordset	priority	in_build	source_files	stripped_vs_full	percent_complete	no
 ."	CORE	High	yes	kernel-ec/quotes.fs cross.fs			
 .(	CORE-EXT	High	yes	kernel-ec/quotes.fs		100	loadtest dotparen
 .R	CORE-EXT	High	yes	kernel-ec/nio.fs kernel/nio.fs			
-.S	TOOLS	Medium	no	kernel-ec/tools.fs kernel/tools.fs cross.fs			
+.S	TOOLS	Medium	no	kernel-ec/tools.fs		100	Loaded from disk: include tools. Shows at most maxdepth-.s (9) items.
 /	CORE	High	yes	kernel-ec/main.fs		100	floored alias; coretest DIVIDE
 /MOD	CORE	High	yes	kernel-ec/main.fs		100	floored alias; coretest DIVIDE
 /STRING	STRING	Medium	yes	kernel/prim.fs			
@@ -62,7 +62,7 @@ word	wordset	priority	in_build	source_files	stripped_vs_full	percent_complete	no
 >IN	CORE	High	yes	arch/6502/zero.fs kernel-ec/vars.fs cross.fs			
 >NUMBER	CORE	High	yes	kernel-ec/basics.fs kernel/basics.fs	differs (interface not checked)		
 >R	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs locals.fs			
-?	TOOLS	Medium	no	kernel-ec/tools.fs kernel/tools.fs wf.fs			
+?	TOOLS	Medium	no	kernel-ec/tools.fs		100	Loaded from disk: include tools.
 ?DO	CORE-EXT	High	yes	kernel-ec/cloop.fs locals.fs kernel/cond.fs	differs (interface not checked)		
 ?DUP	CORE	High	yes	kernel/prim.fs cross.fs			
 @	CORE	High	yes	arch/6502/prim.fs cross.fs			
@@ -151,7 +151,7 @@ DO	CORE	High	yes	kernel-ec/cloop.fs locals.fs kernel/cond.fs	differs (interface 
 DOES>	CORE	High	yes	kernel-ec/comp.fs locals.fs cross.fs		100	Fixed for C64: JSR stub (prim.fs :dodoes, cross.fs doeshandler,). Cross-built DOES> children do not work; test/c64/check_image.py rejects them.
 DROP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs ans-report.fs			
 DU<	DOUBLE-EXT	Medium	no				
-DUMP	TOOLS	Medium	no	kernel-ec/tools.fs kernel/tools.fs stuff.fs	differs (interface not checked)		
+DUMP	TOOLS	Medium	no	kernel-ec/tools.fs		100	Loaded from disk: include tools. 8 bytes a line for 40 columns; non-ASCII bytes print as dots.
 DUP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
 EDITOR	TOOLS-EXT	Medium	no				
 EKEY	FACILITY-EXT	Medium	no	ekey.fs			
@@ -353,7 +353,7 @@ SAVE-INPUT	CORE-EXT	Low	no	kernel/input.fs		0	Needs saved file positions (REPOSI
 SCR	BLOCK-EXT	Low	no	blocks.fs			
 SEARCH	STRING	Medium	no	extend.fs ds2texi.fs			
 SEARCH-WORDLIST	SEARCH	Medium	no	kernel/int.fs			
-SEE	TOOLS	Medium	no	see.fs			
+SEE	TOOLS	Medium	no	see.fs			Not in tools.fs; needs see.fs, not yet ported.
 SET-CURRENT	SEARCH	Medium	no	search.fs wf.fs			
 SET-ORDER	SEARCH	Medium	no	search.fs			
 SET-PRECISION	FLOAT-EXT	Low	no	float.fs			
@@ -403,7 +403,7 @@ WHILE	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (
 WITHIN	CORE-EXT	High	yes	kernel/prim.fs			
 WORD	CORE	High	yes	kernel-ec/int.fs		100	loadtest word, wordq; coretest section not run
 WORDLIST	SEARCH	Medium	no	search.fs			
-WORDS	TOOLS	Medium	no	kernel-ec/tools.fs search.fs kernel/tools.fs	differs (interface not checked)		
+WORDS	TOOLS	Medium	no	kernel-ec/tools.fs		100	Loaded from disk: include tools. No paging; a full list scrolls past.
 WRITE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs			
 WRITE-LINE	FILE	Medium	yes	kernel-ec/c64io.fs kernel/files.fs	differs (interface not checked)		
 X-SIZE	XCHAR	Low	no				

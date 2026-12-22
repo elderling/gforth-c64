@@ -99,7 +99,7 @@ has? compiler [IF]
 [THEN]
 include ./quotes.fs
 include ./environ.fs
-\ include ./tools.fs               \ load tools ( .s dump )
+\ tools.fs ( .s ? dump words ) is loaded from disk, not built in
 include ./getdoers.fs
 
 \ Setup                                                13feb93py

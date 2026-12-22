@@ -173,6 +173,15 @@ CASES = {
     "parenclose": ("( a\n b ) 5 .\n( c ) 6 .\n", "5 6", None),
     "pareneval": (': t s" ( x" evaluate ;\nt\n8 .\n', "8", None),
     "parencolon": (": t ( a\n -- ) 4 . ;\nt\n", "4", None),
+    "dots": ("include tools\n.s\n1 2 3 .s\n", "<0> <3> 1 2 3",
+             None),
+    "quest": ("include tools\ncreate x 42 ,\nx ?\n", "42", None),
+    "dump": ("include tools\ncreate x 65 c, 66 c, 1 c,\n"
+             "x 3 dump\n", "?41 42 01 ab.", None),
+    "dump10": ("include tools\ncreate x 10 allot\n"
+               "x 10 97 fill x 10 dump\n", "?61 61 aa", None),
+    "toolsbase": ("hex\ninclude tools\n1f .s decimal .\n",
+                  "<1> 1f 31", None),
     "bracketif": ("0 [if]\n1 .\n[then]\n2 .\n", "2", None),
 }
 
