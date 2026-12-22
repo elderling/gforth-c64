@@ -224,6 +224,19 @@ CASES = {
                ': d s" ab" s" abc" search . type ;\nd\n'
                ': e s" ab" s" " search . type ;\ne depth .\n',
                "-1 llo-1 o0 hello0 ab-1 ab0", None),
+    # Linear listing: offsets and jump targets.
+    "seelist": ("include see\n: t if 1 then ;\nsee t\n",
+                ": t 0 ?branch >8 4 1 8 ;", None),
+    "seeitems": ('include see\n: t ." hi" s" yo" type c" c"\n'
+                 ' abort" no" [char] a postpone dup postpone if ;\n'
+                 "see t\n",
+                 '?." yo" 32 c" c" 42 abort" no" 60 97 64 postpone dup '
+                 "70 postpone if 72 ;", None),
+    "seekinds": ("include see\n-5 constant c  variable v\n"
+                 "defer f ' dup is f\n"
+                 "see c see v see f see dup\n",
+                 "-5 constant c variable v defer f ' dup is f code dup",
+                 None),
 }
 
 # Cases known to fail. They are not waited for, and one that
@@ -312,11 +325,13 @@ def run_sim(name, work):
     files = {"b": B, "d": D, **MORE}
     if source is not None:
         files[name] = source
+    if "int-tester" not in (source or ""):
+        del files["int-tester"]  # the RAM disk is small
     files = {k: v.encode("ascii") for k, v in files.items()}
     # Libraries go on only when used: the RAM disk is small.
     used = (source or "") + " ".join(cmds or [])
-    for lib in ("tools", "toolsext", "string"):
-        if re.search(rf"include {lib}\b", used):
+    for lib in ("tools", "toolsext", "string", "see", "see-flow"):
+        if re.search(rf"include {lib}(?![\w-])", used):
             with open(f"kernel-ec/{lib}.fs", "rb") as f:
                 files[lib] = f.read()  # c64.sh puts it on the d64
     cmds = cmds or ["include " + name]
