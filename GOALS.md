@@ -49,14 +49,14 @@ plus cases in `test/c64/loadtest.py`. `ttester.fs` cannot load yet: it
 needs `ENVIRONMENT?` and `[IF]`. `coretest.fs` slices are built by
 `coretest_slice()` in `loadtest.py`; add a case per section.
 
-Chunks of the 17 missing High words, in order:
+Chunks of the missing High words (SAVE-INPUT and RESTORE-INPUT are now Low), in order:
 
 1. DONE `kernel-ec/main.fs`: `/ MOD /MOD */ */MOD` (floored aliases).
    Tested with coretest DIVIDE. Found and fixed `=` returning 257.
 2. DONE `kernel-ec/quotes.fs`: `.( C" [COMPILE]` (colon defs; extend.fs is not in the build). Tested: loadtest cases dotparen, cquote, cquote100, bcompile.
-3. DONE (uncommitted, awaiting review) `kernel-ec/int.fs`: `WORD` and `SWORD`, copied from unused.fs minus new-input. Tested: loadtest cases word, wordq.
-4. DONE (uncommitted, awaiting review) `kernel-ec/basics.fs`: `ERASE` (`0 fill`, from hash.fs). Tested: loadtest cases erase, erase0.
-5. `kernel/input.fs`: `SAVE-INPUT RESTORE-INPUT`
+3. DONE `kernel-ec/int.fs`: `WORD` and `SWORD`, copied from unused.fs minus new-input. Tested: loadtest cases word, wordq.
+4. DONE `kernel-ec/basics.fs`: `ERASE` (`0 fill`, from hash.fs). Tested: loadtest cases erase, erase0.
+5. DROPPED (now Low): `SAVE-INPUT RESTORE-INPUT`. A one-line version worked but was rejected as not useful; a real one needs file REFILL, SOURCE-ID and saved file positions. Revisit with chunk 9.
 6. `marker.fs`: `MARKER`
 7. `compat/defer.fs`: `ACTION-OF`
 8. `environ.fs`: `ENVIRONMENT?`

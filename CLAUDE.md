@@ -17,6 +17,18 @@ The user is on a limited plan.
 - Don't use subagents unless asked.
 - When you learn where something lives, add one line to this file.
 
+## Working rules
+
+- After each chunk, update `inventory/words.tsv` (the only copy):
+  `in_build`, `source_files`, `percent_complete` and `notes` for the
+  words touched. Keep other
+  rows as they are. Do not touch the published viewer except in batches
+  or when asked.
+- No placeholder or partial implementations to tick off a todo. If a
+  word cannot do its job on this system, it is not implemented: leave
+  it out, record why in `notes`, and lower its priority if the user
+  agrees.
+
 ## Build
 
 - **Do not optimize or rework the build.** `c64.sh` only has to keep working.
@@ -72,7 +84,7 @@ up, stack at `$BC`) is out of date.
 - `arch/6502/asm.fs`: 17 KB host-style 6502 assembler/disassembler (uses `asm/numref.fs`, `require`, `X c@`); included via `asm-include` in `mach.fs`; not yet C64-loadable
 - `kernel-ec/main.fs`: include list; `tools.fs` is commented out (no `.s`/`dump`/`words`?), `toolsext.fs` not included; `cbr.fs`/`cloop.fs` are in via `cond.fs`. `kernel.fs` includes `int.fs`, `comp.fs`, `saccept.fs`
 - `arch/6502/mach.fs`: image `$07FF`..`$A000` (`kernel-size`); stack-size constants look like unused cross leftovers
-- `inventory/files.tsv`: per-file inventory (master copy); `inventory/index.html` is its viewer, published at https://claude.ai/artifact/1tw9qQyTeYZmf9YFtQDyEa (private; update only in batches or when asked). `inventory/sheets/*.csv` are snapshots for Google Sheets
+- `inventory/files.tsv`: per-file inventory (master copy); `inventory/index.html` is its viewer, published at https://claude.ai/artifact/1tw9qQyTeYZmf9YFtQDyEa (private; update only in batches or when asked). `inventory/*.tsv` are the only copies (import into Google Sheets as tab-separated if needed)
 - `kernel/prim.fs` IS in the C64 build (colon fallbacks for missing primitives, via `undef-words` in `kernel-ec/main.fs`): `compare`, `/string`, `move`, `fill` come from there
 - `inventory/variants.tsv`: colon words compared, `kernel-ec/` (stripped) vs `kernel/` (full); check it before porting code that expects full GForth
 - `inventory/words.tsv`: Forth 2012 words; `in_build` came from walking the header chain in `kernl-6502.fi` (link(2) LE, count `$80|len`, name). Built by a one-off script, not kept
