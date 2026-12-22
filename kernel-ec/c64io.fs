@@ -181,7 +181,7 @@ Variable eof-lfn  Variable rd-lfn
 
 : eval-line ( addr u -- )
   >tib @ >r  #tib @ >r  >in @ >r
-  evaluate
+  inc-fid @ (evaluate)
   r> >in !  r> #tib !  r> >tib ! ;
 
 Variable inc-line

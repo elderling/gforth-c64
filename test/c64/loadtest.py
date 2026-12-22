@@ -121,6 +121,13 @@ CASES = {
              ': x s" MAX-NN" environment? . ;\n'
              "n d f x\n",
              "-1 32767 -1 32767 65535 -1 -1 0", None),
+    "sourceid": (': t s" source-id ." evaluate ;\n'
+                 "source-id 0> . t source-id 0> .\n", "-1 -1 -1", None),
+    "sourcekb": (None, "0", ["source-id ."]),
+    "esc": (': t s\\" a\\tb\\x41\\"\\z\\q\\\\\\m"\n'
+            " 0 do dup i + c@ . loop drop ;\nt\n",
+            "97 9 98 65 34 0 34 92 13 10", None),
+    "esctwo": ('s\\" ab" s\\" cd\\x21" type type\n', "cd!ab", None),
     "squote": ('s" abc" type\n', "abc", None),
     "squote2": ('s" abc" s" xyz" type type\n', "xyzabc", None),
     "squote80": ('s" ' + "a" * 80 + '" nip .\n', "80", None),

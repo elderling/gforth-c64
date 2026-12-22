@@ -498,14 +498,28 @@ Defer parser1 ( c-addr u -- ... xt)
 
 \ EVALUATE                                              17may93jaw
 
+Variable (source-id)  \ 0 keyboard, -1 string, else file id
+
+: source-id ( -- 0 | -1 | fileid ) \ core-ext,file source-i-d
+    (source-id) @ ;
+
 : push-file  ( -- )  r>
+  (source-id) @ >r
   tibstack @ >r  >tib @ >r  #tib @ >r
   >tib @ tibstack @ = IF  r@ tibstack +!  THEN
   tibstack @ >tib ! >in @ >r  >r ;
 
 : pop-file   ( throw-code -- throw-code )
   r>
-  r> >in !  r> #tib !  r> >tib !  r> tibstack !  >r ;
+  r> >in !  r> #tib !  r> >tib !  r> tibstack !  r> (source-id) !  >r ;
+
+: (evaluate) ( c-addr u source-id -- )
+    \ EVALUATE, but with the given SOURCE-ID. INCLUDED passes its file.
+    push-file (source-id) ! #tib ! >tib !
+    input-start-line
+    ['] interpret catch
+    pop-file
+    throw ;
 
 : evaluate ( c-addr u -- ) \ core,block
     \G Save the current input source specification. Store @code{-1} in
@@ -513,11 +527,7 @@ Defer parser1 ( c-addr u -- ... xt)
     \G @code{0} and make the string @i{c-addr u} the input source
     \G and input buffer. Interpret. When the parse area is empty,
     \G restore the input source specification.
-    push-file #tib ! >tib !
-    input-start-line
-    ['] interpret catch
-    pop-file
-    throw ;
+    -1 (evaluate) ;
 
 \ \ Quit                                            	13feb93py
 

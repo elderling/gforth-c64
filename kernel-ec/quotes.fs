@@ -68,3 +68,46 @@ require ./vars.fs
 \ immediate words, so it is dropped-to, as in extend.fs.
 : [compile] ( compilation "name" -- ; run-time ? -- ? ) \ core-ext bracket-compile
     comp' drop compile, ; immediate
+
+\ S\"  Literals here are hex.
+\ The text is decoded into one of two buffers, used in turn, so an
+\ interpreted string survives the next one. A buffer holds a whole
+\ file line (80 hex = 128); a longer result throws -18.
+create esc-bufs 100 allot
+Variable esc-sel  \ offset of the last buffer used
+
+\ pairs: letter after the backslash, byte it stands for
+create esc-tab
+  61 c, 07 c,  62 c, 08 c,  65 c, 1B c,  66 c, 0C c,
+  6C c, 0A c,  6E c, 0A c,  71 c, 22 c,  72 c, 0D c,
+  74 c, 09 c,  76 c, 0B c,  7A c, 00 c,
+
+: esc-next ( -- c true | false )
+    source >in @ tuck > IF  + c@ 1 >in +! true  ELSE  2drop false  THEN ;
+
+: esc-add ( buf u c -- buf u+1 )
+    over 80 u< 0= IF  #-18 throw  THEN
+    >r 2dup + r> swap c! 1+ ;
+
+: esc-digit ( -- n )
+    esc-next IF  toupper 30 - dup 9 > IF  7 -  THEN  ELSE  0  THEN ;
+
+: esc-map ( c -- c' ) \ \" and \\ fall through unchanged
+    0B 0 DO
+	esc-tab i 2* + dup c@ 2 pick =
+	IF  1+ c@ nip unloop EXIT  THEN  drop
+    LOOP ;
+
+: esc-char ( buf u c -- buf u' )
+    dup [char] m = IF  drop 0D esc-add 0A esc-add EXIT  THEN
+    dup [char] x = IF
+	drop esc-digit 4 lshift esc-digit + esc-add EXIT  THEN
+    esc-map esc-add ;
+
+: S\" ( compilation 'ccc"' -- ; run-time -- c-addr u ) \ core-ext,file-ext s-backslash-quote
+    esc-sel @ 80 xor dup esc-sel ! esc-bufs + 0
+    BEGIN  esc-next  WHILE  dup [char] " <>  WHILE
+	    dup [char] \ = IF  drop esc-next IF  esc-char  THEN
+	    ELSE  esc-add  THEN
+    REPEAT  drop  THEN
+    state @ IF  postpone SLiteral  THEN ; immediate

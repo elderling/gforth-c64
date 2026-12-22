@@ -63,9 +63,9 @@ Chunks of the missing High words (SAVE-INPUT and RESTORE-INPUT are now Low), in 
    Tested: loadtest cases does*, value, marker*.
    Then removed `def#tib`, `body>`, `interpret/compile:` (broken cross-built
    `DOES>` children) and added `test/c64/check_image.py`.
-7. `compat/defer.fs`: `ACTION-OF`
-8. `environ.fs`: `ENVIRONMENT?`
-9. no source file listed: `SOURCE-ID`, `S\"`
+7. DONE `kernel-ec/comp.fs`: `ACTION-OF`. Tested: loadtest case actionof.
+8. DONE `kernel-ec/environ.fs`: `ENVIRONMENT?` (Forth 2012 queries only). Tested: loadtest case envq.
+9. DONE `SOURCE-ID` (int.fs, c64io.fs) and `S\"` (quotes.fs). Tested: loadtest cases source*, esc*.
 
 Other flag primitives (`<`, `u<`, ...) were not checked after the `=`
 bug; worth a look when their tests come up.

@@ -74,9 +74,8 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work: chunks 1-4 and 6 of the missing High words, the `DOES>` fix
-and removal of broken cross-built words. Next is chunk 7, `ACTION-OF`:
-see "Next step" in `GOALS.md`.
+Last work: the High-word chunks (1-4, 6-9) are done. See "Next step"
+in `GOALS.md` for what follows.
 
 ## Old session notes
 

@@ -368,14 +368,14 @@ SIGN	CORE	High	yes	kernel-ec/nio.fs kernel/nio.fs	differs (interface not checked
 SLITERAL	STRING	Medium	yes	kernel-ec/quotes.fs kernel/quotes.fs	differs (interface not checked)		
 SM/REM	CORE	High	yes	kernel/prim.fs			
 SOURCE	CORE	High	yes	kernel-ec/int.fs			
-SOURCE-ID	CORE-EXT FILE	High	no				
+SOURCE-ID	CORE-EXT FILE	High	yes	kernel-ec/int.fs kernel-ec/c64io.fs		100	loadtest sourceid, sourcekb
 SPACE	CORE	High	yes	kernel-ec/io.fs kernel/io.fs			
 SPACES	CORE	High	yes	kernel-ec/io.fs kernel/io.fs			
 STATE	CORE TOOLS-EXT	High	yes	kernel-ec/vars.fs kernel/vars.fs prims2x.fs			
 SUBSTITUTE	STRING-EXT	Medium	no	substitute.fs			
 SWAP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs kernel/recognizer.fs			
 SYNONYM	TOOLS-EXT	Medium	no	kernel/comp.fs			
-S\"	CORE-EXT FILE-EXT	High	no				
+S\"	CORE-EXT FILE-EXT	High	yes	kernel-ec/quotes.fs		100	Own version. Two 128-byte buffers; longer throws -18. loadtest esc, esctwo
 THEN	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
 THROW	EXCEPTION	Medium	yes	kernel-ec/basics.fs kernel/basics.fs			
 THRU	BLOCK-EXT	Low	no	blocks.fs			
