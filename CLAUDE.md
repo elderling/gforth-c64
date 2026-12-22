@@ -76,8 +76,9 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work (2026-12-22): `include structure` (`kernel-ec/structure.fs`);
-sim and full VICE runs passed (104 cases). Next is not yet chosen (`GOALS.md`).
+Last work (2026-12-22): `include nametools` and `include stacktools`;
+sim and full VICE runs passed (107 cases). Next work is not chosen: see
+"Next session" in `GOALS.md`.
 Search-Order is deferred to the self-hosting work. A kernel size pass is
 wanted later (end of `GOALS.md`). `CREATE-FILE` fixed in the kernel; sim and
 full VICE runs passed. The user does not read very low-level source yet: finish,
@@ -90,6 +91,9 @@ about 5 minutes (275 s for 103 cases). `fdel` and `fcreate` write to disk, so
 they are VICE only (`VICE_ONLY` in `loadtest.py`). Suspected, untested: `read-line`
 keeps one end-of-file note (`eof-lfn`), so with two files at their end the
 first may return a junk line.
+
+The kernel has no `nextname` (use `header,` `reveal`). A control-flow item
+(orig/dest) is one data stack cell.
 
 `>head-noprim` crashes on this build and primitives have alias headers:
 to name an xt, search the word list (`see-xt>nt` in `see.fs`). The sim
@@ -117,6 +121,7 @@ up, stack at `$BC`) is out of date.
 - `inventory/variants.tsv`: colon words compared, `kernel-ec/` (stripped) vs `kernel/` (full); check it before porting code that expects full GForth (its `toolsext.fs` rows predate the disk-loaded rewrite)
 - `inventory/words.tsv`: Forth 2012 words; `in_build` came from walking the header chain in `kernl-6502.fi` (link(2) LE, count `$80|len`, name). Built by a one-off script, not kept
 - "Artifact" from the user means the SE sense (a build product such as `kernl-6502.fi`), not a claude.ai page
+- Disk libraries: `kernel-ec/<name>.fs`, listed in `c64.sh` and in the `lib` tuple in `loadtest.py` `run_sim`; add both for a new one
 - Next work: see "Next step" in `GOALS.md`. Word set ratings are in `inventory/words.tsv`
 - Headless VICE: `~/opt/vice-headless/bin/x64sc`. Drive it with `tmux`; Ctrl-C breaks into the monitor
 - `test/c64/loadtest.py`: source-loading checks in headless VICE (parallel, `-j N`; run in the background).

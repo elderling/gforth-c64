@@ -363,6 +363,49 @@ CASES = {
                "begin-structure q\n cfield: q.c\n p +field q.p\n"
                "end-structure\n q . 0 q.p p.y .\n",
                "9 0 2 4 6 11 12 13 14 13 10 5", None),
+    # Cases for include nametools. A plain, a compile-
+    # only (i), an immediate (.( ) and an alias (drop)
+    # word, each through a synonym.
+    "synonym": ("include nametools\n"
+                "synonym d2 dup 5 d2 . .\n"
+                "synonym j2 i : t 3 0 do j2 . loop ; t\n"
+                "synonym .p .( : q .p hi) ; synonym dr drop 1 2 dr .\n"
+                "synonym dup dup 4 dup . .\n"
+                "' d2 ' dup = .\n",
+                "5 5 0 1 2 hi1 4 4 -1", None),
+    # NAME>INTERPRET and NAME>COMPILE on a plain, a
+    # compile-only and an immediate word, then
+    # TRAVERSE-WORDLIST: stop at once, and run on
+    # until a word is found.
+    "names": ("include nametools\n"
+              ": nt (') ;\n"
+              "nt dup name>interpret ' dup = .\n"
+              "nt if name>interpret .\n"
+              ": x 9 . ; immediate\n"
+              ": y [ nt x name>compile execute ] ;\n"
+              ": z [ nt dup name>compile execute ] ; 3 z . .\n"
+              ": one drop 1+ 0 ;\n"
+              "0 ' one forth-wordlist traverse-wordlist .\n"
+              "variable n\n"
+              ": find-nt 1 n +! dup name>string s\" dup\" compare\n"
+              "  0= if drop 0 else drop -1 then ;\n"
+              ": u ['] find-nt forth-wordlist traverse-wordlist ;\n"
+              "u n @ 50 > .\n"
+              ": all drop 1+ -1 ; 0 ' all forth-wordlist "
+              "traverse-wordlist 200 > .\n",
+              "-1 0 9 3 3 1 -1 -1", None),
+    # Cases for include stacktools. The second line
+    # moves 0 items. ?again and both loops build
+    # control structures with CS-PICK and CS-ROLL.
+    "nr": ("include stacktools\n"
+           ": t 1 2 3 3 n>r 9 . nr> . . . . ; t\n"
+           ": u 7 0 n>r nr> . . ; u\n"
+           ": ?go 0 cs-pick postpone until ; immediate\n"
+           ": v 3 begin dup . 1- dup 0= ?go dup 0= until drop ; v\n"
+           ": el postpone ahead 1 cs-roll postpone then ;"
+           " immediate\n"
+           ": w if 1 el 2 then . ; 0 w -1 w\n",
+           "9 3 3 2 1 0 7 3 2 1 2 1", None),
 }
 # mos-sim cannot write files or send drive commands,
 # and has no screen, keyboard buffer or timers.
@@ -460,7 +503,8 @@ def run_sim(name, work):
     # Libraries go on only when used: the RAM disk is small.
     used = (source or "") + " ".join(cmds or [])
     for lib in ("tools", "toolsext", "string", "double", "file", "see",
-                "see-flow", "facility", "structure"):
+                "see-flow", "facility", "structure",
+                "nametools", "stacktools"):
         if re.search(rf"include {lib}(?![\w-])", used):
             with open(f"kernel-ec/{lib}.fs", "rb") as f:
                 files[lib] = f.read()  # c64.sh puts it on the d64

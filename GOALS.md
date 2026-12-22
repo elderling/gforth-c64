@@ -45,8 +45,18 @@ first: `.S ? DUMP WORDS` (`include tools`), `[IF] [ELSE] [THEN]
 
 The structure words are done (`include structure`, 2026-12-22), the
 last of the small Medium words chosen then; `AT-XY KEY? MS` (`include
-facility`) and `2VALUE DU<` (`include double`) too. What comes next is
-not yet chosen.
+facility`) and `2VALUE DU<` (`include double`) too.
+
+The small Tools words are done too (2026-12-22): `SYNONYM
+TRAVERSE-WORDLIST NAME>INTERPRET NAME>COMPILE` (`include nametools`)
+and `N>R NR> CS-PICK CS-ROLL` (`include stacktools`).
+
+**Next session: not yet chosen; ask.** Candidates, in no agreed order:
+an assembler (self-hosting needs one; start by listing what `asm.fs`
+lacks, before any code), `SUBSTITUTE REPLACES UNESCAPE`, the kernel
+size pass (below), and, only after that pass, file positioning.
+Backburner until text editing is optimized: `EKEY` and the `K-`
+constants, `EMIT?` (now Low).
 
 ### File: state at 2026-12-22
 

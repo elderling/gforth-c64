@@ -115,8 +115,8 @@ COUNT	CORE	High	yes	kernel/prim.fs cross.fs
 CR	CORE	High	yes	kernel-ec/io.fs cross.fs			
 CREATE	CORE	High	yes	kernel-ec/comp.fs kernel-ec/doers.fs kernel/doers.fs			
 CREATE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs		100	Replaces an existing file. Refuses names with * ? , = and over 16 characters.
-CS-PICK	TOOLS-EXT	Medium	no	kernel/cond.fs			
-CS-ROLL	TOOLS-EXT	Medium	no	kernel/cond.fs			
+CS-PICK	TOOLS-EXT	Medium	no	kernel-ec/stacktools.fs		100	Loaded from disk: include stacktools. Alias of PICK: a control-flow item is one data stack cell.
+CS-ROLL	TOOLS-EXT	Medium	no	kernel-ec/stacktools.fs		100	Loaded from disk: include stacktools. Alias of ROLL.
 D+	DOUBLE	Medium	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
 D-	DOUBLE	Medium	yes	kernel/prim.fs cross.fs			
 D.	DOUBLE	Medium	yes	kernel-ec/nio.fs kernel/nio.fs			
@@ -154,14 +154,14 @@ DU<	DOUBLE-EXT	Medium	no	kernel-ec/double.fs		100	Loaded from disk: include doub
 DUMP	TOOLS	Medium	no	kernel-ec/tools.fs		100	Loaded from disk: include tools. 8 bytes a line for 40 columns; non-ASCII bytes print as dots.
 DUP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
 EDITOR	TOOLS-EXT	Medium	no				
-EKEY	FACILITY-EXT	Medium	no	ekey.fs			
-EKEY>CHAR	FACILITY-EXT	Medium	no	ekey.fs			
-EKEY>FKEY	FACILITY-EXT	Medium	no	ekey.fs			
+EKEY	FACILITY-EXT	Low	no	ekey.fs			
+EKEY>CHAR	FACILITY-EXT	Low	no	ekey.fs			
+EKEY>FKEY	FACILITY-EXT	Low	no	ekey.fs			
 EKEY>XCHAR	XCHAR-EXT	Low	no	ekey.fs			
-EKEY?	FACILITY-EXT	Medium	no	ekey.fs			
+EKEY?	FACILITY-EXT	Low	no	ekey.fs			
 ELSE	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
 EMIT	CORE	High	yes	arch/6502/softuart.fs			
-EMIT?	FACILITY-EXT	Medium	no				
+EMIT?	FACILITY-EXT	Low	no				
 EMPTY-BUFFERS	BLOCK-EXT	Low	no	blocks.fs			
 END-STRUCTURE	FACILITY-EXT	Medium	no	kernel-ec/structure.fs		100	Loaded from disk: include structure.
 ENDCASE	CORE-EXT	High	yes	kernel-ec/cbr.fs compat/caseext.fs			
@@ -259,31 +259,31 @@ INCLUDED	FILE	Medium	yes	kernel-ec/c64io.fs compat/required.fs kernel/require.fs
 INVERT	CORE	High	yes	kernel/prim.fs cross.fs			
 IS	CORE-EXT	High	yes	kernel-ec/comp.fs kernel-ec/int.fs compat/defer.fs			
 J	CORE	High	yes	kernel/prim.fs			
-K-ALT-MASK	FACILITY-EXT	Medium	no	ekey.fs			
-K-CTRL-MASK	FACILITY-EXT	Medium	no	ekey.fs			
-K-DELETE	FACILITY-EXT	Medium	no				
-K-DOWN	FACILITY-EXT	Medium	no				
-K-END	FACILITY-EXT	Medium	no				
-K-F1	FACILITY-EXT	Medium	no				
-K-F10	FACILITY-EXT	Medium	no				
-K-F11	FACILITY-EXT	Medium	no				
-K-F12	FACILITY-EXT	Medium	no				
-K-F2	FACILITY-EXT	Medium	no				
-K-F3	FACILITY-EXT	Medium	no				
-K-F4	FACILITY-EXT	Medium	no				
-K-F5	FACILITY-EXT	Medium	no				
-K-F6	FACILITY-EXT	Medium	no				
-K-F7	FACILITY-EXT	Medium	no				
-K-F8	FACILITY-EXT	Medium	no				
-K-F9	FACILITY-EXT	Medium	no				
-K-HOME	FACILITY-EXT	Medium	no				
-K-INSERT	FACILITY-EXT	Medium	no				
-K-LEFT	FACILITY-EXT	Medium	no				
-K-NEXT	FACILITY-EXT	Medium	no				
-K-PRIOR	FACILITY-EXT	Medium	no				
-K-RIGHT	FACILITY-EXT	Medium	no				
-K-SHIFT-MASK	FACILITY-EXT	Medium	no	ekey.fs			
-K-UP	FACILITY-EXT	Medium	no				
+K-ALT-MASK	FACILITY-EXT	Low	no	ekey.fs			
+K-CTRL-MASK	FACILITY-EXT	Low	no	ekey.fs			
+K-DELETE	FACILITY-EXT	Low	no				
+K-DOWN	FACILITY-EXT	Low	no				
+K-END	FACILITY-EXT	Low	no				
+K-F1	FACILITY-EXT	Low	no				
+K-F10	FACILITY-EXT	Low	no				
+K-F11	FACILITY-EXT	Low	no				
+K-F12	FACILITY-EXT	Low	no				
+K-F2	FACILITY-EXT	Low	no				
+K-F3	FACILITY-EXT	Low	no				
+K-F4	FACILITY-EXT	Low	no				
+K-F5	FACILITY-EXT	Low	no				
+K-F6	FACILITY-EXT	Low	no				
+K-F7	FACILITY-EXT	Low	no				
+K-F8	FACILITY-EXT	Low	no				
+K-F9	FACILITY-EXT	Low	no				
+K-HOME	FACILITY-EXT	Low	no				
+K-INSERT	FACILITY-EXT	Low	no				
+K-LEFT	FACILITY-EXT	Low	no				
+K-NEXT	FACILITY-EXT	Low	no				
+K-PRIOR	FACILITY-EXT	Low	no				
+K-RIGHT	FACILITY-EXT	Low	no				
+K-SHIFT-MASK	FACILITY-EXT	Low	no	ekey.fs			
+K-UP	FACILITY-EXT	Low	no				
 KEY	CORE	High	yes	arch/6502/softuart.fs kernel/io.fs			
 KEY?	FACILITY	Medium	no	kernel-ec/facility.fs		100	Loaded from disk: include facility. Reads the KERNAL count of waiting keys.
 LEAVE	CORE	High	yes	kernel-ec/cloop.fs kernel/cond.fs	differs (interface not checked)		
@@ -302,13 +302,13 @@ MIN	CORE	High	yes	kernel/prim.fs
 MOD	CORE	High	yes	kernel-ec/main.fs		100	floored alias; coretest DIVIDE
 MOVE	CORE	High	yes	kernel/prim.fs			
 MS	FACILITY-EXT	Medium	no	kernel-ec/facility.fs kernel/io.fs		100	Loaded from disk: include facility. Timed by CIA 2 timers A and B (PAL or NTSC); not for use while RS-232 is.
-N>R	TOOLS-EXT	Medium	no	stuff.fs			
-NAME>COMPILE	TOOLS-EXT	Medium	no	search.fs			
-NAME>INTERPRET	TOOLS-EXT	Medium	no	search.fs			
+N>R	TOOLS-EXT	Medium	no	kernel-ec/stacktools.fs		100	Loaded from disk: include stacktools. Compile-only.
+NAME>COMPILE	TOOLS-EXT	Medium	no	kernel-ec/nametools.fs		100	Loaded from disk: include nametools. Alias of the kernel's name>comp.
+NAME>INTERPRET	TOOLS-EXT	Medium	no	kernel-ec/nametools.fs		100	Loaded from disk: include nametools. 0 for compile-only words.
 NAME>STRING	TOOLS-EXT	Medium	yes	kernel-ec/int.fs			
 NEGATE	CORE	High	yes	kernel/prim.fs			
 NIP	CORE-EXT	High	yes	kernel/prim.fs			
-NR>	TOOLS-EXT	Medium	no	stuff.fs			
+NR>	TOOLS-EXT	Medium	no	kernel-ec/stacktools.fs		100	Loaded from disk: include stacktools. Compile-only.
 OF	CORE-EXT	High	yes	kernel-ec/cbr.fs compat/caseext.fs float.fs			
 ONLY	SEARCH-EXT	Low	no	search.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
 OPEN-FILE	FILE	Medium	yes	kernel-ec/c64io.fs			
@@ -374,14 +374,14 @@ SPACES	CORE	High	yes	kernel-ec/io.fs kernel/io.fs
 STATE	CORE TOOLS-EXT	High	yes	kernel-ec/vars.fs kernel/vars.fs prims2x.fs			
 SUBSTITUTE	STRING-EXT	Medium	no	substitute.fs			
 SWAP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs kernel/recognizer.fs			
-SYNONYM	TOOLS-EXT	Medium	no	kernel/comp.fs			
+SYNONYM	TOOLS-EXT	Medium	no	kernel-ec/nametools.fs		100	Loaded from disk: include nametools. Keeps immediate and compile-only.
 S\"	CORE-EXT FILE-EXT	High	yes	kernel-ec/quotes.fs		100	Own version. Two 128-byte buffers; longer throws -18. loadtest esc, esctwo
 THEN	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
 THROW	EXCEPTION	Medium	yes	kernel-ec/basics.fs kernel/basics.fs			
 THRU	BLOCK-EXT	Low	no	blocks.fs			
 TIME&DATE	FACILITY-EXT	Medium	no	stuff.fs			
 TO	CORE-EXT	High	yes	kernel-ec/comp.fs kernel-ec/int.fs locals.fs			
-TRAVERSE-WORDLIST	TOOLS-EXT	Medium	no	kernel/tools.fs			
+TRAVERSE-WORDLIST	TOOLS-EXT	Medium	no	kernel-ec/nametools.fs		100	Loaded from disk: include nametools. wid is forth-wordlist, the only list.
 TRUE	CORE-EXT	High	yes	kernel-ec/vars.fs gray.fs kernel/vars.fs			
 TUCK	CORE-EXT	High	yes	kernel/prim.fs			
 TYPE	CORE	High	yes	kernel-ec/io.fs			
