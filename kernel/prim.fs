@@ -563,7 +563,8 @@ Create (rdrop) ' ;s A,
  r> r> swap r> swap >r swap ;
 
 : 2r@  ( R:w1 R:w2 -- R:w1 R:w2 w1 w2 )
- i' j ;
+\ j is the deeper cell (w1), so it goes first. "i' j" swapped them.
+ j i' ;
 
 : 2rdrop  ( R:w1 R:w2 -- )
  r> r> drop r> drop >r ;

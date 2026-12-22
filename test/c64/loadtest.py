@@ -205,6 +205,25 @@ CASES = {
     # depth is 0 only if the skipped "1" was not run.
     "bracketkb": (None, "0", ["include toolsext", "0 [if]", "1",
                               "[then] depth ."]),
+    "2rfetch": (": t 1 2 2>r 2r@ . . 2r> . . ;\nt\n",
+                "2 1 2 1", None),
+    # "!" marks where the trimmed string ends.
+    "trailing": ('include string\n'
+                 ': t s" ab  " -trailing type ." !" ;\nt\n'
+                 's"    " -trailing nip .\n'
+                 's" " -trailing nip .\n', "ab!0 0", None),
+    "blank": ("include string\ncreate x 65 c, 66 c, 67 c,\n"
+              "x 2 blank x c@ . x 1+ c@ . x 2 + c@ .\n",
+              "32 32 67", None),
+    # found in the middle and at the end, not found, longer
+    # than the text, and an empty string to look for.
+    "search": ('include string\n'
+               ': a s" hello" s" ll" search . type ;\na\n'
+               ': b s" hello" s" o" search . type ;\nb\n'
+               ': c s" hello" s" lx" search . type ;\nc\n'
+               ': d s" ab" s" abc" search . type ;\nd\n'
+               ': e s" ab" s" " search . type ;\ne depth .\n',
+               "-1 llo-1 o0 hello0 ab-1 ab0", None),
 }
 
 # Cases known to fail. They are not waited for, and one that
@@ -294,10 +313,12 @@ def run_sim(name, work):
     if source is not None:
         files[name] = source
     files = {k: v.encode("ascii") for k, v in files.items()}
-    with open("kernel-ec/tools.fs", "rb") as f:
-        files["tools"] = f.read()  # c64.sh puts it on the d64
-    with open("kernel-ec/toolsext.fs", "rb") as f:
-        files["toolsext"] = f.read()
+    # Libraries go on only when used: the RAM disk is small.
+    used = (source or "") + " ".join(cmds or [])
+    for lib in ("tools", "toolsext", "string"):
+        if re.search(rf"include {lib}\b", used):
+            with open(f"kernel-ec/{lib}.fs", "rb") as f:
+                files[lib] = f.read()  # c64.sh puts it on the d64
     cmds = cmds or ["include " + name]
     image = sim.build(work, files)
     r = subprocess.run(

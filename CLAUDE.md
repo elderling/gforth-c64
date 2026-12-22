@@ -76,9 +76,9 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work: `[IF] [ELSE] [THEN] [DEFINED] [UNDEFINED]`, loaded from disk. The other
-Medium word sets and `SEE` remain: see "Next step" in `GOALS.md`, and
-ask which first. Both VICE and `--sim` runs passed (77 cases).
+Last work: String words (`include string`), and a fix to `2R@`. `SEE`, File,
+Search-Order and Double-Number remain: see "Next step" in `GOALS.md`, and
+ask which first. Both VICE and `--sim` runs passed (81 cases).
 
 Testing (2026-12-22): `python3 test/c64/loadtest.py --sim` after each
 change (under 1 s); the VICE run without `--sim` (about 3 minutes, in the
@@ -92,6 +92,7 @@ it whole**; search it. Its closing summary (error -14, zero page at `$58` and
 up, stack at `$BC`) is out of date.
 - `GOALS.md`: long-term goals (self-hosting, REU, fast IEC, overlays)
 - `arch/6502/asm.fs`: 17 KB host-style 6502 assembler/disassembler (uses `asm/numref.fs`, `require`, `X c@`); included via `asm-include` in `mach.fs`; not yet C64-loadable
+- `kernel-ec/string.fs` (`-trailing blank search`): on the d64, `include string`. `test/sim` RAM disk is ~14 KB, so `loadtest.py` adds a library only to cases that include it
 - `kernel-ec/main.fs`: include list; `tools.fs` (`.s ? dump words`) is not built in: `c64.sh` writes it to the d64, `include tools`; `toolsext.fs` (`[if] [defined]`) likewise, `include toolsext`; `cbr.fs`/`cloop.fs` are in via `cond.fs`. `kernel.fs` includes `int.fs`, `comp.fs`, `saccept.fs`
 - `arch/6502/mach.fs`: image `$07FF`..`$A000` (`kernel-size`); stack-size constants look like unused cross leftovers
 - `inventory/files.tsv`: per-file inventory (master copy); `inventory/index.html` is its viewer, published at https://claude.ai/artifact/1tw9qQyTeYZmf9YFtQDyEa (private; update only in batches or when asked). `inventory/*.tsv` are the only copies (import into Google Sheets as tab-separated if needed)

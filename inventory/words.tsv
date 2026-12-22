@@ -16,7 +16,7 @@ word	wordset	priority	in_build	source_files	stripped_vs_full	percent_complete	no
 +X/STRING	XCHAR-EXT	Low	no				
 ,	CORE	High	yes	kernel-ec/comp.fs compat/vocabulary.fs sokoban.fs	differs (interface not checked)		
 -	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs wf.fs			
--TRAILING	STRING	Medium	no	kernel/int.fs			
+-TRAILING	STRING	Medium	no	kernel-ec/string.fs kernel/int.fs		100	Loaded from disk: include string.
 -TRAILING-GARBAGE	XCHAR-EXT	Low	no				
 .	CORE	High	yes	kernel-ec/nio.fs kernel/nio.fs wf.fs			
 ."	CORE	High	yes	kernel-ec/quotes.fs cross.fs			
@@ -43,7 +43,7 @@ word	wordset	priority	in_build	source_files	stripped_vs_full	percent_complete	no
 2LITERAL	DOUBLE	Medium	yes	kernel-ec/comp.fs extend.fs kernel/comp.fs	differs (interface not checked)		
 2OVER	CORE	High	yes	kernel/prim.fs			
 2R>	CORE-EXT	High	yes	kernel/prim.fs			
-2R@	CORE-EXT	High	yes	kernel/prim.fs			
+2R@	CORE-EXT	High	yes	kernel/prim.fs			Fixed: the colon fallback returned the two cells swapped.
 2ROT	DOUBLE-EXT	Medium	yes	kernel/prim.fs			
 2SWAP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs			
 2VALUE	DOUBLE-EXT	Medium	no	deferring.fs stuff.fs			
@@ -86,7 +86,7 @@ BEGIN	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (
 BEGIN-STRUCTURE	FACILITY-EXT	Medium	no	struct0x.fs			
 BIN	FILE	Medium	no	kernel/files.fs			
 BL	CORE	High	yes	kernel-ec/vars.fs kernel/vars.fs cross.fs			
-BLANK	STRING	Medium	no	extend.fs			
+BLANK	STRING	Medium	no	kernel-ec/string.fs extend.fs		100	Loaded from disk: include string.
 BLK	BLOCK	Low	no				
 BLOCK	BLOCK	Low	no	blocks.fs ds2texi.fs			
 BUFFER	BLOCK	Low	no	blocks.fs			
@@ -351,7 +351,7 @@ S>F	FLOAT-EXT	Low	no
 SAVE-BUFFERS	BLOCK	Low	no	blocks.fs			
 SAVE-INPUT	CORE-EXT	Low	no	kernel/input.fs		0	Needs saved file positions (REPOSITION-FILE) to work across lines; a one-line version was rejected as not useful.
 SCR	BLOCK-EXT	Low	no	blocks.fs			
-SEARCH	STRING	Medium	no	extend.fs ds2texi.fs			
+SEARCH	STRING	Medium	no	kernel-ec/string.fs extend.fs ds2texi.fs		100	Loaded from disk: include string.
 SEARCH-WORDLIST	SEARCH	Medium	no	kernel/int.fs			
 SEE	TOOLS	Medium	no	see.fs			Not in tools.fs; needs see.fs, not yet ported.
 SET-CURRENT	SEARCH	Medium	no	search.fs wf.fs			

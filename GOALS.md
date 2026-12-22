@@ -39,8 +39,8 @@ The missing High words are all in (2026-12-21). Now: the Medium word
 sets, loaded from disk, not built in (decided 2026-12-22). Tools went
 first: `.S ? DUMP WORDS` are done (`include tools`); `SEE` (`see.fs`) is
 not. `[IF] [ELSE] [THEN] [DEFINED] [UNDEFINED]` are done
-(`include toolsext`). Ask what comes next: `SEE`, File (9), Search-Order (7), String (3)
-or Double-Number (8).
+(`include toolsext`). String is done (`include string`). Ask what comes
+next: `SEE`, File (9), Search-Order (7) or Double-Number (8).
 
 Process (agreed 2026-12-21): add words one source file at a time, most
 useful file first. After each chunk: build, run only the existing
