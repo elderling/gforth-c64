@@ -424,8 +424,7 @@ doer? :dofield [IF]
 [THEN]
 
 \ No interpret/compile: here. It is not Forth 2012, and cross cannot
-\ build its field words (see test/c64/check_image.py). toolsext.fs, which
-\ is not in the build, still uses it for [I].
+\ build its field words (see test/c64/check_image.py).
 
 \ IS Defer What's Defers TO                            24feb93py
 

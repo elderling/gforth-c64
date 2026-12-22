@@ -426,11 +426,11 @@ X\STRING-	XCHAR-EXT	Low	no
 [']	CORE	High	yes	kernel-ec/comp.fs compat/defer.fs substitute.fs	differs (interface not checked)		
 [CHAR]	CORE XCHAR-EXT	High	yes	kernel-ec/comp.fs stuff.fs			
 [COMPILE]	CORE-EXT	High	yes	kernel-ec/quotes.fs		100	loadtest bcompile; EXIT special case of extend.fs omitted, untested
-[DEFINED]	TOOLS-EXT	Medium	no	kernel-ec/toolsext.fs kernel/toolsext.fs	differs (interface not checked)		
-[ELSE]	TOOLS-EXT	Medium	no	kernel-ec/toolsext.fs kernel/toolsext.fs cross.fs			
-[IF]	TOOLS-EXT	Medium	no	kernel-ec/toolsext.fs kernel/toolsext.fs cross.fs			
-[THEN]	TOOLS-EXT	Medium	no	kernel-ec/toolsext.fs kernel/toolsext.fs cross.fs			
-[UNDEFINED]	TOOLS-EXT	Medium	no	kernel-ec/toolsext.fs kernel/toolsext.fs			
+[DEFINED]	TOOLS-EXT	Medium	no	kernel-ec/toolsext.fs kernel/toolsext.fs	differs (interface not checked)	100	Loaded from disk: include toolsext.
+[ELSE]	TOOLS-EXT	Medium	no	kernel-ec/toolsext.fs kernel/toolsext.fs cross.fs		100	Loaded from disk: include toolsext.
+[IF]	TOOLS-EXT	Medium	no	kernel-ec/toolsext.fs kernel/toolsext.fs cross.fs		100	Loaded from disk: include toolsext. Skips by whole words, case ignored, also inside comments and strings (as the standard allows). An unfinished [IF] ends silently.
+[THEN]	TOOLS-EXT	Medium	no	kernel-ec/toolsext.fs kernel/toolsext.fs cross.fs		100	Loaded from disk: include toolsext.
+[UNDEFINED]	TOOLS-EXT	Medium	no	kernel-ec/toolsext.fs kernel/toolsext.fs		100	Loaded from disk: include toolsext.
 \	BLOCK-EXT CORE-EXT	High	yes				
 ]	CORE	High	yes	kernel-ec/comp.fs kernel/recognizer.fs cross.fs	differs (interface not checked)		
 {:	LOCAL-EXT	Low	no	compat/xlocals.fs glocals.fs			

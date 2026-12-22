@@ -19,6 +19,8 @@ The user is on a limited plan.
 
 ## Working rules
 
+- Do not commit unless asked: the user is learning Forth and reads
+  the code first. Explain what was written.
 - After each chunk, update `inventory/words.tsv` (the only copy):
   `in_build`, `source_files`, `percent_complete` and `notes` for the
   words touched. Keep other
@@ -74,9 +76,9 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work: Tools words `.S ? DUMP WORDS`, loaded from disk. The other
+Last work: `[IF] [ELSE] [THEN] [DEFINED] [UNDEFINED]`, loaded from disk. The other
 Medium word sets and `SEE` remain: see "Next step" in `GOALS.md`, and
-ask which first.
+ask which first. Both VICE and `--sim` runs passed (77 cases).
 
 Testing (2026-12-22): `python3 test/c64/loadtest.py --sim` after each
 change (under 1 s); the VICE run without `--sim` (about 3 minutes, in the
@@ -90,16 +92,16 @@ it whole**; search it. Its closing summary (error -14, zero page at `$58` and
 up, stack at `$BC`) is out of date.
 - `GOALS.md`: long-term goals (self-hosting, REU, fast IEC, overlays)
 - `arch/6502/asm.fs`: 17 KB host-style 6502 assembler/disassembler (uses `asm/numref.fs`, `require`, `X c@`); included via `asm-include` in `mach.fs`; not yet C64-loadable
-- `kernel-ec/main.fs`: include list; `tools.fs` (`.s ? dump words`) is not built in: `c64.sh` writes it to the d64, `include tools`; `toolsext.fs` not included; `cbr.fs`/`cloop.fs` are in via `cond.fs`. `kernel.fs` includes `int.fs`, `comp.fs`, `saccept.fs`
+- `kernel-ec/main.fs`: include list; `tools.fs` (`.s ? dump words`) is not built in: `c64.sh` writes it to the d64, `include tools`; `toolsext.fs` (`[if] [defined]`) likewise, `include toolsext`; `cbr.fs`/`cloop.fs` are in via `cond.fs`. `kernel.fs` includes `int.fs`, `comp.fs`, `saccept.fs`
 - `arch/6502/mach.fs`: image `$07FF`..`$A000` (`kernel-size`); stack-size constants look like unused cross leftovers
 - `inventory/files.tsv`: per-file inventory (master copy); `inventory/index.html` is its viewer, published at https://claude.ai/artifact/1tw9qQyTeYZmf9YFtQDyEa (private; update only in batches or when asked). `inventory/*.tsv` are the only copies (import into Google Sheets as tab-separated if needed)
 - `kernel/prim.fs` IS in the C64 build (colon fallbacks for missing primitives, via `undef-words` in `kernel-ec/main.fs`): `compare`, `/string`, `move`, `fill` come from there
-- `inventory/variants.tsv`: colon words compared, `kernel-ec/` (stripped) vs `kernel/` (full); check it before porting code that expects full GForth
+- `inventory/variants.tsv`: colon words compared, `kernel-ec/` (stripped) vs `kernel/` (full); check it before porting code that expects full GForth (its `toolsext.fs` rows predate the disk-loaded rewrite)
 - `inventory/words.tsv`: Forth 2012 words; `in_build` came from walking the header chain in `kernl-6502.fi` (link(2) LE, count `$80|len`, name). Built by a one-off script, not kept
 - "Artifact" from the user means the SE sense (a build product such as `kernl-6502.fi`), not a claude.ai page
 - Next work: see "Next step" in `GOALS.md`. Word set ratings are in `inventory/words.tsv`
 - Headless VICE: `~/opt/vice-headless/bin/x64sc`. Drive it with `tmux`; Ctrl-C breaks into the monitor
-- `test/c64/loadtest.py`: source-loading checks in headless VICE (parallel, `-j N`; run in the background). `bracketif` is in `XFAIL` until `[IF]` is added
+- `test/c64/loadtest.py`: source-loading checks in headless VICE (parallel, `-j N`; run in the background).
 - `test/sim/sim.py`: runs `kernl-6502.fi` on llvm-mos `mos-sim` with a stand-in KERNAL (`test/sim/kernal.s`, which lists what is not modelled: file writing, `LOAD`/`SAVE`, drive commands). If sim and VICE disagree, VICE is right
 - `test/int-tester.fs`: portable integer `{ -> }` harness; `test/c64/loadtest.py` case `divide` runs a coretest slice (slow in VICE, so it is polled)
 - Fork policy is in `README.md`: C64-only testing, no host regression checks, no upstream tracking

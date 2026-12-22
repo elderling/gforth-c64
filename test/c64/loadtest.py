@@ -192,12 +192,24 @@ CASES = {
                "x 10 97 fill x 10 dump\n", "?61 61 aa", None),
     "toolsbase": ("hex\ninclude tools\n1f .s decimal .\n",
                   "<1> 1f 31", None),
-    "bracketif": ("0 [if]\n1 .\n[then]\n2 .\n", "2", None),
+    "bracketif": ("include toolsext\n0 [if]\n1 .\n[then]\n2 .\n",
+                  "2", None),
+    "bracketelse": ("include toolsext\n"
+                    "1 [IF] 1 . [ELSE] 2 . [THEN]\n"
+                    "0 [if]\n[if] 3 . [else] 4 . [then]\n"
+                    "[Else]\n5 .\n[then] 6 .\n", "1 5 6", None),
+    "defined": ("include toolsext\n"
+                "[defined] dup . [defined] nosuch .\n"
+                ": t [undefined] nosuch [if] 7 [else] 8 [then] . ;\n"
+                "t\n", "-1 0 7", None),
+    # depth is 0 only if the skipped "1" was not run.
+    "bracketkb": (None, "0", ["include toolsext", "0 [if]", "1",
+                              "[then] depth ."]),
 }
 
 # Cases known to fail. They are not waited for, and one that
 # starts passing is reported so it can be removed from here.
-XFAIL = {"bracketif"}  # needs [IF]
+XFAIL = set()
 
 # One per physical core, taking two hardware threads per core.
 JOBS = max(1, (os.cpu_count() or 2) // 2)
@@ -284,6 +296,8 @@ def run_sim(name, work):
     files = {k: v.encode("ascii") for k, v in files.items()}
     with open("kernel-ec/tools.fs", "rb") as f:
         files["tools"] = f.read()  # c64.sh puts it on the d64
+    with open("kernel-ec/toolsext.fs", "rb") as f:
+        files["toolsext"] = f.read()
     cmds = cmds or ["include " + name]
     image = sim.build(work, files)
     r = subprocess.run(

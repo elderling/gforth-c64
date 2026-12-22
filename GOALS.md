@@ -38,7 +38,8 @@ compiler.
 The missing High words are all in (2026-12-21). Now: the Medium word
 sets, loaded from disk, not built in (decided 2026-12-22). Tools went
 first: `.S ? DUMP WORDS` are done (`include tools`); `SEE` (`see.fs`) is
-not. Ask what comes next: `SEE`, File (9), Search-Order (7), String (3)
+not. `[IF] [ELSE] [THEN] [DEFINED] [UNDEFINED]` are done
+(`include toolsext`). Ask what comes next: `SEE`, File (9), Search-Order (7), String (3)
 or Double-Number (8).
 
 Process (agreed 2026-12-21): add words one source file at a time, most
@@ -46,9 +47,10 @@ useful file first. After each chunk: build, run only the existing
 tests that cover the added words (`loadtest.py --sim`; VICE before
 trusting the build), fix failures at once (stop
 and ask if a fix spreads over more than one other file), then report.
+Do not commit unless asked: the user reads the code first.
 Test only what we add or change; do not test upstream words just to
 prove them. Assess every test for CPU, memory and storage cost and
-report if unreasonable. Commit one chunk at a time. Ask rather than
+report if unreasonable. Keep commits to one chunk each. Ask rather than
 assume; add no unrequested features.
 
 Tests: `test/int-tester.fs` (integer `{ -> }` harness, CORE words only)
