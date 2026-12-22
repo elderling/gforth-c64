@@ -108,12 +108,19 @@ decimal
   62 = if -38 else -37 then ;
 
 \ The device's status is not kept between reads, so
-\ read-line must remember which file reached the end.
-Variable eof-lfn  Variable rd-lfn
+\ read-line must remember which files reached their
+\ end. File numbers are 2 to 14 (alloc-lfn), so one
+\ cell holds a bit for each. OPEN-FILE clears the bit.
+Variable eof-map  Variable rd-lfn
+
+: eof-bit ( lfn -- mask ) 1 swap lshift ;
+: eof? ( lfn -- flag ) eof-bit eof-map @ and 0<> ;
+: -eof ( lfn -- ) eof-bit invert eof-map @ and eof-map ! ;
+: +eof ( lfn -- ) eof-bit eof-map @ or eof-map ! ;
 
 : open-file ( c-addr u fam -- fileid ior )
   >r >petscii-name
-  alloc-lfn dup eof-lfn @ = if 0 eof-lfn ! then dup drive@
+  alloc-lfn dup -eof dup drive@
   r> 0= if over else 1 then k-setlfs
   rot rot k-setnam
   0 144 c!  \ clear ST ($90)
@@ -158,7 +165,7 @@ Variable eof-lfn  Variable rd-lfn
 
 : read-line ( c-addr u1 fileid -- u2 flag ior )
   dup rd-lfn !
-  dup eof-lfn @ = if drop 2drop 0 0 0 exit then
+  dup eof? if drop 2drop 0 0 0 exit then
   k-chkin dup if nip nip 0 0 rot exit then drop
   0 >r
   begin
@@ -174,7 +181,7 @@ Variable eof-lfn  Variable rd-lfn
       else
         2 pick r@ + c! r> 1+ >r
       then
-      rd-lfn @ eof-lfn !
+      rd-lfn @ +eof
       k-clrchn 2drop r> dup 0<> 0 exit
     then
     dup 10 = if
@@ -283,9 +290,6 @@ Variable inc-paren  \ in a ( comment
 \ CATCH, and restores them, so an error
 \ unwinds every level and each prints
 \ its own "line N:" report.
-\ eof-lfn is saved too: it names the one
-\ file that reached its end, and an
-\ inner file would overwrite it.
 \ The file stays open while its lines run,
 \ which is what limits depth (see
 \ file-depth in arch/6502/mach.fs).
@@ -293,7 +297,6 @@ Variable inc-paren  \ in a ( comment
   ?inc-depth
   inc-fid @ >r  inc-line @ >r
   inc-len @ >r  inc-paren @ >r
-  eof-lfn @ >r
   inc-fid !  0 inc-line !
   0 inc-paren !  1 inc-depth +!
   ['] (included) catch
@@ -303,7 +306,7 @@ Variable inc-paren  \ in a ( comment
   then
   inc-fid @ close-file drop
   -1 inc-depth +!
-  r> eof-lfn !  r> inc-paren !
+  r> inc-paren !
   r> inc-len !  r> inc-line !
   r> inc-fid !
   throw ;

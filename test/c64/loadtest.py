@@ -292,6 +292,15 @@ CASES = {
                 'buf 128 f read-line . . .\n'
                 '152 c@ f include-file 152 c@ - . source-id 0> .\n',
                 "0 -1 4 -1 4 1 -1", None),
+    # Two channels on one file. Each prints ior flag u:
+    # g must not inherit f's end, and f's end must still
+    # be known after g reaches its own.
+    "readend": ("create buf 16 allot\n"
+                ": r buf 8 rot read-line . . . ;\n"
+                's" dat" r/o open-file drop constant f\n'
+                's" dat" r/o open-file drop constant g\n'
+                "f r f r g r\ng r f r g r\n",
+                "0 -1 7 0 0 0 0 -1 7 0 0 0 0 0 0 0 0 0", None),
     # f and g are two channels on one file: g must not
     # inherit f's end, and f's lost end still reads as 0.
     "fread": ("include file\ncreate buf 16 allot\n"

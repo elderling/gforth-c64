@@ -328,8 +328,8 @@ R/O	FILE	Medium	yes	arch/6502/c64file.fs kernel/files.fs
 R/W	FILE	Medium	no	kernel/files.fs			Not yet: sequential files cannot read and write at once. 1541 relative (REL) files might (untested); so could an REU file system.
 R>	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs gray.fs			
 R@	CORE	High	yes	kernel-ec/basics.fs kernel/main.fs			
-READ-FILE	FILE	Medium	no	kernel-ec/file.fs		100	Loaded from disk: include file. Like READ-LINE, remembers only one file as at its end; READ-FILE still returns 0 for the others.
-READ-LINE	FILE	Medium	yes	kernel-ec/c64io.fs kernel/input.fs	differs (interface not checked)		
+READ-FILE	FILE	Medium	no	kernel-ec/file.fs		100	Loaded from disk: include file.
+READ-LINE	FILE	Medium	yes	kernel-ec/c64io.fs kernel/input.fs	differs (interface not checked)		End of file is remembered for each open file (fixed 2026-12-22). An empty file was not tested.
 RECURSE	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs			
 REFILL	BLOCK-EXT CORE-EXT FILE-EXT	High	yes	kernel-ec/int.fs kernel-ec/c64io.fs		100	Keyboard, file, false for a string. No blocks. loadtest refill*
 RENAME-FILE	FILE-EXT	Medium	no	kernel-ec/file.fs		100	Loaded from disk: include file. Fails if the new name exists. Same name limits as DELETE-FILE.

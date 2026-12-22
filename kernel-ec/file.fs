@@ -30,14 +30,13 @@
 : bin ( fam -- fam ) ;
 
 \ u2 is 0 once the end of the file has been read.
-\ Shares the end-of-file note with READ-LINE, so it
-\ has the same limit: only one file at its end is
-\ remembered (eof-lfn).
+\ Shares the end-of-file bits with READ-LINE
+\ (eof-map in c64io.fs).
 \ ST is cleared after CHKIN so that another file's
 \ end is not taken for this one's.
 : read-file ( c-addr u1 fileid -- u2 ior )
   dup rd-lfn !
-  dup eof-lfn @ = if drop 2drop 0 0 exit then
+  dup eof? if drop 2drop 0 0 exit then
   k-chkin if 2drop 0 #-37 exit then
   0 #144 c!  \ clear ST ($90)
   0 ( c-addr u1 u2 )
@@ -47,11 +46,11 @@
     k-readst ?dup if
       k-clrchn
       \ Bit 64 = end of file. Bit 2 as well means
-      \ we were already past it (the note was lost
-      \ to another file), so the byte is not real.
+      \ there was nothing left to read, so the byte
+      \ is not real.
       dup #64 and 0= if drop 2drop 0 #-37 exit then
       2 and if 1- then
-      rd-lfn @ eof-lfn !  nip nip 0 exit
+      rd-lfn @ +eof  nip nip 0 exit
     then
   repeat
   k-clrchn nip nip 0 ;
