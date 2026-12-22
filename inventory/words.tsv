@@ -331,7 +331,7 @@ R@	CORE	High	yes	kernel-ec/basics.fs kernel/main.fs
 READ-FILE	FILE	Medium	no				
 READ-LINE	FILE	Medium	yes	kernel-ec/c64io.fs kernel/input.fs	differs (interface not checked)		
 RECURSE	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs			
-REFILL	BLOCK-EXT CORE-EXT FILE-EXT	High	yes	kernel-ec/int.fs			
+REFILL	BLOCK-EXT CORE-EXT FILE-EXT	High	yes	kernel-ec/int.fs kernel-ec/c64io.fs		100	Keyboard, file, false for a string. No blocks. loadtest refill*
 RENAME-FILE	FILE-EXT	Medium	no				
 REPEAT	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
 REPLACES	STRING-EXT	Medium	no	substitute.fs			
@@ -341,7 +341,7 @@ REQUIRE	FILE-EXT	Medium	no	kernel/require.fs cross.fs
 REQUIRED	FILE-EXT	Medium	no	compat/required.fs kernel/require.fs cross.fs			
 RESIZE	MEMORY	Low	no				
 RESIZE-FILE	FILE	Medium	no				
-RESTORE-INPUT	CORE-EXT	Low	no	kernel/input.fs cross.fs		0	Needs file REFILL/SOURCE-ID/saved positions to work across lines; a one-line version was rejected as not useful. Revisit with SOURCE-ID.
+RESTORE-INPUT	CORE-EXT	Low	no	kernel/input.fs cross.fs		0	Needs saved file positions (REPOSITION-FILE) to work across lines; a one-line version was rejected as not useful.
 ROLL	CORE-EXT	High	yes	kernel-ec/basics.fs kernel/basics.fs			
 ROT	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
 RSHIFT	CORE	High	yes	kernel/prim.fs			
@@ -349,7 +349,7 @@ S"	CORE FILE	High	yes	kernel-ec/quotes.fs cross.fs
 S>D	CORE	High	yes	kernel-ec/basics.fs kernel/basics.fs			
 S>F	FLOAT-EXT	Low	no				
 SAVE-BUFFERS	BLOCK	Low	no	blocks.fs			
-SAVE-INPUT	CORE-EXT	Low	no	kernel/input.fs		0	Needs file REFILL/SOURCE-ID/saved positions to work across lines; a one-line version was rejected as not useful. Revisit with SOURCE-ID.
+SAVE-INPUT	CORE-EXT	Low	no	kernel/input.fs		0	Needs saved file positions (REPOSITION-FILE) to work across lines; a one-line version was rejected as not useful.
 SCR	BLOCK-EXT	Low	no	blocks.fs			
 SEARCH	STRING	Medium	no	extend.fs ds2texi.fs			
 SEARCH-WORDLIST	SEARCH	Medium	no	kernel/int.fs			

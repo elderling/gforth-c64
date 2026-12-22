@@ -219,14 +219,26 @@ Variable inc-paren  \ in a ( comment
   then
   eval-line ;
 
+\ Read the next line of the current file
+\ into this level's buffer.
+: inc-read ( -- flag )
+  inc-buf /file-line 1+
+  inc-fid @ read-line throw
+  if inc-len !  1 inc-line +!  true
+  else drop false then ;
+
+\ REFILL from a file: the source is already
+\ this level's buffer, so only its length
+\ and >IN change.
+: file-refill ( -- flag )
+  inc-read dup
+  if inc-len @ #tib !  0 >in ! then ;
+' file-refill IS (refill-file)
+
 : (included) ( -- )
-  begin
-    inc-buf /file-line 1+
-    inc-fid @ read-line throw
-  while
-    inc-len !  1 inc-line +!
+  begin inc-read while
     inc-buf inc-len @ inc-eval
-  repeat drop ;
+  repeat ;
 
 \ Each level saves the loader's variables
 \ on the return stack, runs its file with

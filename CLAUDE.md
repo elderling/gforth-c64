@@ -74,8 +74,9 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work: the High-word chunks (1-4, 6-9) are done. See "Next step"
-in `GOALS.md` for what follows.
+Last work: the missing High words are all in, and `REFILL` reads the
+current source (keyboard, file, or false for a string). Next is the
+Medium word sets: see "Next step" in `GOALS.md`, and ask which first.
 
 ## Old session notes
 
@@ -93,6 +94,6 @@ up, stack at `$BC`) is out of date.
 - "Artifact" from the user means the SE sense (a build product such as `kernl-6502.fi`), not a claude.ai page
 - Next work: see "Next step" in `GOALS.md`. Word set ratings are in `inventory/words.tsv`
 - Headless VICE: `~/opt/vice-headless/bin/x64sc`. Drive it with `tmux`; Ctrl-C breaks into the monitor
-- `test/c64/loadtest.py`: source-loading checks in headless VICE (about 10 minutes)
+- `test/c64/loadtest.py`: source-loading checks in headless VICE (about 10 minutes; run in the background). `bracketif` is a known failure until `[IF]` is added
 - `test/int-tester.fs`: portable integer `{ -> }` harness; `test/c64/loadtest.py` case `divide` runs a coretest slice (also polls up to ~2 min for output)
 - Fork policy is in `README.md`: C64-only testing, no host regression checks, no upstream tracking

@@ -474,14 +474,12 @@ Defer parser1 ( c-addr u -- ... xt)
 : sourceline# ( -- n )  1 ;
 
 : input-start-line ( -- )  >in off ;
-: refill ( -- flag ) \ core-ext,block-ext,file-ext
-    \G Attempt to fill the input buffer from the input source.  When
-    \G the input source is the user input device, attempt to receive
-    \G input into the terminal input device. If successful, make the
-    \G result the input buffer, set @code{>IN} to 0 and return true;
-    \G otherwise return false. 
-    \G includes receipt of a line containing 0 characters.
+Variable (source-id)  \ 0 keyboard, -1 string, else file id
 
+: source-id ( -- 0 | -1 | fileid ) \ core-ext,file source-i-d
+    (source-id) @ ;
+
+: refill-keyboard ( -- flag )
     tib /line
 
 	sourceline# 0< IF 2drop false EXIT THEN
@@ -490,18 +488,27 @@ Defer parser1 ( c-addr u -- ... xt)
     swap #tib !
     input-start-line ;
 
+Defer (refill-file) ( -- flag )  \ set by c64io.fs, which has the files
+
+: refill ( -- flag ) \ core-ext,block-ext,file-ext
+    \G Attempt to fill the input buffer from the input source.  When
+    \G the input source is the user input device, attempt to receive
+    \G input into the terminal input device. If successful, make the
+    \G result the input buffer, set @code{>IN} to 0 and return true;
+    \G otherwise return false. 
+    \G includes receipt of a line containing 0 characters.
+
+    \ From a file, read its next line; from a string, do nothing.
+    source-id ?dup 0= IF  refill-keyboard EXIT  THEN
+    0< IF  false  ELSE  (refill-file)  THEN ;
+
 : query   ( -- ) \ core-ext
     \G Make the user input device the input source. Receive input into
     \G the Terminal Input Buffer. Set @code{>IN} to zero. OBSOLESCENT:
     \G superceeded by @code{accept}.
-    refill drop ;
+    refill-keyboard drop ;
 
 \ EVALUATE                                              17may93jaw
-
-Variable (source-id)  \ 0 keyboard, -1 string, else file id
-
-: source-id ( -- 0 | -1 | fileid ) \ core-ext,file source-i-d
-    (source-id) @ ;
 
 : push-file  ( -- )  r>
   (source-id) @ >r
