@@ -22,7 +22,8 @@ if command -v c1541 >/dev/null 2>&1; then
         -write kernel-ec/tools.fs tools,s \
         -write kernel-ec/toolsext.fs toolsext,s \
         -write kernel-ec/string.fs string,s \
-        -write kernel-ec/see.fs see,s
+        -write kernel-ec/see.fs see,s \
+        -write kernel-ec/see-flow.fs see-flow,s
     echo "Built gforth-c64.d64"
 else
     echo "c1541 not found; skipped .d64 creation"

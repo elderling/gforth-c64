@@ -353,7 +353,7 @@ SAVE-INPUT	CORE-EXT	Low	no	kernel/input.fs		0	Needs saved file positions (REPOSI
 SCR	BLOCK-EXT	Low	no	blocks.fs			
 SEARCH	STRING	Medium	no	kernel-ec/string.fs extend.fs ds2texi.fs		100	Loaded from disk: include string.
 SEARCH-WORDLIST	SEARCH	Medium	no	kernel/int.fs			
-SEE	TOOLS	Medium	no	see.fs			Not in tools.fs; needs see.fs, not yet ported.
+SEE	TOOLS	Medium	no	kernel-ec/see.fs kernel-ec/see-flow.fs		100	Loaded from disk: include see (linear listing with offsets), then include see-flow (IF, BEGIN, DO). Written for this kernel, not see.fs. About 2.6 KB plus 2.1 KB; 1 to 13 s a word at 1 MHz.
 SET-CURRENT	SEARCH	Medium	no	search.fs wf.fs			
 SET-ORDER	SEARCH	Medium	no	search.fs			
 SET-PRECISION	FLOAT-EXT	Low	no	float.fs			

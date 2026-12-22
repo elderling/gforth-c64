@@ -76,12 +76,24 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work: String words (`include string`), and a fix to `2R@`. `SEE`, File,
-Search-Order and Double-Number remain: see "Next step" in `GOALS.md`, and
-ask which first. Both VICE and `--sim` runs passed (81 cases).
+Last work: `SEE` (2026-12-22): `kernel-ec/see.fs` (linear listing) and
+`kernel-ec/see-flow.fs` (structures, via the deferred `see-thread`), both
+loaded from disk. File, Search-Order and Double-Number remain: see "Next
+step" in `GOALS.md`, and ask which first. Both VICE and `--sim` runs passed
+(89 cases). The user does not read this level of source (too low-level for
+now): finish, test and explain in plain terms.
+
+Traps (2026-12-22): colon fallbacks in `kernel/prim.fs` may never have run
+upstream (`2R@` was wrong); test one before building on it. The C64 screen
+has no `|`, so do not use it in expected test output. The full VICE run takes
+about 4 minutes (246 s, 89 cases).
+
+`>head-noprim` crashes on this build and primitives have alias headers:
+to name an xt, search the word list (`see-xt>nt` in `see.fs`). The sim
+RAM disk holds ~14 KB; always run `sim.py` with `timeout`.
 
 Testing (2026-12-22): `python3 test/c64/loadtest.py --sim` after each
-change (under 1 s); the VICE run without `--sim` (about 3 minutes, in the
+change (under 1 s); the VICE run without `--sim` (about 4 minutes, in the
 background) before trusting a build. The user wants the C64 layer
 separated from generic 6502 code some day; not started.
 

@@ -237,6 +237,27 @@ CASES = {
                  "see c see v see f see dup\n",
                  "-5 constant c variable v defer f ' dup is f code dup",
                  None),
+    "seeif": ('include see\ninclude see-flow\n'
+              ': t if ." a" else 2 then ;\nsee t\n',
+              ': t if ." a" else 2 then ;', None),
+    "seebegin": ("include see\ninclude see-flow\n"
+                 ": t begin dup while 1- repeat\n"
+                 "  begin dup until begin again ;\nsee t\n",
+                 ": t begin dup while 1- repeat begin dup until "
+                 "begin again ;", None),
+    "seedo": ("include see\ninclude see-flow\n"
+              ": t ?do if leave then i ?leave loop\n"
+              "  do 2 +loop for next ;\nsee t\n",
+              ": t ?do if leave then i ?leave loop do 2 +loop "
+              "for next ;", None),
+    "seenest": ("include see\ninclude see-flow\n"
+                ": t if if 1 then then if exit then\n"
+                "  if begin again then 4 ;\nsee t\n",
+                ": t if if 1 then then if exit then "
+                "if begin again then 4 ;", None),
+    "seedoes": ("include see\ninclude see-flow\n"
+                ": k create , does> @ . ;\n7 k q\nsee k see q\n",
+                ": k create , does> @ . ; create q does> @ . ;", None),
 }
 
 # Cases known to fail. They are not waited for, and one that

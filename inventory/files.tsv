@@ -195,6 +195,8 @@ kernel-ec/pass.fs	Cross-build: passes pointers from host to target	None	0	Build 
 kernel-ec/quotes.fs	S" ." ABORT" SLITERAL CLITERAL	High: Core, String	200	In kernel	kernel-ec/vars.fs	no
 kernel-ec/saccept.fs	Simple ACCEPT and REFILL loop	High: Core	250	In kernel	kernel-ec/io.fs	no
 kernel-ec/tools.fs	.S ? DUMP WORDS, loaded from disk (include tools)	Medium: Tools	800	Loaded from disk		no
+kernel-ec/see-flow.fs	IF BEGIN DO structures for SEE (include see-flow)	Medium: Tools	2100	Loaded from disk	kernel-ec/see.fs	no
+kernel-ec/see.fs	SEE, linear listing (include see)	Medium: Tools	2600	Loaded from disk		no
 kernel-ec/toolsext.fs	[IF] [ELSE] [THEN] [DEFINED] [UNDEFINED], loaded from disk (include toolsext)	Medium: Tools ext	900	Loaded from disk		no
 kernel-ec/vars.fs	Memory map, system variables, /line, user area	Support	250	In kernel		no
 kernel-ec/version.fs	Version string 0.7.9; int.fs requires kernel/version.fs instead (check)	None	30	Not used on C64		no
@@ -352,7 +354,7 @@ search.fs	Search order and wordlists: ALSO PREVIOUS DEFINITIONS ORDER	Medium: Se
 sections.fs	Splits the dictionary into sections	None	900	Not used on C64		no
 sections2.fs	Section listing helpers	None	150	Not used on C64		no
 see-ext.fs	SEE support for locals and floats	None	400	Not used on C64		no
-see.fs	SEE decompiler	Medium: Tools	4000	Include, not enabled	look.fs wordinfo.fs	no
+see.fs	SEE decompiler	Medium: Tools	4000	Not used on C64	look.fs wordinfo.fs	no
 set-compsem.fs	Set special compilation behaviour for a word	None	100	Not used on C64		no
 siev.fs	Sieve of primes benchmark	None	150	Include, not enabled		no
 sieve.fs	Sieve of primes benchmark (second copy)	None	150	Include, not enabled		no
