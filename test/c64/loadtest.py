@@ -226,6 +226,44 @@ CASES = {
                ': d s" ab" s" abc" search . type ;\nd\n'
                ': e s" ab" s" " search . type ;\ne depth .\n',
                "-1 llo-1 o0 hello0 ab-1 ab0", None),
+    # The String-Ext tests of Forth 2012. Each prints the
+    # count and whether the result matched (0 = same).
+    "subst": ('include substitute\ncreate o 30 allot\n'
+              ': hi s" hi" ; : wld s" wld" ;\n'
+              ': s1 s" Start: %hi%,%wld%! :End" ;\n'
+              ': t >r >r o 30 substitute rot rot\n'
+              '  r> r> compare swap . . ;\n'
+              's" hello" hi replaces\ns" world" wld replaces\n'
+              's1 s" Start: hello,world! :End" t\n'
+              's" world" hi replaces\ns" hello" wld replaces\n'
+              's1 s" Start: world,hello! :End" t\n'
+              's" aaa%bbb%ccc" s" aaa%bbb%ccc" t\n'
+              's" aaa%%bbb" s" aaa%bbb" t\n',
+              "2 0 2 0 0 0 0 0", None),
+    # longer text, shorter text, case, text copied, lone %,
+    # exact fit, too small, same address, bad name, MARKER.
+    "replaces": ('include substitute\ncreate o 30 allot\n'
+                 ': a s" %x%" o 30 substitute . type space ;\n'
+                 's" ab" s" x" replaces a\n'
+                 's" cdef" s" x" replaces a\n'
+                 's" g" s" X" replaces a\n'
+                 'create m char q c, m 1 s" x" replaces 0 m c! a\n'
+                 's" 5%" o 30 substitute . type\n'
+                 's" abc" o 3 substitute . type\n'
+                 's" abcd" o 3 substitute . 2drop\n'
+                 'o 3 o 30 substitute . nip .\n'
+                 ': b s" y" s" a%b" replaces ;\n'
+                 "' b catch .\n"
+                 'marker z s" k" s" w" replaces z\n'
+                 's" %w%" o 30 substitute . type\n',
+                 "1 ab 1 cdef 1 g 1 q 0 5%0 abc-78 -78 0 -79 0 %w%",
+                 None),
+    "unescape": ('include substitute\ncreate o 30 allot\n'
+                 'create p 30 allot\n'
+                 ': t s" a%b%%" o unescape 2dup type space\n'
+                 '  p 30 substitute . type ;\nt\n'
+                 's" " o unescape . drop\n',
+                 "a%%b%%%% 0 a%b%%0", None),
     # A double is typed low cell first: "1 0" is 1, "-1 -1" is -1,
     # "-1 0" is 65535 and "0 -32768" is the most negative.
     "dzero": ("include double\n0 0 d0= . 1 0 d0= . 0 1 d0= .\n"
@@ -513,7 +551,7 @@ def run_sim(name, work):
     used = (source or "") + " ".join(cmds or [])
     for lib in ("tools", "toolsext", "string", "double", "file", "see",
                 "see-flow", "facility", "structure",
-                "nametools", "stacktools"):
+                "nametools", "stacktools", "substitute"):
         if re.search(rf"include {lib}(?![\w-])", used):
             with open(f"kernel-ec/{lib}.fs", "rb") as f:
                 files[lib] = f.read()  # c64.sh puts it on the d64

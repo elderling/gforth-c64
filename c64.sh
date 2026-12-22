@@ -22,6 +22,7 @@ if command -v c1541 >/dev/null 2>&1; then
         -write kernel-ec/tools.fs tools,s \
         -write kernel-ec/toolsext.fs toolsext,s \
         -write kernel-ec/string.fs string,s \
+        -write kernel-ec/substitute.fs substitute,s \
         -write kernel-ec/double.fs double,s \
         -write kernel-ec/file.fs file,s \
         -write kernel-ec/facility.fs facility,s \

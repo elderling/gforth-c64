@@ -76,9 +76,10 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work (2026-12-22): `include nametools` and `include stacktools`;
-sim and full VICE runs passed (107 cases). Next work is not chosen: see
-"Next session" in `GOALS.md`.
+Last work (2026-12-22): `include substitute`, and end of file is now
+kept per open file (`eof-map` in `c64io.fs`); sim and full VICE runs
+passed (111 cases). Next work is not chosen: see "Next session" in
+`GOALS.md`.
 Search-Order is deferred to the self-hosting work. A kernel size pass is
 wanted later (end of `GOALS.md`). `CREATE-FILE` fixed in the kernel; sim and
 full VICE runs passed. The user does not read very low-level source yet: finish,
@@ -88,9 +89,7 @@ Traps (2026-12-22): colon fallbacks in `kernel/prim.fs` may never have run
 upstream (`2R@` was wrong); test one before building on it. The C64 screen
 has no `|`, so do not use it in expected test output. The full VICE run takes
 about 5 minutes (275 s for 103 cases). `fdel` and `fcreate` write to disk, so
-they are VICE only (`VICE_ONLY` in `loadtest.py`). Suspected, untested: `read-line`
-keeps one end-of-file note (`eof-lfn`), so with two files at their end the
-first may return a junk line.
+they are VICE only (`VICE_ONLY` in `loadtest.py`).
 
 The kernel has no `nextname` (use `header,` `reveal`). A control-flow item
 (orig/dest) is one data stack cell.

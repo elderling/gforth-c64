@@ -334,7 +334,7 @@ RECURSE	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs
 REFILL	BLOCK-EXT CORE-EXT FILE-EXT	High	yes	kernel-ec/int.fs kernel-ec/c64io.fs		100	Keyboard, file, false for a string. No blocks. loadtest refill*
 RENAME-FILE	FILE-EXT	Medium	no	kernel-ec/file.fs		100	Loaded from disk: include file. Fails if the new name exists. Same name limits as DELETE-FILE.
 REPEAT	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
-REPLACES	STRING-EXT	Medium	no	substitute.fs			
+REPLACES	STRING-EXT	Medium	no	kernel-ec/substitute.fs substitute.fs		100	Loaded from disk: include substitute. Makes a word %%name; names 1-29 chars, no spaces or %; text to 255 chars; -79 THROW otherwise. A longer replacement text leaves the old space used.
 REPOSITION-FILE	FILE	Medium	no				Not yet: needs more than sequential files (no read-only version wanted). REL files might do it (untested).
 REPRESENT	FLOAT	Low	no				
 REQUIRE	FILE-EXT	Low	no	kernel/require.fs cross.fs		0	Deferred 2026-12-22: little use until several libraries share dependencies. INCLUDED must record names; see "File" in GOALS.md.
@@ -372,7 +372,7 @@ SOURCE-ID	CORE-EXT FILE	High	yes	kernel-ec/int.fs kernel-ec/c64io.fs		100	loadte
 SPACE	CORE	High	yes	kernel-ec/io.fs kernel/io.fs			
 SPACES	CORE	High	yes	kernel-ec/io.fs kernel/io.fs			
 STATE	CORE TOOLS-EXT	High	yes	kernel-ec/vars.fs kernel/vars.fs prims2x.fs			
-SUBSTITUTE	STRING-EXT	Medium	no	substitute.fs			
+SUBSTITUTE	STRING-EXT	Medium	no	kernel-ec/substitute.fs substitute.fs		100	Loaded from disk: include substitute. n = -78 if the result does not fit or both strings start at one address.
 SWAP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs kernel/recognizer.fs			
 SYNONYM	TOOLS-EXT	Medium	no	kernel-ec/nametools.fs		100	Loaded from disk: include nametools. Keeps immediate and compile-only.
 S\"	CORE-EXT FILE-EXT	High	yes	kernel-ec/quotes.fs		100	Own version. Two 128-byte buffers; longer throws -18. loadtest esc, esctwo
@@ -391,7 +391,7 @@ U<	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs
 U>	CORE-EXT	High	yes	kernel/prim.fs			
 UM*	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs			
 UM/MOD	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs			
-UNESCAPE	STRING-EXT	Medium	no	substitute.fs			
+UNESCAPE	STRING-EXT	Medium	no	kernel-ec/substitute.fs substitute.fs		100	Loaded from disk: include substitute.
 UNLOOP	CORE	High	yes	kernel/prim.fs			
 UNTIL	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
 UNUSED	CORE-EXT	High	yes	kernel-ec/basics.fs kernel/basics.fs			

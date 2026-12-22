@@ -51,9 +51,12 @@ The small Tools words are done too (2026-12-22): `SYNONYM
 TRAVERSE-WORDLIST NAME>INTERPRET NAME>COMPILE` (`include nametools`)
 and `N>R NR> CS-PICK CS-ROLL` (`include stacktools`).
 
+`SUBSTITUTE REPLACES UNESCAPE` are done (`include substitute`,
+2026-12-22).
+
 **Next session: not yet chosen; ask.** Candidates, in no agreed order:
 an assembler (self-hosting needs one; start by listing what `asm.fs`
-lacks, before any code), `SUBSTITUTE REPLACES UNESCAPE`, the kernel
+lacks, before any code), the kernel
 size pass (below), and, only after that pass, file positioning.
 Backburner until text editing is optimized: `EKEY` and the `K-`
 constants, `EMIT?` (now Low).
