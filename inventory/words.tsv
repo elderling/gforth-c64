@@ -166,7 +166,7 @@ EMPTY-BUFFERS	BLOCK-EXT	Low	no	blocks.fs
 END-STRUCTURE	FACILITY-EXT	Medium	no	struct0x.fs			
 ENDCASE	CORE-EXT	High	yes	kernel-ec/cbr.fs compat/caseext.fs			
 ENDOF	CORE-EXT	High	yes	kernel-ec/cbr.fs compat/caseext.fs			
-ENVIRONMENT?	CORE	High	no	environ.fs cross.fs			
+ENVIRONMENT?	CORE	High	yes	kernel-ec/environ.fs		100	Own version: Forth 2012 queries only, no environment wordlist. loadtest envq
 ERASE	CORE-EXT	High	yes	kernel-ec/basics.fs		100	loadtest erase, erase0
 EVALUATE	BLOCK CORE	High	yes	kernel-ec/int.fs kernel/input.fs	differs (interface not checked)		
 EXECUTE	CORE	High	yes	arch/6502/prim.fs			

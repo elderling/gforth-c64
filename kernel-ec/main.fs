@@ -98,6 +98,7 @@ has? compiler [IF]
     [THEN]
 [THEN]
 include ./quotes.fs
+include ./environ.fs
 \ include ./tools.fs               \ load tools ( .s dump )
 include ./getdoers.fs
 
