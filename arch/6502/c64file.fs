@@ -133,6 +133,81 @@ code k-chrin
   Next,
 end-code
 
+\ The byte loop of READ-LINE (kernel-ec/c64io.fs),
+\ in machine code: in Forth it cost about 3400
+\ cycles a byte, several times the disk transfer.
+\ Reads from the CHKIN channel into c-addr until
+\ LF, u1 bytes, or a nonzero status. LF is not
+\ stored. u2 bytes were stored. st is nonzero if
+\ the file ended.
+\ N = next free byte, N+2 = byte just read. The
+\ u1 cell becomes the end address. KERNAL calls
+\ clobber X and may clobber Y.
+code k-line ( c-addr u1 -- u2 st )
+  BOT- 2+ ,X LDA,
+  N          STA,
+  BOT- 3 + ,X LDA,
+  N 1+       STA,
+  CLC,
+  BOT-    ,X LDA,
+  N          ADC,
+  BOT-    ,X STA,
+  BOT- 1+ ,X LDA,
+  N 1+       ADC,
+  BOT- 1+ ,X STA,
+  wpshd      STX,
+1 $:                  \ next byte
+  wpshd      LDX,
+  N          LDA,
+  BOT-    ,X CMP,
+  2 $        BNE,
+  N 1+       LDA,
+  BOT- 1+ ,X CMP,
+  4 $        BEQ,     \ buffer full
+2 $:
+  $FFCF      JSR,     \ KERNAL CHRIN
+  N 2+       STA,
+  $FFB7      JSR,     \ KERNAL READST
+  TAY,
+  5 $        BNE,     \ last byte of file
+  N 2+       LDA,
+  0A #.      CMP,
+  4 $        BEQ,     \ end of line
+  0 #.       LDY,
+  N )Y       STA,
+  N          INC,
+  1 $        BNE,
+  N 1+       INC,
+  1 $        JMP,
+4 $:                  \ line or buffer done
+  wpshd      LDX,
+  0 #.       LDA,     \ st = 0
+  BOT-    ,X STA,
+  6 $        JMP,
+5 $:                  \ file ended; Y = status
+  wpshd      LDX,
+  BOT-    ,X STY,     \ st, nonzero
+  N 2+       LDA,
+  0A #.      CMP,
+  6 $        BEQ,
+  0 #.       LDY,
+  N )Y       STA,
+  N          INC,
+  6 $        BNE,
+  N 1+       INC,
+6 $:                  \ u2 = N - c-addr
+  SEC,
+  N          LDA,
+  BOT- 2+ ,X SBC,
+  BOT- 2+ ,X STA,
+  N 1+       LDA,
+  BOT- 3 + ,X SBC,
+  BOT- 3 + ,X STA,
+  0 #.       LDA,
+  BOT- 1+ ,X STA,
+  Next,
+end-code
+
 \ KERNAL GETIN ( -- byte )  0 = no key
 code k-getin
   wpshd      STX,

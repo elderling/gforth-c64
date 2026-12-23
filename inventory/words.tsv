@@ -329,7 +329,7 @@ R/W	FILE	Medium	no	kernel/files.fs			Not yet: sequential files cannot read and w
 R>	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs gray.fs			
 R@	CORE	High	yes	kernel-ec/basics.fs kernel/main.fs			
 READ-FILE	FILE	Medium	no	kernel-ec/file.fs		100	Loaded from disk: include file.
-READ-LINE	FILE	Medium	yes	kernel-ec/c64io.fs kernel/input.fs	differs (interface not checked)		End of file is remembered for each open file (fixed 2026-12-22). Drive quirk (VICE, also seen from BASIC, SEQ and PRG alike): a file holding one byte, including a new empty file (the drive stores a CR), reads as 4 bytes x,0,2,x. A 0-byte file written by c1541 reads as zeros without ending.
+READ-LINE	FILE	Medium	yes	kernel-ec/c64io.fs kernel/input.fs arch/6502/c64file.fs	differs (interface not checked)		End of file is remembered for each open file (fixed 2026-12-22). Drive quirk (VICE, also seen from BASIC, SEQ and PRG alike): a file holding one byte, including a new empty file (the drive stores a CR), reads as 4 bytes x,0,2,x. A 0-byte file written by c1541 reads as zeros without ending. Byte loop is the code word k-line (2026-12-23): reading fell from about 3400 to under 400 cycles a byte.
 RECURSE	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs			
 REFILL	BLOCK-EXT CORE-EXT FILE-EXT	High	yes	kernel-ec/int.fs kernel-ec/c64io.fs		100	Keyboard, file, false for a string. No blocks. loadtest refill*
 RENAME-FILE	FILE-EXT	Medium	no	kernel-ec/file.fs		100	Loaded from disk: include file. Fails if the new name exists. Same name limits as DELETE-FILE.

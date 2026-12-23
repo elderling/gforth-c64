@@ -208,30 +208,12 @@ Variable eof-map  Variable rd-lfn
   dup rd-lfn !
   dup eof? if drop 2drop 0 0 0 exit then
   k-chkin dup if nip nip 0 0 rot exit then drop
-  0 >r
-  begin
-    dup r@ >
-  while
-    k-readst if
-      k-clrchn 2drop r> dup 0<> 0 exit
-    then
-    k-chrin
-    k-readst if
-      dup 10 = if
-        drop
-      else
-        2 pick r@ + c! r> 1+ >r
-      then
-      rd-lfn @ +eof
-      k-clrchn 2drop r> dup 0<> 0 exit
-    then
-    dup 10 = if
-      drop k-clrchn 2drop r> -1 0 exit
-    then
-    2 pick r@ + c!
-    r> 1+ >r
-  repeat
-  k-clrchn 2drop r> -1 0 ;
+  \ already at the end before reading anything
+  over 0<> k-readst 0<> and
+  if k-clrchn 2drop 0 0 0 exit then
+  k-line
+  if rd-lfn @ +eof dup 0<> else -1 then
+  k-clrchn 0 ;
 
 : write-file ( c-addr u fileid -- ior )
   k-chkout dup if nip nip exit then drop

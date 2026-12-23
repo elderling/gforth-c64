@@ -348,6 +348,13 @@ CASES = {
                 's" dat" r/o open-file drop constant g\n'
                 "f r f r g r\ng r f r g r\n",
                 "0 -1 7 0 0 0 0 -1 7 0 0 0 0 0 0 0 0 0", None),
+    # A line longer than the buffer comes in pieces;
+    # then end of file. Each prints ior flag u.
+    "readfull": ("create buf 16 allot\n"
+                 ": r buf 3 rot read-line . . . ;\n"
+                 's" dat" r/o open-file drop constant f\n'
+                 "f r f r f r f r\n",
+                 "0 -1 3 0 -1 3 0 -1 1 0 0 0", None),
     # f and g are two channels on one file: g must not
     # inherit f's end, and f's lost end still reads as 0.
     "fread": ("include file\ncreate buf 16 allot\n"
