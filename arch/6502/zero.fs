@@ -37,6 +37,12 @@
 \          waiting ($C6); see c64io.fs.
 \
 \ Other places that matter:
+\ $01      BASIC ROM is switched out by
+\          c64-cold (prim.fs). KERNAL and
+\          I/O stay in.
+\ $07FF-$CFFF  the image, then the
+\          dictionary (mach.fs)
+\ $D000-$DFFF  I/O    $E000-$FFFF  KERNAL
 \ $0100-$01FF  hardware stack = Forth
 \          return stack. Shared with the
 \          KERNAL and IRQ, which push on
@@ -58,6 +64,10 @@
 \
 \ BASIC's other zero page use is ignored
 \ on purpose: we never return to BASIC.
+\ The data stack also covers CHRGET
+\ ($73-$8A), which BASIC needs to run any
+\ line. So the READY. prompt that RUN/STOP-
+\ RESTORE gives is dead: reset to leave.
 
 hex
 

@@ -465,10 +465,32 @@ CASES = {
            " immediate\n"
            ": w if 1 el 2 then . ; 0 w -1 w\n",
            "9 3 3 2 1 0 7 3 2 1 2 1", None),
+    # BASIC ROM is switched out (c64-cold, prim.fs):
+    # $A000-$CFFF is dictionary. n is compiled above
+    # $A000, so the KERNAL reads its file name there.
+    "highram": ("$1 c@ 7 and .\n"
+                "$a000 here - allot\n"
+                ': n s" b" included ;\n'
+                "' n $a000 u< . n\n"
+                "$ce00 here - allot\n"
+                ": top 7 6 * . ; top\n"
+                "165 $cfff c! $cfff c@ .\n"
+                "unused here + $cf00 u> .\n"
+                "unused here + $d000 u< .\n"
+                ": o unused 1+ allot ; ' o catch .\n",
+                "6 0 22 42 165 -1 -1 -8", None),
+    # Save and load above $A000. Writes to the disk.
+    "highsave": ("$b000 here - allot\n"
+                 "here 4 65 fill\n"
+                 'here here 4 + s" y" bsave .\n'
+                 "here 4 0 fill\n"
+                 'here s" y" bload . here - . here 3 + c@ .\n',
+                 "0 0 4 65", None),
 }
 # mos-sim cannot write files or send drive commands,
 # and has no screen, keyboard buffer or timers.
-VICE_ONLY = {"fdel", "fcreate", "ftype", "atxy", "keyq", "ms"}
+VICE_ONLY = {"fdel", "fcreate", "ftype", "atxy", "keyq", "ms",
+             "highsave"}
 
 # Cases known to fail. They are not waited for, and one that
 # starts passing is reported so it can be removed from here.

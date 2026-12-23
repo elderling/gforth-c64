@@ -74,6 +74,26 @@ LABEL c64-cold
 	FF #. LDX,	\ return stack = whole
 	TXS,		\ hardware stack page
 	CLD,
+\ Switch BASIC ROM out, so that $A000-$BFFF
+\ is RAM and the dictionary can run to $CFFF
+\ (mach.fs). Port $01, bit 0 (LORAM) = 0
+\ gives $36: KERNAL and I/O stay in. Only
+\ that bit changes; the others drive the
+\ cassette. The KERNAL sets the direction
+\ register ($00 = $2F) at power-on. We never
+\ switch BASIC back: nothing here calls it.
+\ RUN/STOP-RESTORE does, by itself: the
+\ KERNAL's handler ($FE66) calls IOINIT
+\ ($FDA3), which stores $E7 here, then
+\ jumps to BASIC's warm start. So that key
+\ still leaves Forth, as before. That BASIC
+\ prompt cannot run a line: the data stack
+\ has overwritten BASIC's CHRGET routine
+\ ($73-$8A, zero.fs). Reset the machine.
+\ (Seen in VICE; C64 Ultimate not checked.)
+	01 LDA,
+	FE #. AND,
+	01 STA,
 	0E #. LDA,
 	FFD2 JSR,	\ lowercase charset
 	MAIN-R LDA,

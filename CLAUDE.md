@@ -81,15 +81,13 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work (2026-12-22): fresh pass on `inventory/*.tsv`, committed with
-the notes for the next session. Source code is unchanged since f95e98a,
-whose sim and full VICE runs passed (112 cases). **Next: REU support**
+Last work (2026-12-23): BASIC ROM switched out, dictionary runs to
+`$CFFF`; sim (107) and full VICE (114) runs passed. **Next: REU support**
 (steps in `GOALS.md`, start with `include reu`). The kernel review
 (understand intent before deciding what stays; not byte shaving) comes
 after, end of `GOALS.md`.
-2026-12-23: discussion and notes only, no source changes. Before
-building REU part 1, confirm the proposal in `GOALS.md` ("REU
-support") and ask whether hidden RAM above `$A000` goes first.
+Before building REU part 1, confirm the proposal in `GOALS.md` ("REU
+support").
 Search-Order is deferred to the self-hosting work. `CREATE-FILE` fixed in
 the kernel; sim and full VICE runs passed. The user does not read very low-level source yet: finish,
 test and explain in plain terms.
@@ -129,7 +127,7 @@ up, stack at `$BC`) is out of date.
 - `kernel-ec/facility.fs` (`AT-XY KEY? MS`, `include facility`; VICE-only tests)
 - `kernel-ec/string.fs` (`-trailing blank search`): on the d64, `include string`. `test/sim` RAM disk is ~14 KB, so `loadtest.py` adds a library only to cases that include it
 - `kernel-ec/main.fs`: include list; `tools.fs` (`.s ? dump words`) is not built in: `c64.sh` writes it to the d64, `include tools`; `toolsext.fs` (`[if] [defined]`) likewise, `include toolsext`; `cbr.fs`/`cloop.fs` are in via `cond.fs`. `kernel.fs` includes `int.fs`, `comp.fs`, `saccept.fs`
-- `arch/6502/mach.fs`: image `$07FF`..`$A000` (`kernel-size`); stack-size constants look like unused cross leftovers
+- `arch/6502/mach.fs`: image and dictionary `$07FF`..`$D000` (`kernel-size`; BASIC ROM off, see `c64-cold`); stack-size constants look like unused cross leftovers
 - `inventory/files.tsv`: per-file inventory (master copy); `inventory/index.html` is its viewer, published at https://claude.ai/artifact/1tw9qQyTeYZmf9YFtQDyEa (private; update only in batches or when asked). `inventory/*.tsv` are the only copies (import into Google Sheets as tab-separated if needed)
 - `kernel/prim.fs` IS in the C64 build (colon fallbacks for missing primitives, via `undef-words` in `kernel-ec/main.fs`): `compare`, `/string`, `move`, `fill` come from there
 - `inventory/variants.tsv`: colon words compared, `kernel-ec/` (stripped) vs `kernel/` (full); check it before porting code that expects full GForth

@@ -41,6 +41,8 @@ SHFLAG   = 0x028d
 ; (see arch/6502/zero.fs and softuart.fs), then start it.
         .global reset
 reset:  cld
+        lda #0x37      ; bank register at power-on; c64-cold
+        sta 0x01       ; clears bit 0 (no banking here)
         lda #0
         sta ST
         sta NFILES

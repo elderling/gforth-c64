@@ -45,15 +45,12 @@ To follow up:
 - https://theforth.net/package/sfp (Hohl; MIT; decimal; no trig; the
   16-bit versions are Forth-83)
 
-## Hidden RAM above `$A000` (idea, noted 2026-12-23)
+## Hidden RAM above `$A000` (done 2026-12-23)
 
-Not scheduled. Switching BASIC ROM out (KERNAL stays) would let the
-dictionary run on from `$A000` to `$CFFF`, about 12 KB more. Check:
-RUN/STOP-RESTORE and exit paths expect BASIC; `test/sim` puts its
-stand-in KERNAL at `$C000`; that nothing else uses `$C000`-`$CFFF`.
-
-If BASIC floating point is used later, the bank-switching wrapper and
-the numbers passed to BASIC must be outside `$A000`-`$BFFF`.
+BASIC ROM is switched out at boot, so the dictionary runs to `$CFFF`
+(12 KB more). Reasons and limits: `c64-cold` in `arch/6502/prim.fs` and
+`kernel-size` in `arch/6502/mach.fs`. Not checked on a C64 Ultimate.
+Still unused: the RAM under I/O and the KERNAL (`$D000`-`$FFFF`).
 
 ## Known deviations from Forth 2012
 
@@ -134,8 +131,6 @@ Hardware facts, from VICE 3.10 `reu.c` (C64 Ultimate not checked):
   reading back.
 - The C64 address wraps at `$FFFF`; `$DF06` reads with the top 5 bits
   set.
-
-Open: whether the hidden RAM idea (below) comes before or after this.
 
 Testing: `mos-sim` does not model the REU, so these cases are VICE only
 (`VICE_ONLY`), with VICE's REU switched on. Check on the C64 Ultimate

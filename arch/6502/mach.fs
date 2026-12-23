@@ -82,7 +82,15 @@ false SetValue peephole
 true SetValue does-jsr     \ DOES> uses a JSR stub
 false SetValue new-input     \ disables object oriented input
 
-$9801 Constant kernel-size   \ ends at $A000
+\ The dictionary ends at $D000, where I/O
+\ starts. c64-cold switches BASIC ROM out
+\ (prim.fs), so $A000-$CFFF is RAM: 12 KB
+\ more than stopping at $A000. unused
+\ follows from this value by itself.
+\ Something else that wants $C000-$CFFF
+\ (some loaders and wedges do) would now
+\ collide with a large dictionary.
+$C801 Constant kernel-size   \ ends at $D000
 
 16 KB		Constant stack-size
 15 KB 512 +	Constant fstack-size

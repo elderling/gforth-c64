@@ -21,13 +21,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 IMAGE = os.path.join(HERE, "..", "..", "kernl-6502.fi")
 BIN = os.environ.get("MOS_BIN", os.path.expanduser("~/bin/llvm-mos/bin"))
 
-# Where each section of kernal.s goes. The image ends below $A000
-# (arch/6502/mach.fs), so $C000 does not collide with it.
-SECTIONS = {".text": 0xC000, ".kernal": 0xFFB7, ".vectors": 0xFFFC}
-DISK = 0xC800       # RAM disk, between the shim and mos-sim's I/O
-DISK_END = 0xFF00
+# Where each section of kernal.s goes. The dictionary may grow to
+# $CFFF (arch/6502/mach.fs), so the shim sits at the top. The RAM
+# disk ends where the shim starts and begins as high as its size
+# allows: above $D000 if it fits (mos-sim is flat RAM, no I/O
+# there). A big one reaches down into the dictionary's range, which
+# is fine as long as that test does not fill memory that far.
+SECTIONS = {".text": 0xF800, ".kernal": 0xFFB7, ".vectors": 0xFFFC}
+DISK_END = SECTIONS[".text"]
+DISK_MIN = 0xC000   # a bigger disk than this leaves is an error
 LINK = """SECTIONS {
-  .text 0xC000 : { *(.text) }
+  .text 0xF800 : { *(.text) }
   .bss : { *(.bss) }
   .kernal 0xFFB7 : { *(.kernal) }
   .vectors 0xFFFC : { *(.vectors) }
@@ -55,18 +59,20 @@ def ram_disk(files):
         bytes([len(name)]) + petscii(name)
         + struct.pack("<H", len(data)) + data
         for name, data in files.items()) + b"\0"
-    if len(disk) > DISK_END - DISK:
+    if len(disk) > DISK_END - DISK_MIN:
         raise ValueError(f"RAM disk too big: {len(disk)} bytes")
     return disk
 
 
 def build(work, files=None):
+    disk = ram_disk(files or {})
+    start = DISK_END - len(disk)
     obj, elf, script, out = (os.path.join(work, n) for n in
                              ("kernal.o", "kernal.elf", "link.ld", "image"))
     with open(script, "w") as f:
         f.write(LINK)
     tool("llvm-mc", "-triple", "mos", "-filetype=obj",
-         "--defsym", f"DISK={DISK}",
+         "--defsym", f"DISK={start}",
          os.path.join(HERE, "kernal.s"), "-o", obj)
     tool("ld.lld", "-T", script, "-e", "reset", obj, "-o", elf)
     # The .fi is a .prg: two bytes of load address, then memory.
@@ -80,8 +86,8 @@ def build(work, files=None):
         with open(raw, "rb") as f:
             image += block(addr, f.read())
         if addr == SECTIONS[".text"]:
-            assert os.path.getsize(raw) < DISK - addr - 256, "shim too big"
-    image += block(DISK, ram_disk(files or {}))
+            assert os.path.getsize(raw) < 0xFFB7 - addr - 256, "shim too big"
+    image += block(start, disk)
     with open(out, "wb") as f:
         f.write(image)
     return out
