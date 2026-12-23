@@ -78,8 +78,8 @@ BASIC's other zero page use is ignored.
 
 Last work (2026-12-22): fresh pass on `inventory/*.tsv`, committed with
 the notes for the next session. Source code is unchanged since f95e98a,
-whose sim and full VICE runs passed (112 cases). **Next: the kernel size pass**, see
-the end of `GOALS.md`.
+whose sim and full VICE runs passed (112 cases). **Next: the kernel review** (understand
+intent before deciding what stays; not byte shaving), end of `GOALS.md`.
 Search-Order is deferred to the self-hosting work. `CREATE-FILE` fixed in
 the kernel; sim and full VICE runs passed. The user does not read very low-level source yet: finish,
 test and explain in plain terms.

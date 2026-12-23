@@ -56,8 +56,8 @@ and `N>R NR> CS-PICK CS-ROLL` (`include stacktools`).
 
 File words write `SEQ` files; only `BSAVE` makes `PRG` (2026-12-22).
 
-**Next session: the kernel size pass** (chosen 2026-12-22; section at
-the end). Start with measurement only.
+**Next session: the kernel review** (agreed 2026-12-22; section at
+the end). Start with the map; change no code.
 
 After that, not yet ordered: the assembler (below), file positioning,
 `FORGET`, `TIME&DATE`. Backburner until text editing is optimized:
@@ -155,19 +155,37 @@ Later: REU words, overlay design. `history` waits for REU.
 
 Parked items, not goals: `DEFERRED.md` (read only if asked).
 
-## Kernel size pass (next session)
+## Kernel review (next session)
 
-First chunk changes no kernel code: list each built-in word's size in
-bytes (header included), check which ones the system itself uses, and
-report candidates, largest first, for the user to choose. Then move one
-group at a time, testing each (`loadtest.py --sim`; full VICE at the
-end). Baseline: `kernl-6502.fi` is 21425 bytes; `here` after boot is
-$5BB0.
+The aim is to understand why the kernel is put together as it is, so as
+to decide what belongs in the base image. It is not a byte-shaving pass.
+What depends on a word today is one input, not the test: long-term goals,
+short-term goals and room to change our minds count too. Something that
+looks unused may support what we later want to add back. "Leave it where
+it is" is a good outcome, and nothing has to move.
 
-Move words the system does not
-use itself out of the built-in image, to load from disk. Double-Number
-candidates, about 176 bytes with headers: `d- d2* d2/ m+` and `2rot`
-(`kernel/prim.fs`), `2constant 2variable` (`kernel-ec/comp.fs`; these
-need the most testing). Look for bigger savings across the whole kernel
-at the same time. `d+ dnegate dabs d. d.r 2literal` are used by the
-system and stay.
+First, a map: what each file in the `kernel-ec/main.fs` include list is
+responsible for, and how they depend on each other. The user chooses
+where to look first.
+
+Then one area at a time:
+
+1. What it does, and the mental model or abstraction behind it.
+2. Why the developers likely did it that way (source comments, git
+   history, the Gforth manual, `kernel/` against `kernel-ec/`). Mark each
+   reason *stated*, *inferred* or *unknown*.
+3. What it supports later: self-hosting, REU, overlays, anything we may
+   want to add back.
+4. Bugs, antipatterns and oddities.
+5. Discuss. Decide then, or not yet.
+
+Read the source; do not reverse-engineer the built image. Size matters
+only when it affects a decision. If something moves, move one small group
+that can be moved back, note why at the code, and test it
+(`loadtest.py --sim`; full VICE before trusting the build).
+
+Earlier notes, as examples rather than a to-do list: Double-Number words
+`d- d2* d2/ m+ 2rot` (`kernel/prim.fs`) and `2constant 2variable`
+(`kernel-ec/comp.fs`) may not be used by the system (about 176 bytes with
+headers; `d+ dnegate dabs d. d.r 2literal` are used). Baseline:
+`kernl-6502.fi` 21425 bytes, `here` after boot $5BB0.
