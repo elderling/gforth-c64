@@ -98,8 +98,8 @@ One chunk at a time, each usable and tested before the next.
    address (not bare `swap`, which would hide Forth's). Try
    high-level Forth (`c!` to `$DF00`-`$DF0A`) first; DMA does the
    copying, so assembler should not be needed.
-2. Address map: one short table of who owns which part of the REU,
-   before anything else stores there. Allow for smaller units.
+2. Space allocator: who owns which part of the REU, before
+   anything else stores there. Design below.
 3. Block word set on the REU. 1 KB per buffer: start with one or two
    and state the cost. Open: `LOAD`/`THRU` need `BLK` as an input
    source, which may need kernel changes. How blocks reach disk is
@@ -134,6 +134,54 @@ Hardware facts, from VICE 3.10 `reu.c`:
 
 Testing: `mos-sim` does not model the REU, so these cases are VICE only
 (`VICE_ONLY`), with VICE's REU switched on.
+
+### REU step 2: space allocator (agreed 2026-12-23, not written)
+
+Three layers. Consumers know nothing about how the REU works.
+
+- Allocator: its own file with no REU words. Numbered 1 KB
+  units, 0 up to a limit it is given. One region set at a time.
+- REU layer (thin): limit from `reu-banks`; loads the directory
+  at startup, stores it after a change; turns a unit number
+  into an REU address.
+- Consumers: ask for n units, get a starting unit.
+
+Two kinds of region, growing toward each other; a claim that
+would run into the other end fails:
+
+- Stable (blocks, RAM disk): claimed by name, from the bottom.
+  Name, start and size are kept in a directory in the REU.
+  Claiming an existing name returns the same region; with a
+  different size it is an error.
+- Scratch (overlays, build space): no name, from the top.
+  Known only in C64 RAM, so a reset discards them.
+
+The directory is a buffer in C64 RAM to the allocator. It has a
+signature and checksum (power-on contents are garbage) and must
+avoid the first byte of each bank, which `reu-banks` overwrites
+while sizing. To start: format only, no deleting one region;
+short fixed-length names. Measure the dictionary cost and report
+it.
+
+Recovers from: reset, then `include reu`. Not from: power off,
+a half-finished write, data still in a C64 buffer. Another
+program's use of the REU is noticed only if it hit the directory.
+
+Testing: the allocator can run in `mos-sim` with a pretend limit
+and buffer (clear its variables, keep the buffer, to mimic a
+reset). Only the REU layer needs VICE.
+
+Notes for step 3 (blocks, the first stable region):
+
+- One unit is one block. A number outside the region: throw -35.
+- Gforth's `blocks.fs` is file-backed, needs host libraries and
+  defaults to 32 buffers (only skimmed). Expect a small version
+  with one or two buffers.
+- `LOAD`/`THRU` need `BLK` as an input source; `kernel-ec/` has
+  none.
+- Reach storage through one "read block" and one "write block"
+  word, so disk can replace or back up the REU later. Until
+  then blocks do not survive power off.
 
 ### Assembler words: state at 2026-12-22
 
