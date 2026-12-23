@@ -56,12 +56,37 @@ and `N>R NR> CS-PICK CS-ROLL` (`include stacktools`).
 
 File words write `SEQ` files; only `BSAVE` makes `PRG` (2026-12-22).
 
-**Next session: the kernel review** (agreed 2026-12-22; section at
-the end). Start with the map; change no code.
+**Next: REU support** (agreed 2026-12-23; section below). The kernel
+review moves after it (section at the end).
 
-After that, not yet ordered: the assembler (below), file positioning,
+Also waiting, not yet ordered: the assembler (below), file positioning,
 `FORGET`, `TIME&DATE`. Backburner until text editing is optimized:
 `EKEY` and the `K-` constants, `EMIT?` (now Low).
+
+### REU support (next)
+
+Load from disk; the base kernel must still boot and run without an REU.
+One chunk at a time, each usable and tested before the next.
+
+1. Transfer and detect (`include reu`): detect the REU and its size;
+   `stash fetch swap` between a C64 address and an REU address. Try
+   high-level Forth (`c!` to `$DF00`-`$DF0A`) first; DMA does the
+   copying, so assembler should not be needed.
+2. Address map: one short table of who owns which part of the REU,
+   before anything else stores there. Allow for smaller units.
+3. Block word set on the REU. 1 KB per buffer: start with one or two
+   and state the cost. Open: `LOAD`/`THRU` need `BLK` as an input
+   source, which may need kernel changes. How blocks reach disk is
+   also open.
+4. RAM disk: a file system hooked under `OPEN-FILE`, so `INCLUDED`
+   works from it. Needs a kernel hook and a naming choice (e.g. a
+   device prefix). Could later give the file positioning words.
+5. Overlays (idea below). Last: needs a fixed slot or another answer
+   to an overlay replacing its caller.
+
+Testing: `mos-sim` does not model the REU, so these cases are VICE only
+(`VICE_ONLY`), with VICE's REU switched on. Check on the C64 Ultimate
+too.
 
 ### Assembler words: state at 2026-12-22
 
@@ -151,11 +176,11 @@ a Medium File word); `REFILL` and `SOURCE-ID` are now in place.
 Other flag primitives (`<`, `u<`, ...) were not checked after the `=`
 bug; worth a look when their tests come up.
 
-Later: REU words, overlay design. `history` waits for REU.
+Overlay design follows the REU steps above. `history` waits for REU.
 
 Parked items, not goals: `DEFERRED.md` (read only if asked).
 
-## Kernel review (next session)
+## Kernel review (after REU support)
 
 The aim is to understand why the kernel is put together as it is, so as
 to decide what belongs in the base image. It is not a byte-shaving pass.
