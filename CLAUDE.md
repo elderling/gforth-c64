@@ -8,6 +8,9 @@ of the 1.0.0 source; that is resolved for this project's goals.
 
 The user is on a limited plan.
 
+- **Never read or search `reference/`** unless the user names a file in it.
+  It is the user's own material, not project input, and would cost and
+  dilute context. Exclude it from repository-wide searches.
 - Start from "Key files" below. Do not survey or re-scan the repository.
 - Search within `arch/6502/`, `kernel-ec/` and `kernel/` first. Look elsewhere
   only when an include or an error leads there.
