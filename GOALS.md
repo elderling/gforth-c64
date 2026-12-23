@@ -56,12 +56,28 @@ and `N>R NR> CS-PICK CS-ROLL` (`include stacktools`).
 
 File words write `SEQ` files; only `BSAVE` makes `PRG` (2026-12-22).
 
-**Next session: not yet chosen; ask.** Candidates, in no agreed order:
-an assembler (self-hosting needs one; start by listing what `asm.fs`
-lacks, before any code), the kernel
-size pass (below), and, only after that pass, file positioning.
-Backburner until text editing is optimized: `EKEY` and the `K-`
-constants, `EMIT?` (now Low).
+**Next session: the kernel size pass** (chosen 2026-12-22; section at
+the end). Start with measurement only.
+
+After that, not yet ordered: the assembler (below), file positioning,
+`FORGET`, `TIME&DATE`. Backburner until text editing is optimized:
+`EKEY` and the `K-` constants, `EMIT?` (now Low).
+
+### Assembler words: state at 2026-12-22
+
+None of `CODE ;CODE ASSEMBLER` is on the C64 (`EDITOR` is rated with
+them but needs an editor). Suggested order, not yet agreed:
+
+1. `CODE END-CODE`, loaded from disk, instructions entered with `c,`.
+   Tried by hand in the sim and it works: `header x reveal here 2 + ,`
+   then the machine code, ending in a `JMP` to `Next` ($0834 in that
+   build; take it from the kernel, do not hard-code it).
+2. An assembler cut down from `arch/6502/asm.fs`, same postfix syntax,
+   no disassembler or word lists. `asm.fs` as it stands needs
+   `asm/numref.fs` and `asm/basic.fs`, `also assembler`, the cross
+   forms `X c,` `X c@`, and about 1 KB or more of tables.
+3. `;CODE`.
+4. `ASSEMBLER`, only with Search-Order.
 
 ### File: state at 2026-12-22
 
@@ -139,9 +155,16 @@ Later: REU words, overlay design. `history` waits for REU.
 
 Parked items, not goals: `DEFERRED.md` (read only if asked).
 
-## Kernel size pass (last; after the word sets are in)
+## Kernel size pass (next session)
 
-Wanted, not yet scheduled (2026-12-22). Move words the system does not
+First chunk changes no kernel code: list each built-in word's size in
+bytes (header included), check which ones the system itself uses, and
+report candidates, largest first, for the user to choose. Then move one
+group at a time, testing each (`loadtest.py --sim`; full VICE at the
+end). Baseline: `kernl-6502.fi` is 21425 bytes; `here` after boot is
+$5BB0.
+
+Move words the system does not
 use itself out of the built-in image, to load from disk. Double-Number
 candidates, about 176 bytes with headers: `d- d2* d2/ m+` and `2rot`
 (`kernel/prim.fs`), `2constant 2variable` (`kernel-ec/comp.fs`; these

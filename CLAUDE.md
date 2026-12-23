@@ -76,13 +76,12 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work (2026-12-22): `include substitute`; end of file kept per open
-file; File writes are SEQ; `BSAVE` fixed. All committed; sim and full
-VICE runs passed (112 cases). Next work is not chosen: see "Next
-session" in `GOALS.md`.
-Search-Order is deferred to the self-hosting work. A kernel size pass is
-wanted later (end of `GOALS.md`). `CREATE-FILE` fixed in the kernel; sim and
-full VICE runs passed. The user does not read very low-level source yet: finish,
+Last work (2026-12-22): fresh pass on `inventory/*.tsv`, committed with
+the notes for the next session. Source code is unchanged since f95e98a,
+whose sim and full VICE runs passed (112 cases). **Next: the kernel size pass**, see
+the end of `GOALS.md`.
+Search-Order is deferred to the self-hosting work. `CREATE-FILE` fixed in
+the kernel; sim and full VICE runs passed. The user does not read very low-level source yet: finish,
 test and explain in plain terms.
 
 Traps (2026-12-22): colon fallbacks in `kernel/prim.fs` may never have run
@@ -123,7 +122,7 @@ up, stack at `$BC`) is out of date.
 - `arch/6502/mach.fs`: image `$07FF`..`$A000` (`kernel-size`); stack-size constants look like unused cross leftovers
 - `inventory/files.tsv`: per-file inventory (master copy); `inventory/index.html` is its viewer, published at https://claude.ai/artifact/1tw9qQyTeYZmf9YFtQDyEa (private; update only in batches or when asked). `inventory/*.tsv` are the only copies (import into Google Sheets as tab-separated if needed)
 - `kernel/prim.fs` IS in the C64 build (colon fallbacks for missing primitives, via `undef-words` in `kernel-ec/main.fs`): `compare`, `/string`, `move`, `fill` come from there
-- `inventory/variants.tsv`: colon words compared, `kernel-ec/` (stripped) vs `kernel/` (full); check it before porting code that expects full GForth (its `toolsext.fs` rows predate the disk-loaded rewrite)
+- `inventory/variants.tsv`: colon words compared, `kernel-ec/` (stripped) vs `kernel/` (full); check it before porting code that expects full GForth
 - `inventory/words.tsv`: Forth 2012 words; `in_build` came from walking the header chain in `kernl-6502.fi` (link(2) LE, count `$80|len`, name). Built by a one-off script, not kept
 - "Artifact" from the user means the SE sense (a build product such as `kernl-6502.fi`), not a claude.ai page
 - Disk libraries: `kernel-ec/<name>.fs`, listed in `c64.sh` and in the `lib` tuple in `loadtest.py` `run_sim`; add both for a new one

@@ -36,8 +36,18 @@ $save		kernel/stringk.fs	only in full
 $saved		kernel/stringk.fs	only in full
 $split		kernel/stringk.fs	only in full
 $variable		kernel/stringk.fs	only in full
+%c,	kernel-ec/substitute.fs		only in kernel-ec
+%find	kernel-ec/substitute.fs		only in kernel-ec
+%macro	kernel-ec/substitute.fs		only in kernel-ec
+%name	kernel-ec/substitute.fs		only in kernel-ec
+%name?	kernel-ec/substitute.fs		only in kernel-ec
+%put	kernel-ec/substitute.fs		only in kernel-ec
+%puts	kernel-ec/substitute.fs		only in kernel-ec
+%scan	kernel-ec/substitute.fs		only in kernel-ec
+%text	kernel-ec/substitute.fs		only in kernel-ec
 '	kernel-ec/int.fs	kernel/int.fs	differs (interface not checked)
 '-error		kernel/int.fs	only in full
+(	kernel-ec/int.fs	kernel/files.fs kernel/int.fs	differs (interface not checked)
 (')	kernel-ec/int.fs	kernel/int.fs	differs (interface not checked)
 ((name>))	kernel-ec/int.fs		only in kernel-ec
 (.")	kernel-ec/io.fs		only in kernel-ec
@@ -59,8 +69,10 @@ $variable		kernel/stringk.fs	only in full
 (emit)		kernel/io.fs	only in full
 (err-emit)		kernel/io.fs	only in full
 (err-type)		kernel/io.fs	only in full
+(evaluate)	kernel-ec/int.fs		only in kernel-ec
 (field)	kernel-ec/comp.fs kernel-ec/doers.fs	kernel/comp.fs kernel/doers.fs	same source
 (hm,)		kernel/comp.fs	only in full
+(included)	kernel-ec/c64io.fs		only in kernel-ec
 (ins)		kernel/accept.fs	only in full
 (ins-string)		kernel/accept.fs	only in full
 (int-;])		kernel/cond.fs	only in full
@@ -73,6 +85,7 @@ $variable		kernel/stringk.fs	only in full
 (name>x)	kernel-ec/int.fs		only in kernel-ec
 (nocheck-reveal)		kernel/comp.fs	only in full
 (number?)	kernel-ec/int.fs	kernel/int.fs	same source
+(paren-eol)	kernel-ec/int.fs		only in kernel-ec
 (parse)		kernel/int.fs	only in full
 (process-args)	kernel-ec/args.fs		only in kernel-ec
 (process-option)		kernel/args.fs	only in full
@@ -94,6 +107,8 @@ $variable		kernel/stringk.fs	only in full
 (word)	kernel-ec/int.fs		only in kernel-ec
 (x>int)	kernel-ec/int.fs	kernel/int.fs	same source
 +do		kernel/cond.fs	only in full
++eof	kernel-ec/c64io.fs		only in kernel-ec
++field	kernel-ec/structure.fs		only in kernel-ec
 +fmode		kernel/files.fs	only in full
 +hold		kernel/nio.fs	only in full
 +loop	kernel-ec/cloop.fs	kernel/cond.fs	differs (interface not checked)
@@ -103,19 +118,23 @@ $variable		kernel/stringk.fs	only in full
 ,"	kernel-ec/comp.fs	kernel/comp.fs	differs (interface not checked)
 ->here		kernel/basics.fs	only in full
 -do		kernel/cond.fs	only in full
+-eof	kernel-ec/c64io.fs		only in kernel-ec
 -loop		kernel/cond.fs	only in full
--trailing		kernel/int.fs	only in full
+-trailing	kernel-ec/string.fs	kernel/int.fs	differs (interface not checked)
 .	kernel-ec/nio.fs	kernel/nio.fs	same source
 ."	kernel-ec/quotes.fs		only in kernel-ec
-.4	kernel-ec/tools.fs	kernel/tools.fs	same source
-.chars	kernel-ec/tools.fs	kernel/tools.fs	differs (interface not checked)
+.(	kernel-ec/quotes.fs		only in kernel-ec
+.4		kernel/tools.fs	only in full
+.byte	kernel-ec/tools.fs		only in kernel-ec
+.char	kernel-ec/tools.fs		only in kernel-ec
+.chars		kernel/tools.fs	only in full
 .error	kernel-ec/errore.fs	kernel/errore.fs	differs (interface not checked)
 .error-frame		kernel/int.fs	only in full
 .error-line		kernel/int.fs	only in full
 .error-string		kernel/int.fs	only in full
 .fpath		kernel/paths.fs	only in full
 .included		kernel/require.fs	only in full
-.line	kernel-ec/tools.fs	kernel/tools.fs	same source
+.line		kernel/tools.fs	only in full
 .path		kernel/paths.fs	only in full
 .r	kernel-ec/nio.fs	kernel/nio.fs	same source
 .s	kernel-ec/tools.fs	kernel/tools.fs	same source
@@ -127,6 +146,7 @@ $variable		kernel/stringk.fs	only in full
 2constant,		kernel/vars.fs	only in full
 2lit,		kernel/recognizer.fs	only in full
 2literal	kernel-ec/comp.fs	kernel/comp.fs	differs (interface not checked)
+2value	kernel-ec/double.fs		only in kernel-ec
 2variable	kernel-ec/comp.fs	kernel/comp.fs	differs (interface not checked)
 :	kernel-ec/comp.fs	kernel/comp.fs	differs (interface not checked)
 :,		kernel/header-methods.fs	only in full
@@ -151,7 +171,7 @@ $variable		kernel/stringk.fs	only in full
 >control		kernel/accept.fs	only in full
 >does-code	kernel-ec/int.fs	kernel/int.fs	differs (interface not checked)
 >error		kernel/int.fs	only in full
->exec	kernel-ec/toolsext.fs	kernel/errore.fs	same source
+>exec		kernel/errore.fs	only in full
 >extra		kernel/int.fs	only in full
 >head-noprim	kernel-ec/int.fs	kernel/int.fs	differs (interface not checked)
 >include-auto-extension		kernel/require.fs	only in full
@@ -180,7 +200,8 @@ $variable		kernel/stringk.fs	only in full
 ?exit	kernel-ec/cloop.fs	kernel/cond.fs	same source
 ?fold1		kernel/comp.fs	only in full
 ?found		kernel/recognizer.fs	only in full
-?if	kernel-ec/toolsext.fs	kernel/toolsext.fs	differs (interface not checked)
+?if		kernel/toolsext.fs	only in full
+?inc-depth	kernel-ec/c64io.fs		only in kernel-ec
 ?leave	kernel-ec/cloop.fs	kernel/cond.fs	differs (interface not checked)
 ?obsolete		kernel/int.fs	only in full
 ?parse-name		kernel/comp.fs	only in full
@@ -190,27 +211,24 @@ $variable		kernel/stringk.fs	only in full
 [	kernel-ec/comp.fs	kernel/recognizer.fs	differs (interface not checked)
 [']	kernel-ec/comp.fs	kernel/comp.fs	differs (interface not checked)
 [(')]	kernel-ec/comp.fs		only in kernel-ec
-[+loop]	kernel-ec/toolsext.fs		only in kernel-ec
 [+to]		kernel/comp.fs	only in full
-[?do]	kernel-ec/toolsext.fs		only in kernel-ec
-[begin]	kernel-ec/toolsext.fs		only in kernel-ec
 [char]	kernel-ec/comp.fs		only in kernel-ec
 [comp']	kernel-ec/comp.fs	kernel/comp.fs	differs (interface not checked)
+[compile]	kernel-ec/quotes.fs		only in kernel-ec
 [defined]	kernel-ec/toolsext.fs	kernel/toolsext.fs	differs (interface not checked)
-[do]	kernel-ec/toolsext.fs		only in kernel-ec
 [else]	kernel-ec/toolsext.fs	kernel/toolsext.fs	same source
-[endif]	kernel-ec/toolsext.fs	kernel/toolsext.fs	same source
-[for]	kernel-ec/toolsext.fs		only in kernel-ec
+[endif]		kernel/toolsext.fs	only in full
 [if]	kernel-ec/toolsext.fs	kernel/toolsext.fs	same source
-[ifdef]	kernel-ec/toolsext.fs	kernel/toolsext.fs	same source
-[ifundef]	kernel-ec/toolsext.fs	kernel/toolsext.fs	same source
+[ifdef]		kernel/toolsext.fs	only in full
+[ifundef]		kernel/toolsext.fs	only in full
 [is]		kernel/comp.fs	only in full
-[loop]	kernel-ec/toolsext.fs		only in kernel-ec
-[next]	kernel-ec/toolsext.fs		only in kernel-ec
-[repeat]	kernel-ec/toolsext.fs	kernel/toolsext.fs	same source
+[level]	kernel-ec/toolsext.fs		only in kernel-ec
+[repeat]		kernel/toolsext.fs	only in full
 [then]	kernel-ec/toolsext.fs	kernel/toolsext.fs	same source
 [undefined]	kernel-ec/toolsext.fs	kernel/toolsext.fs	same source
-[while]	kernel-ec/toolsext.fs		only in kernel-ec
+[word=]	kernel-ec/toolsext.fs		only in kernel-ec
+\	kernel-ec/int.fs	kernel/int.fs	differs (interface not checked)
+\g	kernel-ec/int.fs	kernel/int.fs	differs (interface not checked)
 ]	kernel-ec/comp.fs	kernel/recognizer.fs	differs (interface not checked)
 a>comp		kernel/comp.fs	only in full
 a>int		kernel/comp.fs	only in full
@@ -221,6 +239,7 @@ absolute-file?		kernel/paths.fs	only in full
 accept	kernel-ec/saccept.fs	kernel/accept.fs kernel/saccept.fs	differs (interface not checked)
 accumulate	kernel-ec/basics.fs	kernel/basics.fs	same source
 aconstant	kernel-ec/comp.fs	kernel/comp.fs	same source
+action-of	kernel-ec/comp.fs		only in kernel-ec
 add-included-file		kernel/require.fs	only in full
 after-cs-pop		kernel/cond.fs	only in full
 again	kernel-ec/cbr.fs kernel-ec/cbrpi.fs	kernel/cond.fs	differs (interface not checked)
@@ -239,6 +258,7 @@ args-required	kernel-ec/args.fs		only in kernel-ec
 args-required1	kernel-ec/args.fs		only in kernel-ec
 ascii>petscii	kernel-ec/c64io.fs		only in kernel-ec
 assume-live		kernel/cond.fs	only in full
+at-xy	kernel-ec/facility.fs		only in kernel-ec
 auser		kernel/comp.fs	only in full
 avalue		kernel/comp.fs	only in full
 avariable		kernel/comp.fs	only in full
@@ -246,8 +266,10 @@ backspaces	kernel-ec/io.fs		only in kernel-ec
 bad-dev	kernel-ec/c64dos.fs		only in kernel-ec
 before-cs-push		kernel/cond.fs	only in full
 begin	kernel-ec/cbr.fs kernel-ec/cbrpi.fs	kernel/cond.fs	differs (interface not checked)
+begin-structure	kernel-ec/structure.fs		only in kernel-ec
 bell	kernel-ec/io.fs	kernel/io.fs	differs (interface not checked)
-bin		kernel/files.fs	only in full
+bin	kernel-ec/file.fs	kernel/files.fs	differs (interface not checked)
+blank	kernel-ec/string.fs		only in kernel-ec
 bload	kernel-ec/c64io.fs		only in kernel-ec
 boot	kernel-ec/int.fs	kernel/int.fs	differs (interface not checked)
 boot-strings		kernel/stringk.fs	only in full
@@ -260,6 +282,7 @@ but	kernel-ec/cbr.fs kernel-ec/cbrpi.fs	kernel/cond.fs	differs (interface not ch
 bye	kernel-ec/int.fs		only in kernel-ec
 c!+		kernel/xchars.fs	only in full
 c!+?		kernel/xchars.fs	only in full
+c"	kernel-ec/quotes.fs		only in kernel-ec
 c$+!		kernel/stringk.fs	only in full
 c(abort")	kernel-ec/basics.fs	kernel/basics.fs	differs (interface not checked)
 c(warning")		kernel/errore.fs	only in full
@@ -269,6 +292,7 @@ c@+?		kernel/xchars.fs	only in full
 ca-size		kernel/xchars.fs	only in full
 catch	kernel-ec/basics.fs	kernel/basics.fs	same source
 cfa,	kernel-ec/comp.fs	kernel/comp.fs	differs (interface not checked)
+cfield:	kernel-ec/structure.fs		only in kernel-ec
 char	kernel-ec/comp.fs		only in kernel-ec
 chars	kernel-ec/basics.fs	kernel/basics.fs	same source
 clear-args		kernel/args.fs	only in full
@@ -281,6 +305,9 @@ clearstack	kernel-ec/basics.fs	kernel/basics.fs	same source
 clearstacks	kernel-ec/basics.fs	kernel/basics.fs	differs (interface not checked)
 cliteral	kernel-ec/quotes.fs	kernel/quotes.fs	differs (interface not checked)
 close-file	kernel-ec/c64io.fs		only in kernel-ec
+cmd+	kernel-ec/file.fs		only in kernel-ec
+cmd-open	kernel-ec/c64io.fs		only in kernel-ec
+cmd-send	kernel-ec/file.fs		only in kernel-ec
 cold	kernel-ec/int.fs	kernel/int.fs	differs (interface not checked)
 colon-sys		kernel/comp.fs	only in full
 cols		kernel/termsize.fs	only in full
@@ -319,6 +346,11 @@ current-sourceview		kernel/comp.fs	only in full
 current-view		kernel/comp.fs	only in full
 d.	kernel-ec/nio.fs	kernel/nio.fs	same source
 d.r	kernel-ec/nio.fs	kernel/nio.fs	differs (interface not checked)
+d0<	kernel-ec/double.fs		only in kernel-ec
+d0=	kernel-ec/double.fs		only in kernel-ec
+d<	kernel-ec/double.fs		only in kernel-ec
+d=	kernel-ec/double.fs		only in kernel-ec
+d>s	kernel-ec/double.fs		only in kernel-ec
 dabs	kernel-ec/basics.fs	kernel/basics.fs	same source
 dec.	kernel-ec/int.fs		only in kernel-ec
 dec.r		kernel/int.fs	only in full
@@ -333,11 +365,14 @@ defers	kernel-ec/comp.fs	kernel/comp.fs	same source
 del-./s		kernel/paths.fs	only in full
 del-string		kernel/paths.fs	only in full
 delete		kernel/stringk.fs	only in full
+delete-file	kernel-ec/file.fs		only in kernel-ec
 depth	kernel-ec/basics.fs	kernel/basics.fs	same source
 dest?		kernel/cond.fs	only in full
 dictionary-end		kernel/basics.fs	only in full
 digit		kernel/nio.fs	only in full
 digit?	kernel-ec/basics.fs	kernel/basics.fs	differs (interface not checked)
+dmax	kernel-ec/double.fs		only in kernel-ec
+dmin	kernel-ec/double.fs		only in kernel-ec
 do	kernel-ec/cloop.fs	kernel/cond.fs	differs (interface not checked)
 do-debug		kernel/errore.fs	only in full
 do-dest?		kernel/cond.fs	only in full
@@ -345,11 +380,18 @@ do-execute	kernel-ec/int.fs	kernel/int.fs	differs (interface not checked)
 do-find	kernel-ec/int.fs	kernel/int.fs	differs (interface not checked)
 do-stack:		kernel/recognizer.fs	only in full
 do-translate		kernel/recognizer.fs	only in full
+do;abicode:	kernel-ec/getdoers.fs		only in kernel-ec
+doabicode:	kernel-ec/getdoers.fs		only in kernel-ec
+docol:	kernel-ec/getdoers.fs		only in kernel-ec
+docon:	kernel-ec/getdoers.fs		only in kernel-ec
+dodefer:	kernel-ec/getdoers.fs		only in kernel-ec
 doerror	kernel-ec/int.fs		only in kernel-ec
 does,		kernel/header-methods.fs	only in full
 does-code!	kernel-ec/int.fs	kernel/comp.fs	differs (interface not checked)
+does-stub,	kernel-ec/comp.fs		only in kernel-ec
 does>	kernel-ec/comp.fs		only in kernel-ec
 does>-like	kernel-ec/comp.fs		only in kernel-ec
+dofield:	kernel-ec/getdoers.fs		only in kernel-ec
 done	kernel-ec/cloop.fs	kernel/cond.fs	differs (interface not checked)
 dos	kernel-ec/c64dos.fs		only in kernel-ec
 dos-cmd	kernel-ec/c64dos.fs		only in kernel-ec
@@ -365,21 +407,39 @@ dos-stop?	kernel-ec/c64dos.fs		only in kernel-ec
 dos-type	kernel-ec/c64dos.fs		only in kernel-ec
 dos-type?	kernel-ec/c64dos.fs		only in kernel-ec
 dos-word	kernel-ec/c64dos.fs		only in kernel-ec
+douser:	kernel-ec/getdoers.fs		only in kernel-ec
+dovalue:	kernel-ec/getdoers.fs		only in kernel-ec
+dovar:	kernel-ec/getdoers.fs		only in kernel-ec
 dp	kernel-ec/basics.fs		only in kernel-ec
 dpp		kernel/basics.fs	only in full
+drive-digit	kernel-ec/c64io.fs		only in kernel-ec
+drive-ior	kernel-ec/c64io.fs		only in kernel-ec
 drive@	kernel-ec/c64io.fs		only in kernel-ec
-dummy	kernel-ec/toolsext.fs	kernel/toolsext.fs	same source
+du<	kernel-ec/double.fs		only in kernel-ec
+dummy		kernel/toolsext.fs	only in full
 dump	kernel-ec/tools.fs	kernel/tools.fs	differs (interface not checked)
+dump-line	kernel-ec/tools.fs		only in kernel-ec
 edit-line		kernel/accept.fs	only in full
 else	kernel-ec/cbr.fs kernel-ec/cbrpi.fs	kernel/cond.fs	differs (interface not checked)
 encode-pos		kernel/comp.fs	only in full
 encode-view		kernel/comp.fs	only in full
+end-structure	kernel-ec/structure.fs		only in kernel-ec
 endcase	kernel-ec/cbr.fs		only in kernel-ec
 endof	kernel-ec/cbr.fs		only in kernel-ec
 endscope		kernel/cond.fs	only in full
+env=	kernel-ec/environ.fs		only in kernel-ec
+environment?	kernel-ec/environ.fs		only in kernel-ec
+eof-bit	kernel-ec/c64io.fs		only in kernel-ec
+eof?	kernel-ec/c64io.fs		only in kernel-ec
+erase	kernel-ec/basics.fs		only in kernel-ec
 errlink>string		kernel/errore.fs	only in full
 error$	kernel-ec/errore.fs	kernel/errore.fs	differs (interface not checked)
 error>		kernel/int.fs	only in full
+esc-add	kernel-ec/quotes.fs		only in kernel-ec
+esc-char	kernel-ec/quotes.fs		only in kernel-ec
+esc-digit	kernel-ec/quotes.fs		only in kernel-ec
+esc-map	kernel-ec/quotes.fs		only in kernel-ec
+esc-next	kernel-ec/quotes.fs		only in kernel-ec
 eval-line	kernel-ec/c64io.fs		only in kernel-ec
 evaluate	kernel-ec/int.fs	kernel/input.fs	differs (interface not checked)
 execute-exit		kernel/cond.fs	only in full
@@ -394,6 +454,9 @@ expandtopic		kernel/paths.fs	only in full
 extractpath		kernel/paths.fs	only in full
 falign		kernel/comp.fs	only in full
 field+,		kernel/header-methods.fs	only in full
+field:	kernel-ec/structure.fs		only in kernel-ec
+file-refill	kernel-ec/c64io.fs		only in kernel-ec
+file-status	kernel-ec/file.fs		only in kernel-ec
 find	kernel-ec/int.fs		only in kernel-ec
 find-name	kernel-ec/int.fs	kernel/int.fs	differs (interface not checked)
 find-name-in		kernel/int.fs	only in full
@@ -405,6 +468,7 @@ flush-code		kernel/comp.fs	only in full
 fold1:		kernel/comp.fs	only in full
 for	kernel-ec/cloop.fs	kernel/cond.fs	differs (interface not checked)
 form		kernel/termsize.fs	only in full
+forthstart	kernel-ec/main.fs	kernel/main.fs	same source
 fpath+		kernel/paths.fs	only in full
 fpath=		kernel/paths.fs	only in full
 general-compile,		kernel/comp.fs	only in full
@@ -439,8 +503,11 @@ immediate	kernel-ec/comp.fs	kernel/comp.fs	differs (interface not checked)
 immediate?		kernel/int.fs	only in full
 in-dictionary1?		kernel/basics.fs	only in full
 in-dictionary?	kernel-ec/basics.fs		only in kernel-ec
+inc-buf	kernel-ec/c64io.fs		only in kernel-ec
+inc-eval	kernel-ec/c64io.fs		only in kernel-ec
+inc-read	kernel-ec/c64io.fs		only in kernel-ec
 include	kernel-ec/c64io.fs	kernel/require.fs kernel/saccept.fs	same source
-include-file		kernel/input.fs	only in full
+include-file	kernel-ec/c64io.fs	kernel/input.fs	differs (interface not checked)
 included	kernel-ec/c64io.fs	kernel/require.fs kernel/saccept.fs	differs (interface not checked)
 included-filename[]		kernel/require.fs	only in full
 included1		kernel/require.fs	only in full
@@ -459,7 +526,6 @@ int-does>;		kernel/comp.fs	only in full
 int-opt;		kernel/comp.fs	only in full
 int-to		kernel/comp.fs	only in full
 interpret	kernel-ec/int.fs	kernel/int.fs	differs (interface not checked)
-interpret/compile:	kernel-ec/comp.fs		only in kernel-ec
 interpret2		kernel/int.fs	only in full
 interpreter1	kernel-ec/int.fs		only in kernel-ec
 is	kernel-ec/comp.fs kernel-ec/int.fs		only in kernel-ec
@@ -467,6 +533,7 @@ kernel-bye		kernel/int.fs	only in full
 kernel-deadline		kernel/io.fs	only in full
 key		kernel/io.fs	only in full
 key-file		kernel/io.fs	only in full
+key?	kernel-ec/facility.fs		only in kernel-ec
 last?	kernel-ec/comp.fs		only in kernel-ec
 lastflags	kernel-ec/comp.fs	kernel/comp.fs	differs (interface not checked)
 latest	kernel-ec/comp.fs	kernel/comp.fs	differs (interface not checked)
@@ -475,6 +542,8 @@ latestxt	kernel-ec/comp.fs	kernel/comp.fs	differs (interface not checked)
 leave	kernel-ec/cloop.fs	kernel/cond.fs	differs (interface not checked)
 leave-empty?		kernel/cond.fs	only in full
 leave>		kernel/cond.fs	only in full
+lfn-slot	kernel-ec/c64io.fs		only in kernel-ec
+license	kernel-ec/license.fs	kernel/license.fs	differs (interface not checked)
 literal	kernel-ec/comp.fs	kernel/comp.fs	differs (interface not checked)
 lits#		kernel/comp.fs	only in full
 lits,		kernel/comp.fs	only in full
@@ -482,20 +551,25 @@ lits>		kernel/comp.fs	only in full
 loop	kernel-ec/cloop.fs	kernel/cond.fs	differs (interface not checked)
 loop-like		kernel/cond.fs	only in full
 loop]	kernel-ec/cloop.fs		only in kernel-ec
+m*/	kernel-ec/double.fs		only in kernel-ec
 make-latest		kernel/comp.fs	only in full
 map-wordlist		kernel/tools.fs	only in full
+marker	kernel-ec/comp.fs		only in kernel-ec
 mask?		kernel/int.fs	only in full
 maxalign	kernel-ec/comp.fs	kernel/comp.fs	differs (interface not checked)
 maxaligned	kernel-ec/basics.fs	kernel/basics.fs	same source
 mem,	kernel-ec/comp.fs	kernel/comp.fs	differs (interface not checked)
-ms		kernel/io.fs	only in full
+ms	kernel-ec/facility.fs	kernel/io.fs	differs (interface not checked)
 n/a		kernel/vars.fs	only in full
+n>r	kernel-ec/stacktools.fs		only in kernel-ec
 name,		kernel/comp.fs	only in full
 name-compsem		kernel/recognizer.fs	only in full
+name-ok?	kernel-ec/c64io.fs		only in kernel-ec
 name-too-long?	kernel-ec/int.fs	kernel/int.fs	same source
 name-too-short?	kernel-ec/int.fs	kernel/int.fs	same source
 name>comp	kernel-ec/comp.fs		only in kernel-ec
 name>int	kernel-ec/int.fs		only in kernel-ec
+name>interpret	kernel-ec/nametools.fs		only in kernel-ec
 name>prelude	kernel-ec/int.fs	kernel/int.fs	differs (interface not checked)
 name>string	kernel-ec/int.fs		only in kernel-ec
 name?int	kernel-ec/int.fs	kernel/int.fs	differs (interface not checked)
@@ -522,6 +596,7 @@ noname-hm		kernel/comp.fs	only in full
 noname>link		kernel/int.fs	only in full
 noname>string		kernel/int.fs	only in full
 nope		kernel/cond.fs	only in full
+nr>	kernel-ec/stacktools.fs		only in kernel-ec
 ns		kernel/io.fs	only in full
 nt>rec		kernel/recognizer.fs	only in full
 number	kernel-ec/int.fs	kernel/int.fs	differs (interface not checked)
@@ -546,6 +621,7 @@ os-cold		kernel/paths.fs	only in full
 os-execute-parsing	kernel-ec/args.fs		only in kernel-ec
 output:		kernel/io.fs	only in full
 pad	kernel-ec/nio.fs	kernel/nio.fs	differs (interface not checked)
+paren-open	kernel-ec/c64io.fs		only in kernel-ec
 parse	kernel-ec/int.fs		only in kernel-ec
 parser	kernel-ec/int.fs		only in kernel-ec
 part-type		kernel/int.fs	only in full
@@ -570,6 +646,7 @@ push-stack-state1		kernel/cond.fs	only in full
 query	kernel-ec/int.fs	kernel/input.fs	differs (interface not checked)
 quit	kernel-ec/int.fs	kernel/int.fs	same source
 ram	kernel-ec/vars.fs		only in kernel-ec
+read-file	kernel-ec/file.fs		only in kernel-ec
 read-line	kernel-ec/c64io.fs	kernel/input.fs	differs (interface not checked)
 read-loop		kernel/input.fs	only in full
 read-loop1		kernel/input.fs	only in full
@@ -578,9 +655,12 @@ rec-kernel		kernel/recognizer.fs	only in full
 rec-number-kernel		kernel/recognizer.fs	only in full
 recurse	kernel-ec/comp.fs		only in kernel-ec
 refill	kernel-ec/int.fs		only in kernel-ec
+refill-keyboard	kernel-ec/int.fs		only in kernel-ec
 refill-loop	kernel-ec/saccept.fs	kernel/saccept.fs	same source
 remove~+		kernel/paths.fs	only in full
+rename-file	kernel-ec/file.fs		only in kernel-ec
 repeat	kernel-ec/cbr.fs kernel-ec/cbrpi.fs	kernel/cond.fs	differs (interface not checked)
+replaces	kernel-ec/substitute.fs		only in kernel-ec
 require		kernel/require.fs	only in full
 required		kernel/require.fs	only in full
 restore-input		kernel/input.fs	only in full
@@ -602,17 +682,76 @@ s>int		kernel/comp.fs	only in full
 s>number	kernel-ec/int.fs	kernel/int.fs	same source
 s>number?	kernel-ec/int.fs	kernel/int.fs	same source
 s>unumber?	kernel-ec/int.fs	kernel/int.fs	differs (interface not checked)
+s\"	kernel-ec/quotes.fs		only in kernel-ec
 save-input		kernel/input.fs	only in full
 save-mem		kernel/int.fs	only in full
 save-strings		kernel/stringk.fs	only in full
 scan	kernel-ec/basics.fs	kernel/basics.fs	same source
 scan-rec		kernel/toolsext.fs	only in full
-scanif	kernel-ec/toolsext.fs	kernel/toolsext.fs	differs (interface not checked)
+scanif		kernel/toolsext.fs	only in full
 scanif-r		kernel/toolsext.fs	only in full
 scanning?		kernel/toolsext.fs	only in full
 scope		kernel/cond.fs	only in full
 scope?		kernel/cond.fs	only in full
+scratch	kernel-ec/c64io.fs		only in kernel-ec
+search	kernel-ec/string.fs		only in kernel-ec
 search-wordlist		kernel/int.fs	only in full
+see	kernel-ec/see.fs		only in kernel-ec
+see-?branch	kernel-ec/see-flow.fs		only in kernel-ec
+see-abort?	kernel-ec/see.fs		only in kernel-ec
+see-add	kernel-ec/see-flow.fs		only in kernel-ec
+see-arg?	kernel-ec/see.fs		only in kernel-ec
+see-back?	kernel-ec/see-flow.fs		only in kernel-ec
+see-begins	kernel-ec/see-flow.fs		only in kernel-ec
+see-body-word	kernel-ec/see.fs		only in kernel-ec
+see-branch	kernel-ec/see-flow.fs		only in kernel-ec
+see-branch?	kernel-ec/see.fs		only in kernel-ec
+see-closes?	kernel-ec/see-flow.fs		only in kernel-ec
+see-collect	kernel-ec/see-flow.fs		only in kernel-ec
+see-counted?	kernel-ec/see.fs		only in kernel-ec
+see-defer	kernel-ec/see.fs		only in kernel-ec
+see-definer	kernel-ec/see.fs		only in kernel-ec
+see-does?	kernel-ec/see.fs		only in kernel-ec
+see-dst@	kernel-ec/see-flow.fs		only in kernel-ec
+see-end	kernel-ec/see.fs		only in kernel-ec
+see-flow	kernel-ec/see-flow.fs		only in kernel-ec
+see-flush	kernel-ec/see-flow.fs		only in kernel-ec
+see-if-to?	kernel-ec/see-flow.fs		only in kernel-ec
+see-immediate	kernel-ec/see.fs		only in kernel-ec
+see-in	kernel-ec/see-flow.fs		only in kernel-ec
+see-item	kernel-ec/see.fs		only in kernel-ec
+see-jump?	kernel-ec/see.fs		only in kernel-ec
+see-kw	kernel-ec/see-flow.fs		only in kernel-ec
+see-leave?	kernel-ec/see-flow.fs		only in kernel-ec
+see-line	kernel-ec/see.fs		only in kernel-ec
+see-list	kernel-ec/see.fs		only in kernel-ec
+see-loop?	kernel-ec/see-flow.fs		only in kernel-ec
+see-name	kernel-ec/see.fs		only in kernel-ec
+see-next	kernel-ec/see.fs		only in kernel-ec
+see-nl	kernel-ec/see.fs		only in kernel-ec
+see-num	kernel-ec/see.fs		only in kernel-ec
+see-num$	kernel-ec/see.fs		only in kernel-ec
+see-offset	kernel-ec/see.fs		only in kernel-ec
+see-out	kernel-ec/see-flow.fs		only in kernel-ec
+see-postpone?	kernel-ec/see.fs		only in kernel-ec
+see-quoted	kernel-ec/see.fs		only in kernel-ec
+see-repeat?	kernel-ec/see-flow.fs		only in kernel-ec
+see-room	kernel-ec/see.fs		only in kernel-ec
+see-slit?	kernel-ec/see.fs		only in kernel-ec
+see-sp	kernel-ec/see.fs		only in kernel-ec
+see-src@	kernel-ec/see-flow.fs		only in kernel-ec
+see-step	kernel-ec/see-flow.fs		only in kernel-ec
+see-str-end	kernel-ec/see.fs		only in kernel-ec
+see-str?	kernel-ec/see.fs		only in kernel-ec
+see-string	kernel-ec/see.fs		only in kernel-ec
+see-target	kernel-ec/see.fs		only in kernel-ec
+see-thens	kernel-ec/see-flow.fs		only in kernel-ec
+see-type	kernel-ec/see.fs		only in kernel-ec
+see-unloop	kernel-ec/see-flow.fs		only in kernel-ec
+see-while?	kernel-ec/see-flow.fs		only in kernel-ec
+see-word	kernel-ec/see.fs		only in kernel-ec
+see-xt>nt	kernel-ec/see.fs		only in kernel-ec
+seq-write	kernel-ec/c64io.fs		only in kernel-ec
 set->comp		kernel/comp.fs	only in full
 set->int		kernel/comp.fs	only in full
 set-does>		kernel/comp.fs	only in full
@@ -625,7 +764,7 @@ set-optimizer		kernel/comp.fs	only in full
 set-stack		kernel/recognizer.fs	only in full
 set-to		kernel/comp.fs	only in full
 sfind	kernel-ec/int.fs		only in kernel-ec
-shift-args		kernel/args.fs	only in full
+shift-args	kernel-ec/args.fs	kernel/args.fs	same source
 sign	kernel-ec/nio.fs	kernel/nio.fs	differs (interface not checked)
 sign?	kernel-ec/int.fs	kernel/int.fs	differs (interface not checked)
 skip	kernel-ec/basics.fs	kernel/basics.fs	same source
@@ -633,6 +772,7 @@ skip-..-prefixes		kernel/paths.fs	only in full
 sliteral	kernel-ec/quotes.fs	kernel/quotes.fs	differs (interface not checked)
 small-allot		kernel/comp.fs	only in full
 snumber?	kernel-ec/int.fs	kernel/int.fs	same source
+source-id	kernel-ec/int.fs		only in kernel-ec
 sourcefilename		kernel/require.fs	only in full
 sourceline#	kernel-ec/int.fs	kernel/require.fs	differs (interface not checked)
 space	kernel-ec/io.fs	kernel/io.fs	same source
@@ -647,7 +787,9 @@ str>loadfilename#		kernel/require.fs	only in full
 string,	kernel-ec/comp.fs	kernel/comp.fs	differs (interface not checked)
 string-		kernel/xchars.fs	only in full
 substc		kernel/paths.fs	only in full
-synonym		kernel/comp.fs	only in full
+substitute	kernel-ec/substitute.fs		only in kernel-ec
+sword	kernel-ec/int.fs		only in kernel-ec
+synonym	kernel-ec/nametools.fs	kernel/comp.fs	differs (interface not checked)
 synonym,		kernel/comp.fs	only in full
 synonym?		kernel/comp.fs	only in full
 sys?	kernel-ec/cbr.fs kernel-ec/cbrpi.fs		only in kernel-ec
@@ -656,13 +798,14 @@ then	kernel-ec/cbr.fs kernel-ec/cbrpi.fs	kernel/cond.fs	differs (interface not c
 throw	kernel-ec/basics.fs	kernel/basics.fs	same source
 tib	kernel-ec/int.fs		only in kernel-ec
 ticking-compile-only-error	kernel-ec/int.fs	kernel/int.fs	same source
+to	kernel-ec/double.fs		only in kernel-ec
 to-access:,		kernel/int.fs	only in full
 to-access:exec		kernel/int.fs	only in full
 to:,		kernel/vars.fs	only in full
 to:exec		kernel/vars.fs	only in full
 translate-name?		kernel/recognizer.fs	only in full
 translate:		kernel/recognizer.fs	only in full
-traverse-wordlist		kernel/tools.fs	only in full
+traverse-wordlist	kernel-ec/nametools.fs	kernel/tools.fs	differs (interface not checked)
 type	kernel-ec/io.fs		only in kernel-ec
 type-r		kernel/nio.fs	only in full
 u+do		kernel/cond.fs	only in full
@@ -676,6 +819,7 @@ ud.r	kernel-ec/nio.fs	kernel/nio.fs	differs (interface not checked)
 ud/mod	kernel-ec/basics.fs	kernel/basics.fs	differs (interface not checked)
 umethod,		kernel/header-methods.fs	only in full
 umin		kernel/int.fs	only in full
+unescape	kernel-ec/substitute.fs		only in kernel-ec
 unreachable		kernel/cond.fs	only in full
 unresolved-leave		kernel/cond.fs	only in full
 until	kernel-ec/cbr.fs kernel-ec/cbrpi.fs	kernel/cond.fs	differs (interface not checked)
@@ -695,7 +839,8 @@ version-string	kernel-ec/version.fs		only in kernel-ec
 warn!		kernel/vars.fs	only in full
 warning"		kernel/quotes.fs	only in full
 while	kernel-ec/cbr.fs kernel-ec/cbrpi.fs	kernel/cond.fs	differs (interface not checked)
-wordlist-words	kernel-ec/tools.fs	kernel/tools.fs	differs (interface not checked)
+word	kernel-ec/int.fs		only in kernel-ec
+wordlist-words		kernel/tools.fs	only in full
 words	kernel-ec/tools.fs	kernel/tools.fs	differs (interface not checked)
 wrap!-kernel		kernel/cond.fs	only in full
 wrap@-kernel		kernel/cond.fs	only in full

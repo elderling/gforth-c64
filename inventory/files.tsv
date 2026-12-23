@@ -13,7 +13,7 @@ arch/4stack/prim.fs	Port files for another processor (from path, not read)	NA	NA
 arch/4stack/relocate.fs	Port files for another processor (from path, not read)	NA	NA	NA	NA	NA
 arch/6502/asm.fs	Postfix 6502 assembler and disassembler; host-style, not yet C64-loadable	Medium: Tools ext (CODE ;CODE)	2500	Include, not enabled	asm/numref.fs	no
 arch/6502/c64file.fs	Primitives that call the C64 KERNAL file routines	Support	300	In kernel	arch/6502/softuart.fs	no
-arch/6502/cold.fs	12-byte BASIC "10 SYS 2061" stub; no include of it found (check)	None	12	Not used on C64		no
+arch/6502/cold.fs	12-byte BASIC "10 SYS 2061" stub; nothing includes it	None	12	Not used on C64		no
 arch/6502/mach.fs	Target settings: cell size, feature flags, image address and size	None	0	Build tool (host)	arch/6502/prim.fs arch/6502/asm.fs	no
 arch/6502/prim.fs	Primitives in machine code: inner interpreter, stack, memory, arithmetic, logic, loop run-time, c64-cold boot	High: Core	4500	In kernel	arch/6502/zero.fs kernel/doers.fs arch/6502/softuart.fs arch/6502/c64file.fs	no
 arch/6502/softuart.fs	Console EMIT and KEY through the KERNAL, ASCII/PETSCII mapping, PAGE	High: Core, Facility	400	In kernel	arch/6502/zero.fs	no
@@ -183,17 +183,23 @@ kernel-ec/cloop.fs	DO ?DO LOOP +LOOP FOR NEXT LEAVE EXIT ?EXIT (via cond.fs)	Hig
 kernel-ec/comp.fs	Compiler: HEADER , ALLOT LITERAL COMPILE, POSTPONE RECURSE [ ] IMMEDIATE, defining words	High: Core	2800	In kernel		no
 kernel-ec/cond.fs	Wrapper that includes cbr.fs and cloop.fs	Support	0	In kernel	kernel-ec/cbr.fs kernel-ec/cloop.fs	no
 kernel-ec/doers.fs	Run-time code for DOES>	High: Core	40	In kernel		no
+kernel-ec/double.fs	Double-Number words, 2VALUE DU< (include double)	Medium: Double	410	Loaded from disk		no
+kernel-ec/environ.fs	ENVIRONMENT? answering the Forth 2012 queries	High: Core	492	In kernel		no
 kernel-ec/errore.fs	English error message strings (required by int.fs)	Support	350	In kernel	kernel-ec/io.fs kernel-ec/nio.fs	no
+kernel-ec/facility.fs	AT-XY KEY? MS (include facility)	Medium: Facility	202	Loaded from disk		no
+kernel-ec/file.fs	READ-FILE FILE-STATUS DELETE-FILE RENAME-FILE BIN (include file)	Medium: File	532	Loaded from disk		no
 kernel-ec/getdoers.fs	Cross-build: collects code field addresses of the doers	None	0	Build tool (host)		no
 kernel-ec/int.fs	Text interpreter: SOURCE PARSE FIND number parsing comments, boot/QUIT	High: Core	3500	In kernel	kernel-ec/basics.fs kernel-ec/io.fs kernel-ec/nio.fs kernel-ec/errore.fs kernel/version.fs	no
 kernel-ec/io.fs	TYPE CR SPACE SPACES (.") (S") BELL	High: Core	250	In kernel	kernel-ec/basics.fs compat/strcomp.fs	no
 kernel-ec/kernel.fs	Master include for int.fs, comp.fs, saccept.fs	Support	0	In kernel	kernel-ec/int.fs kernel-ec/comp.fs kernel-ec/saccept.fs	no
 kernel-ec/license.fs	Prints the GPL license text	None	900	Not used on C64		no
-kernel-ec/main.fs	Cross-compile load file: defines what goes into the image	None	0	Build tool (host)	startup.fs cross.fs kernel/aliases.fs kernel/prim.fs kernel-ec/kernel.fs kernel-ec/doers.fs kernel-ec/cond.fs kernel-ec/quotes.fs kernel-ec/getdoers.fs kernel-ec/c64io.fs kernel-ec/c64dos.fs kernel-ec/pass.fs	no
+kernel-ec/main.fs	Cross-compile load file: defines what goes into the image	None	0	Build tool (host)	startup.fs cross.fs kernel/aliases.fs kernel/prim.fs kernel-ec/kernel.fs kernel-ec/doers.fs kernel-ec/cond.fs kernel-ec/quotes.fs kernel-ec/getdoers.fs kernel-ec/c64io.fs kernel-ec/c64dos.fs kernel-ec/pass.fs kernel-ec/environ.fs	no
 kernel-ec/nio.fs	Number output: . U. .R D. <# # #S SIGN HOLD PAD	High: Core	600	In kernel	kernel-ec/io.fs	no
 kernel-ec/pass.fs	Cross-build: passes pointers from host to target	None	0	Build tool (host)		no
-kernel-ec/quotes.fs	S" ." ABORT" SLITERAL CLITERAL	High: Core, String	200	In kernel	kernel-ec/vars.fs	no
+kernel-ec/quotes.fs	S" ." ABORT" C" .( S\" [COMPILE] SLITERAL CLITERAL	High: Core, String	200	In kernel	kernel-ec/vars.fs	no
 kernel-ec/saccept.fs	Simple ACCEPT and REFILL loop	High: Core	250	In kernel	kernel-ec/io.fs	no
+kernel-ec/string.fs	-TRAILING BLANK SEARCH (include string)	Medium: String	124	Loaded from disk		no
+kernel-ec/substitute.fs	SUBSTITUTE REPLACES UNESCAPE (include substitute)	Medium: String ext	984	Loaded from disk		no
 kernel-ec/tools.fs	.S ? DUMP WORDS, loaded from disk (include tools)	Medium: Tools	800	Loaded from disk		no
 kernel-ec/nametools.fs	SYNONYM TRAVERSE-WORDLIST NAME>INTERPRET NAME>COMPILE (include nametools)	Medium: Tools ext	190	Loaded from disk		no
 kernel-ec/stacktools.fs	N>R NR> CS-PICK CS-ROLL (include stacktools)	Medium: Tools ext	112	Loaded from disk		no
@@ -202,7 +208,7 @@ kernel-ec/structure.fs	Structure words: +FIELD FIELD: CFIELD: BEGIN-STRUCTURE (i
 kernel-ec/see.fs	SEE, linear listing (include see)	Medium: Tools	2600	Loaded from disk		no
 kernel-ec/toolsext.fs	[IF] [ELSE] [THEN] [DEFINED] [UNDEFINED], loaded from disk (include toolsext)	Medium: Tools ext	900	Loaded from disk		no
 kernel-ec/vars.fs	Memory map, system variables, /line, user area	Support	250	In kernel		no
-kernel-ec/version.fs	Version string 0.7.9; int.fs requires kernel/version.fs instead (check)	None	30	Not used on C64		no
+kernel-ec/version.fs	Version string 0.7.9; unused: int.fs requires kernel/version.fs instead	None	30	Not used on C64		no
 kernel/accept.fs	Line editor with cursor keys and edit hooks (full-GForth ACCEPT)	High: Core	900	Not used on C64		no
 kernel/aliases.fs	Generated headers naming host VM primitives	None	0	Not used on C64		no
 kernel/aliases0.fs	Short variant of aliases.fs	None	0	Not used on C64		no
@@ -395,6 +401,7 @@ test/fp/ieee-fprox-test.fs
 test/fp/ttester.fs						
 test/gforth-nofast.fs						
 test/gforth.fs						
+test/int-tester.fs	Portable integer { -> } test harness	Support	0	Not used on C64		no
 test/libcc.fs						
 test/macros.fs						
 test/other.fs						

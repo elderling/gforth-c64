@@ -4,7 +4,7 @@ word	wordset	priority	in_build	source_files	stripped_vs_full	percent_complete	no
 #>	CORE	High	yes	kernel-ec/nio.fs kernel/nio.fs	differs (interface not checked)		
 #S	CORE	High	yes	kernel-ec/nio.fs kernel/nio.fs	differs (interface not checked)		
 '	CORE	High	yes	kernel-ec/int.fs kernel/int.fs cross.fs	differs (interface not checked)		
-(	CORE FILE	High	yes	kernel-ec/comp.fs kernel-ec/int.fs glocals.fs			
+(	CORE FILE	High	yes	kernel-ec/comp.fs kernel-ec/int.fs glocals.fs	differs (interface not checked)		
 (LOCAL)	LOCAL	Low	no	locals.fs glocals.fs			
 *	CORE	High	yes	kernel/prim.fs wf.fs cross.fs			
 */	CORE	High	yes	kernel-ec/main.fs		100	floored alias; coretest DIVIDE
@@ -16,7 +16,7 @@ word	wordset	priority	in_build	source_files	stripped_vs_full	percent_complete	no
 +X/STRING	XCHAR-EXT	Low	no				
 ,	CORE	High	yes	kernel-ec/comp.fs compat/vocabulary.fs sokoban.fs	differs (interface not checked)		
 -	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs wf.fs			
--TRAILING	STRING	Medium	no	kernel-ec/string.fs kernel/int.fs		100	Loaded from disk: include string.
+-TRAILING	STRING	Medium	no	kernel-ec/string.fs kernel/int.fs	differs (interface not checked)	100	Loaded from disk: include string.
 -TRAILING-GARBAGE	XCHAR-EXT	Low	no				
 .	CORE	High	yes	kernel-ec/nio.fs kernel/nio.fs wf.fs			
 ."	CORE	High	yes	kernel-ec/quotes.fs cross.fs			
@@ -84,7 +84,7 @@ AT-XY	FACILITY	Medium	no	kernel-ec/facility.fs		100	Loaded from disk: include fa
 BASE	CORE	High	yes	kernel-ec/vars.fs kernel/vars.fs			
 BEGIN	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
 BEGIN-STRUCTURE	FACILITY-EXT	Medium	no	kernel-ec/structure.fs		100	Loaded from disk: include structure. The name gives the size.
-BIN	FILE	Medium	no	kernel-ec/file.fs kernel/files.fs		100	Loaded from disk: include file. No effect: all files are read byte for byte.
+BIN	FILE	Medium	no	kernel-ec/file.fs kernel/files.fs	differs (interface not checked)	100	Loaded from disk: include file. No effect: all files are read byte for byte.
 BL	CORE	High	yes	kernel-ec/vars.fs kernel/vars.fs cross.fs			
 BLANK	STRING	Medium	no	kernel-ec/string.fs extend.fs		100	Loaded from disk: include string.
 BLK	BLOCK	Low	no				
@@ -151,7 +151,7 @@ DO	CORE	High	yes	kernel-ec/cloop.fs locals.fs kernel/cond.fs	differs (interface 
 DOES>	CORE	High	yes	kernel-ec/comp.fs locals.fs cross.fs		100	Fixed for C64: JSR stub (prim.fs :dodoes, cross.fs doeshandler,). Cross-built DOES> children do not work; test/c64/check_image.py rejects them.
 DROP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs ans-report.fs			
 DU<	DOUBLE-EXT	Medium	no	kernel-ec/double.fs		100	Loaded from disk: include double.
-DUMP	TOOLS	Medium	no	kernel-ec/tools.fs		100	Loaded from disk: include tools. 8 bytes a line for 40 columns; non-ASCII bytes print as dots.
+DUMP	TOOLS	Medium	no	kernel-ec/tools.fs	differs (interface not checked)	100	Loaded from disk: include tools. 8 bytes a line for 40 columns; non-ASCII bytes print as dots.
 DUP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
 EDITOR	TOOLS-EXT	Medium	no				
 EKEY	FACILITY-EXT	Low	no	ekey.fs			
@@ -254,7 +254,7 @@ I	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs
 IF	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
 IMMEDIATE	CORE	High	yes	kernel-ec/comp.fs compat/struct.fs closures.fs	differs (interface not checked)		
 INCLUDE	FILE-EXT	Medium	yes	kernel-ec/c64io.fs kernel/require.fs kernel/saccept.fs			
-INCLUDE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs		100	Built in (INCLUDED uses it). Counts toward the file-depth limit of 3.
+INCLUDE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs	differs (interface not checked)	100	Built in (INCLUDED uses it). Counts toward the file-depth limit of 3.
 INCLUDED	FILE	Medium	yes	kernel-ec/c64io.fs compat/required.fs kernel/require.fs	differs (interface not checked)		
 INVERT	CORE	High	yes	kernel/prim.fs cross.fs			
 IS	CORE-EXT	High	yes	kernel-ec/comp.fs kernel-ec/int.fs compat/defer.fs			
@@ -301,7 +301,7 @@ MAX	CORE	High	yes	kernel/prim.fs
 MIN	CORE	High	yes	kernel/prim.fs			
 MOD	CORE	High	yes	kernel-ec/main.fs		100	floored alias; coretest DIVIDE
 MOVE	CORE	High	yes	kernel/prim.fs			
-MS	FACILITY-EXT	Medium	no	kernel-ec/facility.fs kernel/io.fs		100	Loaded from disk: include facility. Timed by CIA 2 timers A and B (PAL or NTSC); not for use while RS-232 is.
+MS	FACILITY-EXT	Medium	no	kernel-ec/facility.fs kernel/io.fs	differs (interface not checked)	100	Loaded from disk: include facility. Timed by CIA 2 timers A and B (PAL or NTSC); not for use while RS-232 is.
 N>R	TOOLS-EXT	Medium	no	kernel-ec/stacktools.fs		100	Loaded from disk: include stacktools. Compile-only.
 NAME>COMPILE	TOOLS-EXT	Medium	no	kernel-ec/nametools.fs		100	Loaded from disk: include nametools. Alias of the kernel's name>comp.
 NAME>INTERPRET	TOOLS-EXT	Medium	no	kernel-ec/nametools.fs		100	Loaded from disk: include nametools. 0 for compile-only words.
@@ -374,14 +374,14 @@ SPACES	CORE	High	yes	kernel-ec/io.fs kernel/io.fs
 STATE	CORE TOOLS-EXT	High	yes	kernel-ec/vars.fs kernel/vars.fs prims2x.fs			
 SUBSTITUTE	STRING-EXT	Medium	no	kernel-ec/substitute.fs substitute.fs		100	Loaded from disk: include substitute. n = -78 if the result does not fit or both strings start at one address.
 SWAP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs kernel/recognizer.fs			
-SYNONYM	TOOLS-EXT	Medium	no	kernel-ec/nametools.fs		100	Loaded from disk: include nametools. Keeps immediate and compile-only.
+SYNONYM	TOOLS-EXT	Medium	no	kernel-ec/nametools.fs	differs (interface not checked)	100	Loaded from disk: include nametools. Keeps immediate and compile-only.
 S\"	CORE-EXT FILE-EXT	High	yes	kernel-ec/quotes.fs		100	Own version. Two 128-byte buffers; longer throws -18. loadtest esc, esctwo
 THEN	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
 THROW	EXCEPTION	Medium	yes	kernel-ec/basics.fs kernel/basics.fs			
 THRU	BLOCK-EXT	Low	no	blocks.fs			
 TIME&DATE	FACILITY-EXT	Medium	no	stuff.fs			
 TO	CORE-EXT	High	yes	kernel-ec/comp.fs kernel-ec/int.fs locals.fs			
-TRAVERSE-WORDLIST	TOOLS-EXT	Medium	no	kernel-ec/nametools.fs		100	Loaded from disk: include nametools. wid is forth-wordlist, the only list.
+TRAVERSE-WORDLIST	TOOLS-EXT	Medium	no	kernel-ec/nametools.fs	differs (interface not checked)	100	Loaded from disk: include nametools. wid is forth-wordlist, the only list.
 TRUE	CORE-EXT	High	yes	kernel-ec/vars.fs gray.fs kernel/vars.fs			
 TUCK	CORE-EXT	High	yes	kernel/prim.fs			
 TYPE	CORE	High	yes	kernel-ec/io.fs			
@@ -403,7 +403,7 @@ WHILE	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (
 WITHIN	CORE-EXT	High	yes	kernel/prim.fs			
 WORD	CORE	High	yes	kernel-ec/int.fs		100	loadtest word, wordq; coretest section not run
 WORDLIST	SEARCH	Low	no	search.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
-WORDS	TOOLS	Medium	no	kernel-ec/tools.fs		100	Loaded from disk: include tools. No paging; a full list scrolls past.
+WORDS	TOOLS	Medium	no	kernel-ec/tools.fs	differs (interface not checked)	100	Loaded from disk: include tools. No paging; a full list scrolls past.
 WRITE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs			
 WRITE-LINE	FILE	Medium	yes	kernel-ec/c64io.fs kernel/files.fs	differs (interface not checked)		
 X-SIZE	XCHAR	Low	no				
@@ -431,7 +431,7 @@ X\STRING-	XCHAR-EXT	Low	no
 [IF]	TOOLS-EXT	Medium	no	kernel-ec/toolsext.fs kernel/toolsext.fs cross.fs		100	Loaded from disk: include toolsext. Skips by whole words, case ignored, also inside comments and strings (as the standard allows). An unfinished [IF] ends silently.
 [THEN]	TOOLS-EXT	Medium	no	kernel-ec/toolsext.fs kernel/toolsext.fs cross.fs		100	Loaded from disk: include toolsext.
 [UNDEFINED]	TOOLS-EXT	Medium	no	kernel-ec/toolsext.fs kernel/toolsext.fs		100	Loaded from disk: include toolsext.
-\	BLOCK-EXT CORE-EXT	High	yes				
+\	BLOCK-EXT CORE-EXT	High	yes		differs (interface not checked)		
 ]	CORE	High	yes	kernel-ec/comp.fs kernel/recognizer.fs cross.fs	differs (interface not checked)		
 {:	LOCAL-EXT	Low	no	compat/xlocals.fs glocals.fs			
 --	LOCAL-EXT	Low	no	glocals.fs wf.fs			
