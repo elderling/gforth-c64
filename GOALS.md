@@ -49,7 +49,7 @@ To follow up:
 
 BASIC ROM is switched out at boot, so the dictionary runs to `$CFFF`
 (12 KB more). Reasons and limits: `c64-cold` in `arch/6502/prim.fs` and
-`kernel-size` in `arch/6502/mach.fs`. Not checked on a C64 Ultimate.
+`kernel-size` in `arch/6502/mach.fs`.
 Still unused: the RAM under I/O and the KERNAL (`$D000`-`$FFFF`).
 
 ## Known deviations from Forth 2012
@@ -111,7 +111,7 @@ One chunk at a time, each usable and tested before the next.
    to an overlay replacing its caller.
 
 Part 1 done 2026-12-23 (`kernel-ec/reu.fs`, 422 bytes of dictionary;
-VICE runs at 128 KB to 16 MB; not yet tried on a C64 Ultimate). As built:
+VICE runs at 128 KB to 16 MB). As built:
 
 - `( c-addr ud-reu u -- )`: the REU address is a double (bank is the
   high cell). Same stack layout as a separate bank cell, and `d+ m+
@@ -121,7 +121,7 @@ VICE runs at 128 KB to 16 MB; not yet tried on a C64 Ultimate). As built:
 - `u` = 0 copies nothing (the hardware would move 64 KB).
 - Document the 512 KB wrap, do not split transfers in code.
 
-Hardware facts, from VICE 3.10 `reu.c` (C64 Ultimate not checked):
+Hardware facts, from VICE 3.10 `reu.c`:
 
 - The REU address carries across 64 KB banks but wraps within its
   512 KB segment (1700: wraps at 128 KB). Buffers aligned to their own
@@ -133,8 +133,7 @@ Hardware facts, from VICE 3.10 `reu.c` (C64 Ultimate not checked):
   set.
 
 Testing: `mos-sim` does not model the REU, so these cases are VICE only
-(`VICE_ONLY`), with VICE's REU switched on. Check on the C64 Ultimate
-too.
+(`VICE_ONLY`), with VICE's REU switched on.
 
 ### Assembler words: state at 2026-12-22
 

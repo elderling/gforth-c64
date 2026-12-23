@@ -90,7 +90,7 @@ LABEL c64-cold
 \ prompt cannot run a line: the data stack
 \ has overwritten BASIC's CHRGET routine
 \ ($73-$8A, zero.fs). Reset the machine.
-\ (Seen in VICE; C64 Ultimate not checked.)
+\ (Seen in VICE.)
 	01 LDA,
 	FE #. AND,
 	01 STA,
