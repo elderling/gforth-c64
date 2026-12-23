@@ -81,13 +81,11 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work (2026-12-23): BASIC ROM switched out, dictionary runs to
-`$CFFF`; sim (107) and full VICE (114) runs passed. **Next: REU support**
-(steps in `GOALS.md`, start with `include reu`). The kernel review
+Last work (2026-12-23): REU step 1 done (`include reu`); sim (108) and the new
+VICE REU cases passed. **Next: REU step 2, the address map**
+(steps in `GOALS.md`). The kernel review
 (understand intent before deciding what stays; not byte shaving) comes
 after, end of `GOALS.md`.
-Before building REU part 1, confirm the proposal in `GOALS.md` ("REU
-support").
 Search-Order is deferred to the self-hosting work. `CREATE-FILE` fixed in
 the kernel; sim and full VICE runs passed. The user does not read very low-level source yet: finish,
 test and explain in plain terms.
@@ -125,6 +123,7 @@ up, stack at `$BC`) is out of date.
 - `arch/6502/asm.fs`: 17 KB host-style 6502 assembler/disassembler (uses `asm/numref.fs`, `require`, `X c@`); included via `asm-include` in `mach.fs`; not yet C64-loadable
 - `kernel-ec/file.fs` (disk File words, `include file`); kernel file words are in `c64io.fs`
 - `kernel-ec/facility.fs` (`AT-XY KEY? MS`, `include facility`; VICE-only tests)
+- `kernel-ec/reu.fs` (`reu-stash reu-fetch reu-swap reu-banks`, `include reu`); `REU` in `loadtest.py` gives a case its VICE REU size
 - `kernel-ec/string.fs` (`-trailing blank search`): on the d64, `include string`. `test/sim` RAM disk is ~14 KB, so `loadtest.py` adds a library only to cases that include it
 - `kernel-ec/main.fs`: include list; `tools.fs` (`.s ? dump words`) is not built in: `c64.sh` writes it to the d64, `include tools`; `toolsext.fs` (`[if] [defined]`) likewise, `include toolsext`; `cbr.fs`/`cloop.fs` are in via `cond.fs`. `kernel.fs` includes `int.fs`, `comp.fs`, `saccept.fs`
 - `arch/6502/mach.fs`: image and dictionary `$07FF`..`$D000` (`kernel-size`; BASIC ROM off, see `c64-cold`); stack-size constants look like unused cross leftovers

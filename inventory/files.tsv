@@ -202,6 +202,7 @@ kernel-ec/string.fs	-TRAILING BLANK SEARCH (include string)	Medium: String	124	L
 kernel-ec/substitute.fs	SUBSTITUTE REPLACES UNESCAPE (include substitute)	Medium: String ext	984	Loaded from disk		no
 kernel-ec/tools.fs	.S ? DUMP WORDS, loaded from disk (include tools)	Medium: Tools	800	Loaded from disk		no
 kernel-ec/nametools.fs	SYNONYM TRAVERSE-WORDLIST NAME>INTERPRET NAME>COMPILE (include nametools)	Medium: Tools ext	190	Loaded from disk		no
+kernel-ec/reu.fs	REU transfers and size: reu-stash reu-fetch reu-swap reu-banks (include reu)	None	422	Loaded from disk		yes
 kernel-ec/stacktools.fs	N>R NR> CS-PICK CS-ROLL (include stacktools)	Medium: Tools ext	112	Loaded from disk		no
 kernel-ec/see-flow.fs	IF BEGIN DO structures for SEE (include see-flow)	Medium: Tools	2100	Loaded from disk	kernel-ec/see.fs	no
 kernel-ec/structure.fs	Structure words: +FIELD FIELD: CFIELD: BEGIN-STRUCTURE (include structure)	Medium: Facility ext	300	Loaded from disk		no

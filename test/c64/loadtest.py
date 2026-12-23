@@ -54,6 +54,15 @@ MORE = {
 }
 D = ".\n"
 
+# Bytes in banks 0 and 1 must survive REU-BANKS.
+REUSIZE = ("include reu\n"
+           "create a 1 allot : t swap a c! a 0 rot 1 reu-stash ;\n"
+           ": u a 0 rot 1 reu-fetch a c@ . ;\n"
+           "11 0 t 22 1 t reu-banks . 0 u 1 u depth .\n")
+# Cases run with an REU of this many KB (the rest have none).
+REU = {"reuxfer": 512,
+       **{f"reu{kb}": kb for kb in (128, 256, 512, 2048, 16384)}}
+
 
 def coretest_slice(heading):
     """int-tester.fs plus one coretest.fs section and the constants it uses.
@@ -479,6 +488,26 @@ CASES = {
                 "unused here + $d000 u< .\n"
                 ": o unused 1+ allot ; ' o catch .\n",
                 "6 0 22 42 165 -1 -1 -8", None),
+    # Cases for include reu. "a 1000 0 4" is 4 bytes at
+    # a, to or from REU address 1000.
+    "reuxfer": ("include reu\n"
+                "create a 4 allot create b 4 allot\n"
+                "a 4 65 fill a 1000 0 4 reu-stash\n"
+                "b 1000 0 4 reu-fetch b c@ . b 3 + c@ .\n"
+                "a 4 67 fill a 1000 0 4 reu-swap a c@ .\n"
+                "b 1000 0 4 reu-fetch b c@ .\n"
+                "a 2 68 fill a 2 + 2 69 fill a $fffe 0 4 reu-stash\n"
+                "b 0 1 2 reu-fetch b c@ . b 1+ c@ .\n"
+                "b 4 70 fill b 1000 0 0 reu-fetch b c@ .\n"
+                "a 4 0 fill a 1000 0 0 reu-stash\n"
+                "b 1000 0 4 reu-fetch b c@ .\n",
+                "65 65 65 67 69 69 70 67", None),
+    "reunone": ("include reu\nreu-banks . depth .\n", "0 0", None),
+    "reu128": (REUSIZE, "2 11 22 0", None),
+    "reu256": (REUSIZE, "4 11 22 0", None),
+    "reu512": (REUSIZE, "8 11 22 0", None),
+    "reu2048": (REUSIZE, "32 11 22 0", None),
+    "reu16384": (REUSIZE, "256 11 22 0", None),
     # Save and load above $A000. Writes to the disk.
     "highsave": ("$b000 here - allot\n"
                  "here 4 65 fill\n"
@@ -490,7 +519,7 @@ CASES = {
 # mos-sim cannot write files or send drive commands,
 # and has no screen, keyboard buffer or timers.
 VICE_ONLY = {"fdel", "fcreate", "ftype", "atxy", "keyq", "ms",
-             "highsave"}
+             "highsave", *REU}
 
 # Cases known to fail. They are not waited for, and one that
 # starts passing is reported so it can be removed from here.
@@ -537,10 +566,11 @@ def run(name, work):
         subprocess.run(["c1541", disk, "-write", path, fname + ",s"],
                        check=True, capture_output=True)
     cmds = cmds or ["include " + name]
+    reu = f"-reu -reusize {REU[name]} " if name in REU else ""
     sock = os.path.join(work, name + ".sock")
     tmux(sock, "new", "-d", "-s", "v", "-x", "100", "-y", "500",
          f"{X64SC} -config {work}/vicerc +sound -warp "
-         f"-autostart {disk}")
+         f"{reu}-autostart {disk}")
     try:
         time.sleep(8)
         for _ in range(10):
@@ -585,7 +615,7 @@ def run_sim(name, work):
     used = (source or "") + " ".join(cmds or [])
     for lib in ("tools", "toolsext", "string", "double", "file", "see",
                 "see-flow", "facility", "structure",
-                "nametools", "stacktools", "substitute"):
+                "nametools", "stacktools", "substitute", "reu"):
         if re.search(rf"include {lib}(?![\w-])", used):
             with open(f"kernel-ec/{lib}.fs", "rb") as f:
                 files[lib] = f.read()  # c64.sh puts it on the d64

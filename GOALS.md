@@ -110,8 +110,8 @@ One chunk at a time, each usable and tested before the next.
 5. Overlays (idea below). Last: needs a fixed slot or another answer
    to an overlay replacing its caller.
 
-Proposed for part 1 (2026-12-23; the user said "probably", so confirm
-before building):
+Part 1 done 2026-12-23 (`kernel-ec/reu.fs`, 422 bytes of dictionary;
+VICE runs at 128 KB to 16 MB; not yet tried on a C64 Ultimate). As built:
 
 - `( c-addr ud-reu u -- )`: the REU address is a double (bank is the
   high cell). Same stack layout as a separate bank cell, and `d+ m+
