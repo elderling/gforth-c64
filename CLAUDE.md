@@ -93,7 +93,8 @@ test and explain in plain terms.
 Traps (2026-12-22): colon fallbacks in `kernel/prim.fs` may never have run
 upstream (`2R@` was wrong); test one before building on it. The C64 screen
 has no `|`, so do not use it in expected test output. The full VICE run takes
-about 5 minutes (275 s for 103 cases). `fdel` and `fcreate` write to disk, so
+about 2.5 minutes (135 s for 122 cases); a typed command that
+prints no " ok" goes in `NO_OK` in `loadtest.py`. `fdel` and `fcreate` write to disk, so
 they are VICE only (`VICE_ONLY` in `loadtest.py`).
 
 The kernel has no `nextname` (use `header,` `reveal`). A control-flow item
@@ -104,7 +105,7 @@ to name an xt, search the word list (`see-xt>nt` in `see.fs`). The sim
 RAM disk holds ~14 KB; always run `sim.py` with `timeout`.
 
 Testing (2026-12-22): `python3 test/c64/loadtest.py --sim` after each
-change (under 1 s); the VICE run without `--sim` (about 5 minutes, in the
+change (under 1 s); the VICE run without `--sim` (about 2.5 minutes, in the
 background) before trusting a build. The user wants the C64 layer
 separated from generic 6502 code some day; not started.
 

@@ -13,6 +13,7 @@ test/sim/), in seconds. It needs no VICE, tmux or c1541, but
 does not test the C64 itself, so VICE remains the final check.
 """
 import argparse
+import itertools
 import os
 import re
 import shutil
@@ -528,6 +529,11 @@ CASES = {
 VICE_ONLY = {"fdel", "fcreate", "ftype", "atxy", "keyq", "ms",
              "highsave", *REU}
 
+# Typed commands that leave the C64 asking for more input, so
+# they never print " ok": give these a fixed time instead. A
+# new one not listed here still passes, but takes 180 s.
+NO_OK = {"refillkb": {"t"}, "bracketkb": {"0 [if]", "1"}}
+
 # Cases known to fail. They are not waited for, and one that
 # starts passing is reported so it can be removed from here.
 XFAIL = set()
@@ -541,14 +547,45 @@ def tmux(sock, *args):
                           capture_output=True, text=True).stdout
 
 
+PROMPT = r"\(C:\$[0-9a-f]{4}\)"
+marks = itertools.count(0x1000)
+
+
+def wait_for(sock, found, seconds=30):
+    """Poll the VICE terminal until found(text) is not None."""
+    end = time.time() + seconds
+    while True:
+        out = found(tmux(sock, "capture-pane", "-p", "-t", "v", "-S", "-"))
+        if out is not None:
+            return out
+        if time.time() > end:
+            raise subprocess.SubprocessError("VICE monitor timed out")
+        time.sleep(0.05)
+
+
+def mon(sock, command):
+    """Run one monitor command and return what it printed.
+
+    A numbered "~" command follows it; once that one has answered,
+    the output of ours is complete.
+    """
+    mark = f"~ {next(marks):x}"
+    tmux(sock, "send-keys", "-t", "v", command, "Enter")
+    tmux(sock, "send-keys", "-t", "v", mark, "Enter")
+
+    def found(text):
+        head, sep, tail = text.rpartition(mark)
+        if sep and re.search(PROMPT + r"\s*$", tail):
+            return head.rpartition(command)[2]
+    return wait_for(sock, found)
+
+
 def screen(sock):
     """Break into the monitor and return the C64 screen as text."""
     tmux(sock, "send-keys", "-t", "v", "C-c")
-    time.sleep(0.5)
+    wait_for(sock, lambda t: re.search(PROMPT + r"\s*$", t))
     tmux(sock, "clear-history", "-t", "v")
-    tmux(sock, "send-keys", "-t", "v", "screen", "Enter")
-    time.sleep(1)
-    out = tmux(sock, "capture-pane", "-p", "-t", "v", "-S", "-100")
+    out = mon(sock, "screen")
     # Blank rows lose their trailing spaces, so those are optional.
     rows = re.findall(r"^\*C:[0-9a-f]{4}(?:  (.*))?$", out, re.M)
     return "".join(r.ljust(40)[:40] for r in rows[-25:]).lower()
@@ -557,6 +594,28 @@ def screen(sock):
 def resume(sock, seconds):
     tmux(sock, "send-keys", "-t", "v", "x", "Enter")
     time.sleep(seconds)
+
+
+def wait_screen(sock, done, seconds):
+    """Let the C64 run until done(screen) holds on two looks in a row.
+
+    Two, so that output caught half printed is not taken as final.
+    Returns the last screen, also after the time is up.
+    """
+    end = time.time() + seconds
+    last = None
+    while True:
+        resume(sock, 0.3)
+        text = screen(sock)
+        if (done(text) and text == last) or time.time() > end:
+            return text
+        last = text
+
+
+def finished(cmd, text):
+    """Has cmd ended, with " ok" or with an error report?"""
+    after = text.partition(cmd)[2].rstrip()
+    return after.endswith(" ok") or "<<<" in after
 
 
 def run(name, work):
@@ -579,29 +638,21 @@ def run(name, work):
          f"{X64SC} -config {work}/vicerc +sound -warp "
          f"{reu}-autostart {disk}")
     try:
-        time.sleep(8)
-        for _ in range(10):
-            if "license" in screen(sock):
-                break
-            resume(sock, 3)
-        else:
+        # Not at once: Ctrl-C would kill a VICE still starting up.
+        time.sleep(3)
+        text = wait_screen(sock, lambda t: "license" in t, 60)
+        if "license" not in text:
             return "BOOT FAILED"
         for cmd in cmds:
-            tmux(sock, "send-keys", "-t", "v",
-                 f"keybuf {cmd}\\x0d", "Enter")
-            time.sleep(0.3)
-            resume(sock, 3)
-            text = screen(sock)
-        resume(sock, 3)
-        text = screen(sock)
-        # Long cases (e.g. divide) are still running: wait for the output.
-        for _ in range(0 if name in XFAIL else 40):
-            # Squeeze out screen padding, as in the final comparison.
-            after = " ".join(text.partition(cmds[-1])[2].split())
-            if want.lstrip("#?") in after:
-                break
-            resume(sock, 3)
-            text = screen(sock)
+            # Clear the screen, so an earlier " ok" cannot count.
+            mon(sock, "f 0400 07e7 20")
+            mon(sock, f"keybuf {cmd}\\x0d")
+            if cmd in NO_OK.get(name, ()):
+                resume(sock, 2)
+                text = screen(sock)  # back into the monitor
+                continue
+            text = wait_screen(sock, lambda t: finished(cmd, t),
+                               10 if name in XFAIL else 180)
     finally:
         subprocess.run(["tmux", "-S", sock, "kill-server"])
     # One command: keep everything, including "line N:" reports.
