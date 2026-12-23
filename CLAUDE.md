@@ -52,6 +52,8 @@ The user is on a limited plan.
 - Fed line editor port: `../Fed/fed64.fs`
 - Line limits: `/line` in `kernel-ec/vars.fs` (keyboard), `included` in `c64io.fs` (files)
 - Word set: include list in `kernel-ec/main.fs`, feature flags in `arch/6502/mach.fs`; `/ mod` aliases are only in `kernel/main.fs`
+- In this build `kernel/aliases.fs` is skipped (`prims` off), and `kernel/doers.fs` and `kernel-ec/doers.fs` compile nothing (compiler on)
+- `has? os` is off: `basics.fs` compiles the plain `catch`/`throw`; uncaught errors are reported by `quit` in `int.fs`. Check `[IF]` branches before tracing dependencies
 - Embedded-kernel traps: cross-built `DOES>` children (`field`, `Value`, ...) do not work on this target; use `:`, `Constant`, `Variable`. `c64.sh` runs `test/c64/check_image.py` to catch them
 - Number base leaks between cross-compiled files and is mostly hex (`vars.fs`); write decimal literals as `#255`
 - `DOES>` on C64: one cell code field, `JSR :dodoes` stub (`:dodoes` in `arch/6502/prim.fs`, feature `does-jsr`)
