@@ -27,6 +27,34 @@ The base kernel must still boot on a stock C64 + 1541.
 REU-backed overlays/paging for any big program, not only the
 compiler.
 
+## Software floating point (idea, noted 2026-12-23)
+
+Not scheduled. Two routes:
+
+- **BASIC ROM routines:** almost no RAM cost. They continue into the
+  KERNAL ROM (about `$E000`-`$E4FF`). Their zero page work area is in
+  the data stack's path (`arch/6502/zero.fs`).
+- **Forth library:** costs dictionary RAM; loaded from disk it costs
+  nothing until included. Algorithms could be borrowed from C (SDCC's
+  float routines look closest in size; license travels with a
+  translation; not checked).
+
+To follow up:
+
+- https://github.com/lnmaurer/amforth-float (not read; check license)
+- https://theforth.net/package/sfp (Hohl; MIT; decimal; no trig; the
+  16-bit versions are Forth-83)
+
+## Hidden RAM above `$A000` (idea, noted 2026-12-23)
+
+Not scheduled. Switching BASIC ROM out (KERNAL stays) would let the
+dictionary run on from `$A000` to `$CFFF`, about 12 KB more. Check:
+RUN/STOP-RESTORE and exit paths expect BASIC; `test/sim` puts its
+stand-in KERNAL at `$C000`; that nothing else uses `$C000`-`$CFFF`.
+
+If BASIC floating point is used later, the bank-switching wrapper and
+the numbers passed to BASIC must be outside `$A000`-`$BFFF`.
+
 ## Known deviations from Forth 2012
 
 - Include nesting is 3, not the standard's 8 (drive limit). Reasons
@@ -69,7 +97,8 @@ Load from disk; the base kernel must still boot and run without an REU.
 One chunk at a time, each usable and tested before the next.
 
 1. Transfer and detect (`include reu`): detect the REU and its size;
-   `stash fetch swap` between a C64 address and an REU address. Try
+   `reu-stash reu-fetch reu-swap` between a C64 address and an REU
+   address (not bare `swap`, which would hide Forth's). Try
    high-level Forth (`c!` to `$DF00`-`$DF0A`) first; DMA does the
    copying, so assembler should not be needed.
 2. Address map: one short table of who owns which part of the REU,
@@ -83,6 +112,30 @@ One chunk at a time, each usable and tested before the next.
    device prefix). Could later give the file positioning words.
 5. Overlays (idea below). Last: needs a fixed slot or another answer
    to an overlay replacing its caller.
+
+Proposed for part 1 (2026-12-23; the user said "probably", so confirm
+before building):
+
+- `( c-addr ud-reu u -- )`: the REU address is a double (bank is the
+  high cell). Same stack layout as a separate bank cell, and `d+ m+
+  um*` are already in the kernel.
+- `reu-banks ( -- n )`: 64 KB banks, 0 = no REU. Size detection
+  restores what it overwrites.
+- `u` = 0 copies nothing (the hardware would move 64 KB).
+- Document the 512 KB wrap, do not split transfers in code.
+
+Hardware facts, from VICE 3.10 `reu.c` (C64 Ultimate not checked):
+
+- The REU address carries across 64 KB banks but wraps within its
+  512 KB segment (1700: wraps at 128 KB). Buffers aligned to their own
+  size (256 B, 1 KB) never cross it.
+- Missing memory ignores writes and reads back the last value
+  transferred, so detection must transfer a different value before
+  reading back.
+- The C64 address wraps at `$FFFF`; `$DF06` reads with the top 5 bits
+  set.
+
+Open: whether the hidden RAM idea (below) comes before or after this.
 
 Testing: `mos-sim` does not model the REU, so these cases are VICE only
 (`VICE_ONLY`), with VICE's REU switched on. Check on the C64 Ultimate

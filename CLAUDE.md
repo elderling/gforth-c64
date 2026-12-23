@@ -87,6 +87,9 @@ whose sim and full VICE runs passed (112 cases). **Next: REU support**
 (steps in `GOALS.md`, start with `include reu`). The kernel review
 (understand intent before deciding what stays; not byte shaving) comes
 after, end of `GOALS.md`.
+2026-12-23: discussion and notes only, no source changes. Before
+building REU part 1, confirm the proposal in `GOALS.md` ("REU
+support") and ask whether hidden RAM above `$A000` goes first.
 Search-Order is deferred to the self-hosting work. `CREATE-FILE` fixed in
 the kernel; sim and full VICE runs passed. The user does not read very low-level source yet: finish,
 test and explain in plain terms.
@@ -135,6 +138,7 @@ up, stack at `$BC`) is out of date.
 - Disk libraries: `kernel-ec/<name>.fs`, listed in `c64.sh` and in the `lib` tuple in `loadtest.py` `run_sim`; add both for a new one
 - Next work: see "Next step" in `GOALS.md`. Word set ratings are in `inventory/words.tsv`
 - Headless VICE: `~/opt/vice-headless/bin/x64sc`. Drive it with `tmux`; Ctrl-C breaks into the monitor
+- VICE source (read only): `~/src/vice-3.10/`; REU emulation in `src/c64/cart/reu.c` (`~/ws/svn-mirror/vice/` is another, differing copy)
 - `test/c64/loadtest.py`: source-loading checks in headless VICE (parallel, `-j N`; run in the background).
 - `test/sim/sim.py`: runs `kernl-6502.fi` on llvm-mos `mos-sim` with a stand-in KERNAL (`test/sim/kernal.s`, which lists what is not modelled: file writing, `LOAD`/`SAVE`, drive commands). If sim and VICE disagree, VICE is right
 - `test/int-tester.fs`: portable integer `{ -> }` harness; `test/c64/loadtest.py` case `divide` runs a coretest slice (slow in VICE, so it is polled)
