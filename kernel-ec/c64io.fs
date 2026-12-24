@@ -139,7 +139,7 @@ Variable eof-map  Variable rd-lfn
   44 r@ c!  83 r@ 1+ c!  44 r@ 2 + c!  87 r> 3 + c!
   4 + ;
 
-: open-file ( c-addr u fam -- fileid ior )
+: disk-open-file ( c-addr u fam -- fileid ior )
   >r >petscii-name  r> if seq-write then
   alloc-lfn dup -eof dup drive@
   over k-setlfs
@@ -147,6 +147,15 @@ Variable eof-map  Variable rd-lfn
   0 144 c!  \ clear ST ($90)
   k-open if -37 else drive-ior then
   dup if swap k-close 0 swap then ;
+
+\ OPEN-FILE, CLOSE-FILE and READ-LINE are deferred
+\ so that a library can add another kind of file
+\ (include ramdisk). INCLUDED is compiled into the
+\ image and calls these three, so redefining them
+\ later would not reach it. The other file words
+\ have no caller here and are simply redefined.
+defer open-file ( c-addr u fam -- fileid ior )
+' disk-open-file IS open-file
 
 \ The drive reads these as "any name" or "another
 \ name". Passed through, one scratch command could
@@ -185,8 +194,10 @@ Variable eof-map  Variable rd-lfn
   2dup scratch ?dup if nip nip 0 swap exit then
   w/o open-file ;
 
-: close-file ( fileid -- ior )
+: disk-close-file ( fileid -- ior )
   k-close 0 ;
+defer close-file ( fileid -- ior )
+' disk-close-file IS close-file
 
 \ VERY SHORT FILES read back wrongly. This is the
 \ drive, not this code, and BASIC sees the same.
@@ -204,7 +215,7 @@ Variable eof-map  Variable rd-lfn
 \ can hold the same bytes, so only reading the
 \ disk's sectors could tell them apart.
 \ READ-FILE is affected in the same way.
-: read-line ( c-addr u1 fileid -- u2 flag ior )
+: disk-read-line ( c-addr u1 fileid -- u2 flag ior )
   dup rd-lfn !
   dup eof? if drop 2drop 0 0 0 exit then
   k-chkin dup if nip nip 0 0 rot exit then drop
@@ -214,6 +225,8 @@ Variable eof-map  Variable rd-lfn
   k-line
   if rd-lfn @ +eof dup 0<> else -1 then
   k-clrchn 0 ;
+defer read-line ( c-addr u1 fileid -- u2 flag ior )
+' disk-read-line IS read-line
 
 : write-file ( c-addr u fileid -- ior )
   k-chkout dup if nip nip exit then drop

@@ -104,7 +104,7 @@ CFIELD:	FACILITY-EXT	Medium	no	kernel-ec/structure.fs		100	Loaded from disk: inc
 CHAR	CORE XCHAR-EXT	High	yes	kernel-ec/comp.fs stuff.fs cross.fs			
 CHAR+	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
 CHARS	CORE	High	yes	kernel-ec/basics.fs kernel/basics.fs cross.fs			
-CLOSE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs			
+CLOSE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs kernel-ec/ramfs.fs			With include ramdisk, also works on r: names (RAM disk in the REU).
 CMOVE	STRING	Medium	yes	arch/6502/prim.fs kernel/prim.fs			
 CMOVE>	STRING	Medium	yes	kernel/prim.fs			
 CODE	TOOLS-EXT	Medium	no	asm/basic.fs code.fs cross.fs			
@@ -114,7 +114,7 @@ CONSTANT	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs
 COUNT	CORE	High	yes	kernel/prim.fs cross.fs			
 CR	CORE	High	yes	kernel-ec/io.fs cross.fs			
 CREATE	CORE	High	yes	kernel-ec/comp.fs kernel-ec/doers.fs kernel/doers.fs			
-CREATE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs		100	Replaces an existing file. Refuses names with * ? , = and over 16 characters. Makes a SEQ file; with nothing written it holds one CR.
+CREATE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs kernel-ec/ramfs.fs		100	Replaces an existing file. Refuses names with * ? , = and over 16 characters. Makes a SEQ file; with nothing written it holds one CR. With include ramdisk, also works on r: names (RAM disk in the REU).
 CS-PICK	TOOLS-EXT	Medium	no	kernel-ec/stacktools.fs		100	Loaded from disk: include stacktools. Alias of PICK: a control-flow item is one data stack cell.
 CS-ROLL	TOOLS-EXT	Medium	no	kernel-ec/stacktools.fs		100	Loaded from disk: include stacktools. Alias of ROLL.
 D+	DOUBLE	Medium	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
@@ -135,7 +135,7 @@ DEFER	CORE-EXT	High	yes	kernel-ec/comp.fs kernel-ec/doers.fs kernel/doers.fs
 DEFER!	CORE-EXT	High	yes	kernel-ec/comp.fs compat/defer.fs			
 DEFER@	CORE-EXT	High	yes	kernel-ec/comp.fs compat/defer.fs			
 DEFINITIONS	SEARCH	Low	no	search.fs wf.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
-DELETE-FILE	FILE	Medium	no	kernel-ec/file.fs		100	Loaded from disk: include file. Refuses names with * ? , = and over 16 characters.
+DELETE-FILE	FILE	Medium	no	kernel-ec/file.fs kernel-ec/ramfs.fs		100	Loaded from disk: include file. Refuses names with * ? , = and over 16 characters. With include ramdisk, also works on r: names (RAM disk in the REU).
 DEPTH	CORE	High	yes	kernel-ec/basics.fs kernel/basics.fs cross.fs			
 DF!	FLOAT-EXT	Low	no				
 DF@	FLOAT-EXT	Low	no				
@@ -209,7 +209,7 @@ FFIELD:	FLOAT-EXT	Low	no	struct0x.fs
 FIELD:	FACILITY-EXT	Medium	no	kernel-ec/structure.fs		100	Loaded from disk: include structure. Starts at an even offset (ALIGNED rounds up).
 FILE-POSITION	FILE	Medium	no				Not yet: needs more than sequential files (no read-only version wanted). REL files might do it (untested).
 FILE-SIZE	FILE	Medium	no				Not yet: needs more than sequential files (no read-only version wanted). REL files might do it (untested).
-FILE-STATUS	FILE-EXT	Medium	no	kernel-ec/file.fs		100	Loaded from disk: include file. x is always 0.
+FILE-STATUS	FILE-EXT	Medium	no	kernel-ec/file.fs kernel-ec/ramfs.fs		100	Loaded from disk: include file. x is always 0. With include ramdisk, also works on r: names (RAM disk in the REU).
 FILL	CORE	High	yes	kernel/prim.fs			
 FIND	CORE SEARCH	High	yes	kernel-ec/int.fs unused.fs			
 FLITERAL	FLOAT	Low	no	float.fs			
@@ -311,7 +311,7 @@ NIP	CORE-EXT	High	yes	kernel/prim.fs
 NR>	TOOLS-EXT	Medium	no	kernel-ec/stacktools.fs		100	Loaded from disk: include stacktools. Compile-only.
 OF	CORE-EXT	High	yes	kernel-ec/cbr.fs compat/caseext.fs float.fs			
 ONLY	SEARCH-EXT	Low	no	search.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
-OPEN-FILE	FILE	Medium	yes	kernel-ec/c64io.fs			W/O and R/W open a SEQ file for writing (R/W cannot also read).
+OPEN-FILE	FILE	Medium	yes	kernel-ec/c64io.fs kernel-ec/ramfs.fs			W/O and R/W open a SEQ file for writing (R/W cannot also read). With include ramdisk, also works on r: names (RAM disk in the REU).
 OR	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
 ORDER	SEARCH-EXT	Low	no	search.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
 OVER	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs compat/struct.fs			
@@ -328,11 +328,11 @@ R/O	FILE	Medium	yes	arch/6502/c64file.fs kernel/files.fs
 R/W	FILE	Medium	no	kernel/files.fs			Not yet: sequential files cannot read and write at once. 1541 relative (REL) files might (untested); so could an REU file system.
 R>	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs gray.fs			
 R@	CORE	High	yes	kernel-ec/basics.fs kernel/main.fs			
-READ-FILE	FILE	Medium	no	kernel-ec/file.fs		100	Loaded from disk: include file.
-READ-LINE	FILE	Medium	yes	kernel-ec/c64io.fs kernel/input.fs arch/6502/c64file.fs	differs (interface not checked)		End of file is remembered for each open file (fixed 2026-12-22). Drive quirk (VICE, also seen from BASIC, SEQ and PRG alike): a file holding one byte, including a new empty file (the drive stores a CR), reads as 4 bytes x,0,2,x. A 0-byte file written by c1541 reads as zeros without ending. Byte loop is the code word k-line (2026-12-23): reading fell from about 3400 to under 400 cycles a byte.
+READ-FILE	FILE	Medium	no	kernel-ec/file.fs kernel-ec/ramfs.fs		100	Loaded from disk: include file. With include ramdisk, also works on r: names (RAM disk in the REU).
+READ-LINE	FILE	Medium	yes	kernel-ec/c64io.fs kernel/input.fs arch/6502/c64file.fs kernel-ec/ramfs.fs	differs (interface not checked)		End of file is remembered for each open file (fixed 2026-12-22). Drive quirk (VICE, also seen from BASIC, SEQ and PRG alike): a file holding one byte, including a new empty file (the drive stores a CR), reads as 4 bytes x,0,2,x. A 0-byte file written by c1541 reads as zeros without ending. Byte loop is the code word k-line (2026-12-23): reading fell from about 3400 to under 400 cycles a byte. With include ramdisk, also works on r: names (RAM disk in the REU).
 RECURSE	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs			
 REFILL	BLOCK-EXT CORE-EXT FILE-EXT	High	yes	kernel-ec/int.fs kernel-ec/c64io.fs		100	Keyboard, file, false for a string. No blocks. loadtest refill*
-RENAME-FILE	FILE-EXT	Medium	no	kernel-ec/file.fs		100	Loaded from disk: include file. Fails if the new name exists. Same name limits as DELETE-FILE.
+RENAME-FILE	FILE-EXT	Medium	no	kernel-ec/file.fs kernel-ec/ramfs.fs		100	Loaded from disk: include file. Fails if the new name exists. Same name limits as DELETE-FILE. With include ramdisk, also works on r: names (RAM disk in the REU).
 REPEAT	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
 REPLACES	STRING-EXT	Medium	no	kernel-ec/substitute.fs substitute.fs		100	Loaded from disk: include substitute. Makes a word %%name; names 1-29 chars, no spaces or %; text to 255 chars; -79 THROW otherwise. A longer replacement text leaves the old space used.
 REPOSITION-FILE	FILE	Medium	no				Not yet: needs more than sequential files (no read-only version wanted). REL files might do it (untested).
@@ -404,8 +404,8 @@ WITHIN	CORE-EXT	High	yes	kernel/prim.fs
 WORD	CORE	High	yes	kernel-ec/int.fs		100	loadtest word, wordq; coretest section not run
 WORDLIST	SEARCH	Low	no	search.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
 WORDS	TOOLS	Medium	no	kernel-ec/tools.fs	differs (interface not checked)	100	Loaded from disk: include tools. No paging; a full list scrolls past.
-WRITE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs			
-WRITE-LINE	FILE	Medium	yes	kernel-ec/c64io.fs kernel/files.fs	differs (interface not checked)		
+WRITE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs kernel-ec/ramfs.fs			With include ramdisk, also works on r: names (RAM disk in the REU).
+WRITE-LINE	FILE	Medium	yes	kernel-ec/c64io.fs kernel/files.fs kernel-ec/ramfs.fs	differs (interface not checked)		With include ramdisk, also works on r: names (RAM disk in the REU).
 X-SIZE	XCHAR	Low	no				
 X-WIDTH	XCHAR-EXT	Low	no				
 XC!+	XCHAR	Low	no				

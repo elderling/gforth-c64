@@ -45,6 +45,21 @@ To follow up:
 - https://theforth.net/package/sfp (Hohl; MIT; decimal; no trig; the
   16-bit versions are Forth-83)
 
+## Saved dictionary (idea, noted 2026-12-23)
+
+Compile once, save the new part of the dictionary (with the pointers
+that describe it) to the REU or disk, and copy it back later instead of
+`include`. Gforth's convention is `savesystem`. A save is a cache: it
+is only good for the same kernel build at the same address.
+
+Why: a RAM disk does not make loading much faster. Measured in VICE,
+`include string` (1.8 KB, 55 lines) takes 6.5 s from drive or RAM disk;
+reading its lines from the RAM disk is 2.8 s of that (Forth code in
+`ram-read-line`), and the rest is mostly compiling (by subtraction).
+
+Next, if agreed: sketch the design, then try it with `string` and
+measure.
+
 ## Hidden RAM above `$A000` (done 2026-12-23)
 
 BASIC ROM is switched out at boot, so the dictionary runs to `$CFFF`
@@ -81,8 +96,10 @@ and `N>R NR> CS-PICK CS-ROLL` (`include stacktools`).
 
 File words write `SEQ` files; only `BSAVE` makes `PRG` (2026-12-22).
 
-**Next: REU step 3, blocks** (steps 1 and 2 done; section below). The kernel
-review moves after it (section at the end).
+REU steps 1 to 3 are done (transfer, allocator, RAM disk). Blocks are
+backlog (decided 2026-12-23). Next is not yet chosen: the saved dictionary
+(section above; proposed, sketch first), overlays, or the kernel review
+(section at the end).
 
 Also waiting, not yet ordered: the assembler (below), file positioning,
 `FORGET`, `TIME&DATE`. Backburner until text editing is optimized:
@@ -100,13 +117,11 @@ One chunk at a time, each usable and tested before the next.
    copying, so assembler should not be needed.
 2. Space allocator: who owns which part of the REU, before
    anything else stores there. Design below.
-3. Block word set on the REU. 1 KB per buffer: start with one or two
-   and state the cost. Open: `LOAD`/`THRU` need `BLK` as an input
-   source, which may need kernel changes. How blocks reach disk is
-   also open.
-4. RAM disk: a file system hooked under `OPEN-FILE`, so `INCLUDED`
-   works from it. Needs a kernel hook and a naming choice (e.g. a
-   device prefix). Could later give the file positioning words.
+3. RAM disk (done 2026-12-23, `include ramdisk`): names starting
+   `r:` work with the File words and `INCLUDED`. Design and limits
+   are commented in `kernel-ec/ramfs.fs` and `ramdisk.fs`. Not done:
+   file positioning, `R/W`, appending to an older file.
+4. Blocks (backlog): historical; files cover the need. Notes below.
 5. Overlays (idea below). Last: needs a fixed slot or another answer
    to an overlay replacing its caller.
 
@@ -186,9 +201,9 @@ Done 2026-12-23 (`kernel-ec/alloc.fs`, `reualloc.fs`;
   finding a region. With 84 regions a lookup takes about 1 s
   and claiming all of them about 47 s.
 
-Notes for step 3 (blocks, the first stable region):
+Notes for blocks (step 4, backlog):
 
-- One unit is one block. A number outside the region: throw -35.
+- One unit is one block, with one or two 1 KB buffers in C64 RAM. A number outside the region: throw -35.
 - Gforth's `blocks.fs` is file-backed, needs host libraries and
   defaults to 32 buffers (only skimmed). Expect a small version
   with one or two buffers.

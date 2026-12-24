@@ -33,7 +33,9 @@ if command -v c1541 >/dev/null 2>&1; then
         -write kernel-ec/see-flow.fs see-flow,s \
         -write kernel-ec/reu.fs reu,s \
         -write kernel-ec/alloc.fs alloc,s \
-        -write kernel-ec/reualloc.fs reualloc,s
+        -write kernel-ec/reualloc.fs reualloc,s \
+        -write kernel-ec/ramfs.fs ramfs,s \
+        -write kernel-ec/ramdisk.fs ramdisk,s
     echo "Built gforth-c64.d64"
 else
     echo "c1541 not found; skipped .d64 creation"

@@ -81,11 +81,12 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work (2026-12-23): REU step 2 done (`include reualloc`) and `throw` no
-longer leaves an extra cell; sim (114) and full VICE (129) passed.
-**Next: REU step 3, blocks** (`GOALS.md`). The kernel review (understand
-intent before deciding what stays; not byte shaving) comes after, end of
-`GOALS.md`.
+Last work (2026-12-23): RAM disk in the REU (`include ramdisk`), committed;
+sim (119) and full VICE (137) passed. It is not much faster than the drive for
+`include`. **Next not yet chosen:** the user is weighing compile-as-you-go;
+a saved dictionary was proposed (sketch first; `GOALS.md`). Blocks are backlog.
+The kernel review (understand intent before deciding what stays; not byte
+shaving) is at the end of `GOALS.md`.
 Search-Order is deferred to the self-hosting work. `CREATE-FILE` fixed in
 the kernel; sim and full VICE runs passed. The user does not read very low-level source yet: finish,
 test and explain in plain terms.
@@ -93,7 +94,7 @@ test and explain in plain terms.
 Traps (2026-12-22): colon fallbacks in `kernel/prim.fs` may never have run
 upstream (`2R@` was wrong); test one before building on it. The C64 screen
 has no `|`, so do not use it in expected test output. The full VICE run takes
-about 2.5 minutes (135 s for 122 cases); a typed command that
+about 3.5 minutes (206 s for 137 cases); a typed command that
 prints no " ok" goes in `NO_OK` in `loadtest.py`. `fdel` and `fcreate` write to disk, so
 they are VICE only (`VICE_ONLY` in `loadtest.py`).
 
@@ -105,7 +106,7 @@ to name an xt, search the word list (`see-xt>nt` in `see.fs`). The sim
 RAM disk holds ~14 KB; always run `sim.py` with `timeout`.
 
 Testing (2026-12-22): `python3 test/c64/loadtest.py --sim` after each
-change (under 1 s); the VICE run without `--sim` (about 2.5 minutes, in the
+change (under 1 s); the VICE run without `--sim` (about 3.5 minutes, in the
 background) before trusting a build. The user wants the C64 layer
 separated from generic 6502 code some day; not started.
 
@@ -126,6 +127,8 @@ up, stack at `$BC`) is out of date.
 - `kernel-ec/facility.fs` (`AT-XY KEY? MS`, `include facility`; VICE-only tests)
 - `kernel-ec/reu.fs` (`reu-stash reu-fetch reu-swap reu-banks`, `include reu`); `REU` in `loadtest.py` gives a case its VICE REU size
 - `kernel-ec/alloc.fs` (region allocator, no REU words), `reualloc.fs` (REU layer, `include reualloc`)
+- `kernel-ec/ramfs.fs` (RAM disk file system, no REU words; hooks the File words), `ramdisk.fs` (REU store). `OPEN-FILE CLOSE-FILE READ-LINE` are deferred for it
+- `scan` is high-level Forth, about 1.5 ms a character; `k-line` is the fast code line reader
 - `kernel-ec/string.fs` (`-trailing blank search`): on the d64, `include string`. `test/sim` RAM disk is ~14 KB, so `loadtest.py` adds a library only to cases that include it
 - `kernel-ec/main.fs`: include list; `tools.fs` (`.s ? dump words`) is not built in: `c64.sh` writes it to the d64, `include tools`; `toolsext.fs` (`[if] [defined]`) likewise, `include toolsext`; `cbr.fs`/`cloop.fs` are in via `cond.fs`. `kernel.fs` includes `int.fs`, `comp.fs`, `saccept.fs`
 - `arch/6502/mach.fs`: image and dictionary `$07FF`..`$D000` (`kernel-size`; BASIC ROM off, see `c64-cold`); stack-size constants look like unused cross leftovers

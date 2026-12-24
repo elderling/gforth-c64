@@ -67,8 +67,21 @@ ALLOC = ("create fake 1024 allot fake 1024 255 fill\n"
          ": dir-write >r fake + r> move ;\n"
          "include alloc\n"
          ': a s" aa" region . ; : b s" bbbbbbbb" region . ;\n')
+# include ramfs on a pretend store in C64 RAM, 512 bytes
+# of data. W makes a file, R prints it line by line.
+RAMFS = ("include file\n"
+         "create fake 1536 allot fake 1536 255 fill\n"
+         ": rd-fetch >r fake + swap r> move ;\n"
+         ": rd-stash >r fake + r> move ;\n"
+         "include ramfs 1536 rd-open\n"
+         "variable f create buf 82 allot\n"
+         ": mk w/o create-file throw f ! ;\n"
+         ": wl f @ write-line throw ;\n"
+         ": cl f @ close-file throw ;\n"
+         ": pr r/o open-file throw f ! begin buf 80 f @ read-line "
+         "throw while buf swap type space repeat drop cl ;\n")
 # Cases run with an REU of this many KB (the rest have none).
-REU = {"reuxfer": 512, "reuregions": 512,
+REU = {"reuxfer": 512, "reuregions": 512, "rdisk": 512, "rdkeep": 512,
        **{f"reu{kb}": kb for kb in (128, 256, 512, 2048, 16384)}}
 
 
@@ -531,6 +544,59 @@ CASES = {
     "reu512": (REUSIZE, "8 11 22 0", None),
     "reu2048": (REUSIZE, "32 11 22 0", None),
     "reu16384": (REUSIZE, "256 11 22 0", None),
+    "rfwrite": (RAMFS + 's" r:a" mk s" one" wl s" two" wl cl\n'
+                's" r:a" pr depth .\n', "one two 0", None),
+    # Deleting slides the later files down, also the one
+    # open for reading and the one being written.
+    "rfdelete": (RAMFS + 's" r:a" mk s" aaaa" wl cl\n'
+                 's" r:b" mk s" bb" wl cl\n'
+                 's" r:c" mk s" cc" wl cl\n'
+                 'variable g s" r:c" r/o open-file throw g !\n'
+                 's" r:d" mk s" d1" wl s" r:a" delete-file .\n'
+                 's" d2" wl cl buf 80 g @ read-line throw drop\n'
+                 'buf swap type space g @ close-file throw\n'
+                 's" r:b" pr s" r:d" pr h.count @ . h.free @ 1024 - .\n',
+                 "0 cc bb d1 d2 3 12", None),
+    "rferrors": (RAMFS + ': o r/o open-file nip . ;\n'
+                 ': d delete-file . ;\n'
+                 's" r:zz" o s" r:zz" d\n'
+                 's" r:a" mk s" r:a" o s" r:a" d\n'
+                 's" r:b" w/o open-file nip . cl\n'
+                 's" r:a" w/o open-file nip .\n'
+                 's" r:a*" w/o open-file nip .\n'
+                 's" x" 999 write-file . create big 600 allot\n'
+                 's" r:b" mk big 600 f @ write-file . cl depth .\n',
+                 "-38 -38 0 -37 -37 -37 -37 -37 -37 0", None),
+    # Re-creating empties a file; rename; copy from disk.
+    "rfother": (RAMFS + 's" r:a" mk s" old" wl cl\n'
+                's" r:a" mk s" new" wl cl s" r:a" pr\n'
+                's" r:a" s" r:e" rename-file . s" r:e" pr\n'
+                's" r:e" s" e" rename-file .\n'
+                's" r:e" file-status nip . s" r:a" file-status nip .\n'
+                's" d" s" r:f" copy-file . s" r:f" pr\n'
+                'ram-dir\n',
+                "new 0 new -37 0 -38 0 . e 4 f 2 506 bytes free", None),
+    # INCLUDED reads from the RAM disk; a reopened store
+    # keeps its files; a cut-off slide is noticed.
+    "rfinclude": (RAMFS + 's" r:i" mk s" 1 2 + ." wl s" ( x" wl\n'
+                  's" y ) 7 ." wl cl\n'
+                  'include r:i\n'
+                  '1536 rd-open h.count @ .\n'
+                  '1 h.busy ! hdr! 1536 rd-open h.count @ .\n',
+                  "3 7 1 ram disk damaged: reformatted 0", None),
+    # Typed after include ramdisk, which needs all three
+    # include levels itself.
+    "rdisk": ('s" d" s" r:d" copy-file . 42 include r:d\n'
+              'variable f s" r:g" w/o create-file . f !\n'
+              's" 5 6 * ." f @ write-line . f @ close-file .\n'
+              's" r:d" delete-file . include r:g\n',
+              "0 42 0 0 0 0 30", ["include ramdisk", "include rdisk"]),
+    # The files are still there after loading again.
+    "rdkeep": ('s" r:k" w/o create-file throw dup s" 7 8 * ." rot\n'
+               'write-line throw close-file throw\n', "56",
+               ["include ramdisk", "include rdkeep",
+                "include ramdisk", "include r:k"]),
+    "rdnone": (None, "#-59", ["include ramdisk"]),
     # A new store is formatted; reopening keeps regions.
     "regions": (ALLOC + "12 alloc-open 2 a 3 b 2 a 3 b\n"
               "4 scratch . 12 alloc-open 2 a 3 b\n",
@@ -572,7 +638,7 @@ CASES = {
 # mos-sim cannot write files or send drive commands,
 # and has no screen, keyboard buffer or timers.
 VICE_ONLY = {"fdel", "fcreate", "ftype", "atxy", "keyq", "ms",
-             "highsave", "noreuregions", *REU}
+             "highsave", "noreuregions", "rdnone", *REU}
 
 # Typed commands that leave the C64 asking for more input, so
 # they never print " ok": give these a fixed time instead. A
@@ -718,7 +784,8 @@ def run_sim(name, work):
     used = (source or "") + " ".join(cmds or [])
     for lib in ("tools", "toolsext", "string", "double", "file", "see",
                 "see-flow", "facility", "structure",
-                "nametools", "stacktools", "substitute", "reu", "alloc", "reualloc"):
+                "nametools", "stacktools", "substitute", "reu", "alloc", "reualloc",
+                "ramfs", "ramdisk"):
         if re.search(rf"include {lib}(?![\w-])", used):
             with open(f"kernel-ec/{lib}.fs", "rb") as f:
                 files[lib] = f.read()  # c64.sh puts it on the d64
