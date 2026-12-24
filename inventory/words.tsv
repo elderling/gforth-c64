@@ -211,7 +211,7 @@ FILE-POSITION	FILE	Medium	no				Not yet: needs more than sequential files (no re
 FILE-SIZE	FILE	Medium	no				Not yet: needs more than sequential files (no read-only version wanted). REL files might do it (untested).
 FILE-STATUS	FILE-EXT	Medium	no	kernel-ec/file.fs kernel-ec/ramfs.fs		100	Loaded from disk: include file. x is always 0. With include ramdisk, also works on r: names (RAM disk in the REU).
 FILL	CORE	High	yes	kernel/prim.fs			
-FIND	CORE SEARCH	High	yes	kernel-ec/int.fs unused.fs			
+FIND	CORE SEARCH	High	yes	kernel-ec/int.fs unused.fs			Searches one of 16 hashed threads (2026-12-24).
 FLITERAL	FLOAT	Low	no	float.fs			
 FLN	FLOAT-EXT	Low	no				
 FLNP1	FLOAT-EXT	Low	no				
@@ -296,7 +296,7 @@ LSHIFT	CORE	High	yes	kernel/prim.fs cross.fs
 M*	CORE	High	yes	kernel/prim.fs			
 M*/	DOUBLE	Medium	no	kernel-ec/double.fs extend.fs		100	Loaded from disk: include double.
 M+	DOUBLE	Medium	yes	kernel/prim.fs			
-MARKER	CORE-EXT	High	yes	kernel-ec/comp.fs		100	Own version: restores word list head, dp, udp. Tested in VICE.
+MARKER	CORE-EXT	High	yes	kernel-ec/comp.fs		100	Own version: moves each thread head back below the saved dp; restores udp. Sim and VICE suites passed 2026-12-24.
 MAX	CORE	High	yes	kernel/prim.fs			
 MIN	CORE	High	yes	kernel/prim.fs			
 MOD	CORE	High	yes	kernel-ec/main.fs		100	floored alias; coretest DIVIDE
@@ -381,7 +381,7 @@ THROW	EXCEPTION	Medium	yes	kernel-ec/basics.fs kernel/basics.fs		100	Fixed 2026-
 THRU	BLOCK-EXT	Low	no	blocks.fs			
 TIME&DATE	FACILITY-EXT	Medium	no	stuff.fs			
 TO	CORE-EXT	High	yes	kernel-ec/comp.fs kernel-ec/int.fs locals.fs			
-TRAVERSE-WORDLIST	TOOLS-EXT	Medium	no	kernel-ec/nametools.fs	differs (interface not checked)	100	Loaded from disk: include nametools. wid is forth-wordlist, the only list.
+TRAVERSE-WORDLIST	TOOLS-EXT	Medium	no	kernel-ec/nametools.fs	differs (interface not checked)	100	Loaded from disk: include nametools. Visits thread by thread; same-named words newest first. Sim tested 2026-12-24.
 TRUE	CORE-EXT	High	yes	kernel-ec/vars.fs gray.fs kernel/vars.fs			
 TUCK	CORE-EXT	High	yes	kernel/prim.fs			
 TYPE	CORE	High	yes	kernel-ec/io.fs			
@@ -403,7 +403,7 @@ WHILE	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (
 WITHIN	CORE-EXT	High	yes	kernel/prim.fs			
 WORD	CORE	High	yes	kernel-ec/int.fs		100	loadtest word, wordq; coretest section not run
 WORDLIST	SEARCH	Low	no	search.fs			Deferred, not rejected: wanted for self-hosting; needs kernel hooks (GOALS.md).
-WORDS	TOOLS	Medium	no	kernel-ec/tools.fs	differs (interface not checked)	100	Loaded from disk: include tools. No paging; a full list scrolls past.
+WORDS	TOOLS	Medium	no	kernel-ec/tools.fs	differs (interface not checked)	100	Loaded from disk: include tools. No paging. Lists thread by thread (2026-12-24), not in age order. Sim tested.
 WRITE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs kernel-ec/ramfs.fs			With include ramdisk, also works on r: names (RAM disk in the REU).
 WRITE-LINE	FILE	Medium	yes	kernel-ec/c64io.fs kernel/files.fs kernel-ec/ramfs.fs	differs (interface not checked)		With include ramdisk, also works on r: names (RAM disk in the REU).
 X-SIZE	XCHAR	Low	no				

@@ -797,6 +797,37 @@ code (f83find) ( addr len f83name -- f83name|0 )
 	3 $		JMP,	\ don't make case insensitive ->
 end-code
 
+\ Turn the address of the thread heads into the
+\ address of the one head for this name. The hash
+\ is (first*2) xor last xor length. pass.fs
+\ computes the same when it builds the kernel.
+\ No case folding is needed: upper and lower case
+\ differ only above the bits the mask keeps, which
+\ is why there can be at most 32 threads.
+code (thread) ( c-addr u heads -- c-addr u head )
+	BOT- 4 + ,X	LDA,
+	N		STA,
+	BOT- 5 + ,X	LDA,
+	N 1+		STA,
+	0 #.		LDY,
+	N )Y		LDA,	\ first
+			A. ASL,
+	N 2+		STA,
+	BOT- 2+ ,X	LDY,
+			DEY,
+	N )Y		LDA,	\ last
+	N 2+		EOR,
+	BOT- 2+ ,X	EOR,	\ length
+	has? word-threads 1- #. AND,
+			A. ASL,	\ cells
+			CLC,
+	BOT- ,X		ADC,
+	BOT- ,X		STA,
+	1 $		BCC,
+	BOT- 1+ ,X	INC,
+1 $:			Next,
+end-code
+
 has? hash [IF]
 code (hashfind) ( addr len a_addr -- f83name|0 )
 	BOT- ,X		LDA,	\ setup search pointer

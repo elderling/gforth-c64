@@ -27,14 +27,25 @@
 \ ( i*x nt -- j*x flag ). The loop keeps xt and nt
 \ on the return stack while xt runs, so that xt
 \ can use the data stack for its own results.
-: traverse-wordlist ( i*x xt wid -- j*x )
+\ One thread after another. Words of the same name share a
+\ thread, so they are still visited newest first, which is all
+\ Forth 2012 asks of the order.
+: (walk) ( i*x xt slot -- j*x xt flag ) \ false: stop
   @ begin dup while
     2>r  r@  2r@ drop execute
     2r> rot
   while
     @
-  repeat then
-  2drop ;
+  repeat  drop false exit  then
+  drop true ;
+: traverse-wordlist ( i*x xt wid -- j*x )
+  >r #threads >r             ( R: slot n )
+  begin
+    2r@ drop (walk)
+    r> 1- r> cell+ >r >r
+    0= r@ 0= or
+  until
+  2r> 2drop drop ;
 
 \ A new name for an old word. ALIAS alone is not
 \ enough: it drops the immediate and compile-only

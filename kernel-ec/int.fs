@@ -222,11 +222,14 @@ Defer (unclosed)
     \G comments into documentation.
     POSTPONE \ ; immediate
 
+\ One chain head per thread.
+has? word-threads Constant #threads
 AVariable forth-wordlist
+has? word-threads 1- cells allot
 : find-name ( c-addr u -- nt | 0 ) \ gforth
     \g Find the name @i{c-addr u} in the current search
     \g order. Return its @i{nt}, if found, otherwise 0.
-    forth-wordlist @ (f83find) ;
+    forth-wordlist (thread) @ (f83find) ;
 
 \ \ header, finding, ticks                              17dec92py
 

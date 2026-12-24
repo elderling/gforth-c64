@@ -79,6 +79,11 @@ false SetValue rom          \ false: .prg with BASIC stub
 $07FF SetValue kernel-start \ PRG load address, 2 bytes below $0801
 false SetValue header
 false SetValue peephole
+\ The dictionary is split into this many chains
+\ ("threads") by a hash of the name, so a search
+\ walks only one. A power of 2, at most 32: see
+\ (thread) in prim.fs.
+$10 SetValue word-threads
 true SetValue does-jsr     \ DOES> uses a JSR stub
 false SetValue new-input     \ disables object oriented input
 

@@ -30,4 +30,32 @@ UNLOCK user-region extent nip LOCK udp !
 \ Set up last and forth-wordlist with the address of the last word's
 \ link field
 UNLOCK tlast @ LOCK
-has? f83headerstring 0= [IF] 1 cells - [THEN] dup forth-wordlist has? ec 0= [IF] wordlist-id [THEN] ! Last !
+has? f83headerstring 0= [IF] 1 cells - [THEN] dup Last !
+
+\ Split the one list the cross-compiler built into the thread
+\ heads. Each word is appended to its thread, so every thread
+\ stays newest first. The hash is that of (thread) in prim.fs.
+forth-wordlist has? word-threads
+UNLOCK
+: thread# ( nt n -- i )
+    >r  X cell+  dup X c@ $1F and        ( count-addr u )
+    2dup + X c@                          ( count-addr u last )
+    >r >r  1 chars + X c@  2*            ( first*2 )
+    r> xor  r> xor  r> 1- and ;
+: split-threads ( nt heads n -- )
+    dup cells allocate throw             ( nt heads n tails )
+    over 0 ?do                           \ each tail starts at its head
+        2 pick i X cells +  over i cells + !
+    loop
+    >r >r swap                           ( heads nt  R: tails n )
+    begin  dup  while
+        dup X @ swap                     ( heads next nt )
+        dup r@ thread# cells  2r@ drop + ( heads next nt tail )
+        2dup @ X !  !                    ( heads next )
+    repeat
+    drop                                 ( heads  R: tails n )
+    drop  r> r>                          ( n tails )
+    swap 0 ?do  dup i cells + @  0 swap X !  loop
+    free throw ;
+split-threads
+LOCK

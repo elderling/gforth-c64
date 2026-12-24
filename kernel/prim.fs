@@ -814,27 +814,9 @@ Create rot-values
  BEGIN  dup  WHILE  over c@ bl >   WHILE  1 /string
  REPEAT  THEN  nip - ;
 
-: scan  ( c_addr1 u1 c -- c_addr2 u2 )
-    >r
-    BEGIN
-        dup
-    WHILE
-        over c@ r@ <>
-    WHILE
-        1 /string
-    REPEAT  THEN
-    rdrop ;
-
-: skip  ( c_addr1 u1 c -- c_addr2 u2 )
-    >r
-    BEGIN
-        dup
-    WHILE
-        over c@ r@  =
-    WHILE
-        1 /string
-    REPEAT  THEN
-    rdrop ;
+\ SCAN and SKIP are not defined here: this
+\ fork's copies are in kernel-ec/basics.fs, and
+\ a second pair only took up space.
 
 : aligned  ( c_addr -- a_addr )
  [ cell 1- ] Literal + [ -1 cells ] Literal and ;

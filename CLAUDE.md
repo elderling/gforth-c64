@@ -81,7 +81,10 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work (2026-12-23): RAM disk in the REU (`include ramdisk`), committed;
+Last work (2026-12-24): threaded dictionary (16 threads), `bench.py`, `prof.py`;
+sim (119) and VICE (137) passed (VICE before the last `words` change), committed. Open: two
+`include` speedups (`GOALS.md`).
+Before that (2026-12-23): RAM disk in the REU (`include ramdisk`), committed;
 sim (119) and full VICE (137) passed. It is not much faster than the drive for
 `include`. **Next not yet chosen:** the user is weighing compile-as-you-go;
 a saved dictionary was proposed (sketch first; `GOALS.md`). Blocks are backlog.
@@ -97,6 +100,12 @@ has no `|`, so do not use it in expected test output. The full VICE run takes
 about 3.5 minutes (206 s for 137 cases); a typed command that
 prints no " ok" goes in `NO_OK` in `loadtest.py`. `fdel` and `fcreate` write to disk, so
 they are VICE only (`VICE_ONLY` in `loadtest.py`).
+
+Word-level load profile: `python3 test/sim/prof.py kernel-ec/<lib>.fs` (about 1 s; KERNAL time is the stand-in's).
+
+Load-time benchmark: `python3 test/sim/bench.py label=image ...` (sim, no disk time). The dictionary has `word-threads` chains (`arch/6502/mach.fs`, max 32); `pass.fs` builds them, `(thread)` in `prim.fs` picks one. Walking `forth-wordlist @` alone sees only one thread. `rm kernl-6502.fi*` before a bare `make` (it can leave a stale image).
+
+Load-time profiling: `sim.py --cycles --profile` gives cycles per address (primitives only). `(hashfind)` is in `arch/6502/prim.fs` but unused (`has? hash` off).
 
 The kernel has no `nextname` (use `header,` `reveal`). A control-flow item
 (orig/dest) is one data stack cell.
@@ -128,7 +137,7 @@ up, stack at `$BC`) is out of date.
 - `kernel-ec/reu.fs` (`reu-stash reu-fetch reu-swap reu-banks`, `include reu`); `REU` in `loadtest.py` gives a case its VICE REU size
 - `kernel-ec/alloc.fs` (region allocator, no REU words), `reualloc.fs` (REU layer, `include reualloc`)
 - `kernel-ec/ramfs.fs` (RAM disk file system, no REU words; hooks the File words), `ramdisk.fs` (REU store). `OPEN-FILE CLOSE-FILE READ-LINE` are deferred for it
-- `scan` is high-level Forth, about 1.5 ms a character; `k-line` is the fast code line reader
+- `scan` is high-level Forth, about 0.9 ms a character (defined only in `kernel-ec/basics.fs`); `k-line` is the fast code line reader
 - `kernel-ec/string.fs` (`-trailing blank search`): on the d64, `include string`. `test/sim` RAM disk is ~14 KB, so `loadtest.py` adds a library only to cases that include it
 - `kernel-ec/main.fs`: include list; `tools.fs` (`.s ? dump words`) is not built in: `c64.sh` writes it to the d64, `include tools`; `toolsext.fs` (`[if] [defined]`) likewise, `include toolsext`; `cbr.fs`/`cloop.fs` are in via `cond.fs`. `kernel.fs` includes `int.fs`, `comp.fs`, `saccept.fs`
 - `arch/6502/mach.fs`: image and dictionary `$07FF`..`$D000` (`kernel-size`; BASIC ROM off, see `c64-cold`); stack-size constants look like unused cross leftovers

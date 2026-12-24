@@ -562,7 +562,8 @@ G -1 warnings T !
     if \ the last word has a header
 	dup ( name>link ) @ -1 =
 	if \ it is still hidden
-	    forth-wordlist dup >r @ over
+	    dup name>string forth-wordlist (thread)
+	    nip nip  dup >r @ over
 	    [ has? flash [IF] ] flash! [ [ELSE] ] ! [  [THEN] ] r> !
 	else
 	    drop
@@ -570,15 +571,21 @@ G -1 warnings T !
     then ;
 
 \ Not marker.fs: that one restores vocabularies, sections and the
-\ included-file list, none of which this kernel has. With one unhashed
-\ word list, the list head, dp and udp are the whole state to restore.
+\ included-file list, none of which this kernel has. dp, udp and
+\ the thread heads are the whole state to restore. A newer word is
+\ always at a higher address, so each head is moved back until it is
+\ below the restored dp; the old heads need not be saved.
+: (prune) ( dp head -- )
+    begin  2dup @ swap u>=  while  dup @ @ over !  repeat  2drop ;
+
 : marker ( "<spaces>name" -- ) \ core-ext
-    here  forth-wordlist @  udp @
-    Create , A, A,
+    here  udp @  Create , A,
 DOES> ( -- )
     dup @ udp !
-    cell+ dup @ forth-wordlist !
-    cell+ @ dp !
+    cell+ @ dup dp !
+    forth-wordlist #threads 0 ?do
+      2dup (prune) cell+
+    loop 2drop
     0 last !  0 lastcfa ! ;
 
 ' reveal alias recursive ( compilation -- ; run-time -- ) \ gforth

@@ -42,12 +42,19 @@ base @ decimal
 \ are reached through alias headers, so search the word list.
 \ A header matches if xt is its code field (a normal word) or
 \ is stored in it (an alias).
-: see-xt>nt ( xt -- nt|0 )
-  forth-wordlist
+: see-thread ( xt slot -- xt nt|0 )
   begin @ dup while
     2dup name>string + cfaligned
-    2dup = >r @ = r> or if nip exit then
-  repeat nip ;
+    2dup = >r @ = r> or if exit then
+  repeat ;
+\ The newest match over all the threads.
+: see-xt>nt ( xt -- nt|0 )
+  0 swap forth-wordlist #threads 0 ?do   ( best xt slot )
+    2dup see-thread nip >r
+    rot r> 2dup u< if swap then drop
+    -rot cell+
+  loop
+  2drop ;
 
 \ Output, kept within the 40 column screen.
 variable see-col

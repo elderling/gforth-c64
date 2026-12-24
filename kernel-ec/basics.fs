@@ -130,6 +130,12 @@ has? ec has? primcentric 0= and [IF]
 
 \ (word)                                               22feb93py
 
+\ SCAN and SKIP step one character with
+\ SWAP 1+ SWAP 1-, not 1 /STRING: /STRING is a
+\ colon word, so it costs 8 threaded steps
+\ against 4. PARSE uses these on every
+\ character.
+
 : scan   ( addr1 n1 char -- addr2 n2 ) \ gforth
     \G skip all characters not equal to char
     >r
@@ -138,7 +144,7 @@ has? ec has? primcentric 0= and [IF]
     WHILE
 	over c@ r@ <>
     WHILE
-	1 /string
+	swap 1+ swap 1-
     REPEAT  THEN
     rdrop ;
 : skip   ( addr1 n1 char -- addr2 n2 ) \ gforth
@@ -149,7 +155,7 @@ has? ec has? primcentric 0= and [IF]
     WHILE
 	over c@ r@  =
     WHILE
-	1 /string
+	swap 1+ swap 1-
     REPEAT  THEN
     rdrop ;
 
