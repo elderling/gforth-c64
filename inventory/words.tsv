@@ -97,7 +97,7 @@ C"	CORE-EXT	High	yes	kernel-ec/quotes.fs		100	loadtest cquote, cquote100
 C,	CORE	High	yes	kernel-ec/comp.fs ansi.fs kernel/comp.fs	differs (interface not checked)		
 C@	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
 CASE	CORE-EXT	High	yes	kernel-ec/cbr.fs compat/caseext.fs			
-CATCH	EXCEPTION	Medium	yes	kernel-ec/basics.fs kernel/basics.fs			
+CATCH	EXCEPTION	Medium	yes	kernel-ec/basics.fs kernel/basics.fs		100	Fixed 2026-12-23: THROW left an extra cell (the xt slot) on the data stack.
 CELL+	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
 CELLS	CORE	High	yes	kernel/prim.fs cross.fs			
 CFIELD:	FACILITY-EXT	Medium	no	kernel-ec/structure.fs		100	Loaded from disk: include structure.
@@ -377,7 +377,7 @@ SWAP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs kernel/recognizer.fs
 SYNONYM	TOOLS-EXT	Medium	no	kernel-ec/nametools.fs	differs (interface not checked)	100	Loaded from disk: include nametools. Keeps immediate and compile-only.
 S\"	CORE-EXT FILE-EXT	High	yes	kernel-ec/quotes.fs		100	Own version. Two 128-byte buffers; longer throws -18. loadtest esc, esctwo
 THEN	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
-THROW	EXCEPTION	Medium	yes	kernel-ec/basics.fs kernel/basics.fs			
+THROW	EXCEPTION	Medium	yes	kernel-ec/basics.fs kernel/basics.fs		100	Fixed 2026-12-23: THROW left an extra cell (the xt slot) on the data stack.
 THRU	BLOCK-EXT	Low	no	blocks.fs			
 TIME&DATE	FACILITY-EXT	Medium	no	stuff.fs			
 TO	CORE-EXT	High	yes	kernel-ec/comp.fs kernel-ec/int.fs locals.fs			

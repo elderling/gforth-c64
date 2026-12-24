@@ -496,6 +496,14 @@ CASES = {
                 "unused here + $d000 u< .\n"
                 ": o unused 1+ allot ; ' o catch .\n",
                 "6 0 22 42 165 -1 -1 -8", None),
+    # THROW leaves only the code: the depth is what it was
+    # at CATCH without the xt, also through EVALUATE.
+    "throw": (": t 1 throw ; 77 88 ' t catch . . . depth .\n"
+              ": u 5 6 7 2 throw ; 11 ' u catch . . depth .\n"
+              ': v s" 3 throw" evaluate ;\n'
+              "22 ' v catch . . depth .\n"
+              ": w ['] t catch . 4 throw ; 33 ' w catch . . depth .\n",
+              "1 88 77 0 2 11 0 3 22 0 1 4 33 0", None),
     # Cases for include reu. "a 1000 0 4" is 4 bytes at
     # a, to or from REU address 1000.
     "reuxfer": ("include reu\n"

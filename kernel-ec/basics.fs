@@ -207,11 +207,13 @@ has? ec has? primcentric 0= and [IF]
 \ catch throw                                          23feb93py
 
 has? os 0= [IF]
+    \ CATCH saves SP with the xt still on the stack, so
+    \ THROW drops that cell after restoring SP.
     : catch  ( ... xt -- ... 0 )
 	handler @ >r sp@ >r
 	rp@ handler ! execute 0 r> drop r> handler ! ;
     : throw  ( error -- error )  dup 0= IF  drop EXIT  THEN
-	handler @ rp! r> swap >r sp! r> r> handler ! ;
+	handler @ rp! r> swap >r sp! drop r> r> handler ! ;
 [ELSE]
 defer catch ( x1 .. xn xt -- y1 .. ym 0 / z1 .. zn error ) \ exception
 \G @code{Executes} @i{xt}.  If execution returns normally,
