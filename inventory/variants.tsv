@@ -429,7 +429,6 @@ endof	kernel-ec/cbr.fs		only in kernel-ec
 endscope		kernel/cond.fs	only in full
 env=	kernel-ec/environ.fs		only in kernel-ec
 environment?	kernel-ec/environ.fs		only in kernel-ec
-eof-bit	kernel-ec/c64io.fs		only in kernel-ec
 eof?	kernel-ec/c64io.fs		only in kernel-ec
 erase	kernel-ec/basics.fs		only in kernel-ec
 errlink>string		kernel/errore.fs	only in full
@@ -758,6 +757,7 @@ set-does>		kernel/comp.fs	only in full
 set-encoding		kernel/xchars.fs	only in full
 set-encoding-fixed-width		kernel/xchars.fs	only in full
 set-execute		kernel/comp.fs	only in full
+set-inc-buf	kernel-ec/c64io.fs		only in kernel-ec
 set-name>link		kernel/comp.fs	only in full
 set-name>string		kernel/comp.fs	only in full
 set-optimizer		kernel/comp.fs	only in full

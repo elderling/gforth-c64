@@ -105,24 +105,13 @@ Also waiting, not yet ordered: the assembler (below), file positioning,
 `FORGET`, `TIME&DATE`. Backburner until text editing is optimized:
 `EKEY` and the `K-` constants, `EMIT?` (now Low).
 
-### Todo: two Forth speedups in `include` (specified 2026-12-24)
+### Done: two Forth speedups in `include` (2026-12-24)
 
-Found with `test/sim/prof.py kernel-ec/string.fs`; both in
-`kernel-ec/c64io.fs`. Measure before and after with `prof.py` and
-`bench.py`, then run `loadtest.py --sim` and the VICE suite (the drive
-read path is involved).
-
-1. **`eof?`** (8% of the load): `eof-bit` shifts with `lshift`, a Forth
-   loop. Replace the `eof-map` bit mask with one byte per file number
-   (2 to 14): `Variable eof-flags  #13 allot` (15 bytes), then
-   `eof?` = `eof-flags + c@ 0<>`, `-eof` = `eof-flags + 0 swap c!`,
-   `+eof` = `eof-flags + 1 swap c!`. Delete `eof-bit` and `eof-map`.
-   OPEN-FILE already calls `-eof`, so no other initialization.
-2. **`inc-buf`** (7%): it multiplies on every call, but changes only
-   with `inc-depth`. Keep the address in `Variable inc-bufp`; a word
-   `set-inc-buf` stores what `inc-buf` computes now; call it in
-   `include-file` right after both `inc-depth +!` lines; `inc-buf`
-   becomes `inc-bufp @`. Check nested include and an error inside one.
+`eof?` reads one byte per file number, and `inc-buf` reads a kept
+address (reasons at the code, `kernel-ec/c64io.fs`). In the simulator
+(no disk time) `bench.py` loads are 10-13% faster for `string`,
+`double` and `structure`; 36 bytes more image. Next largest costs in
+`prof.py`: `disk-read-line`'s own steps and `k-line`.
 
 ### REU support (in progress)
 

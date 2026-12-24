@@ -109,14 +109,18 @@ decimal
 
 \ The device's status is not kept between reads, so
 \ read-line must remember which files reached their
-\ end. File numbers are 2 to 14 (alloc-lfn), so one
-\ cell holds a bit for each. OPEN-FILE clears the bit.
-Variable eof-map  Variable rd-lfn
+\ end. File numbers are 2 to 14 (alloc-lfn), and
+\ each has its own byte, indexed by the number (0 and
+\ 1 are unused). A bit mask would be smaller, but
+\ LSHIFT is a Forth loop and EOF? runs for every
+\ line. OPEN-FILE clears the byte.
+\ Only disk file numbers may be passed here.
+Variable eof-flags  #13 allot
+Variable rd-lfn
 
-: eof-bit ( lfn -- mask ) 1 swap lshift ;
-: eof? ( lfn -- flag ) eof-bit eof-map @ and 0<> ;
-: -eof ( lfn -- ) eof-bit invert eof-map @ and eof-map ! ;
-: +eof ( lfn -- ) eof-bit eof-map @ or eof-map ! ;
+: eof? ( lfn -- flag ) eof-flags + c@ 0<> ;
+: -eof ( lfn -- ) eof-flags + 0 swap c! ;
+: +eof ( lfn -- ) eof-flags + 1 swap c! ;
 
 \ FILE TYPE. Files written with the File words are
 \ SEQ, the Commodore type for data and text. PRG
@@ -265,10 +269,16 @@ Variable inc-paren  \ in a ( comment
 \ State per nesting level lives on the
 \ return stack (see INCLUDED), the line
 \ buffer per level in line-buf.
+\ INC-BUF is used for every line but changes only
+\ with INC-DEPTH, so its address is kept rather
+\ than multiplied out each time. Call SET-INC-BUF
+\ after every change to INC-DEPTH.
+Variable inc-bufp
 
-: inc-buf ( -- addr )
+: set-inc-buf ( -- )
   inc-depth @ 1-
-  /file-line 2 + * line-buf + ;
+  /file-line 2 + * line-buf + inc-bufp ! ;
+: inc-buf ( -- addr ) inc-bufp @ ;
 
 \ Forth 2012 lets ( span lines in a file.
 \ ( itself only calls this when it finds
@@ -334,14 +344,14 @@ Variable inc-paren  \ in a ( comment
   inc-fid @ >r  inc-line @ >r
   inc-len @ >r  inc-paren @ >r
   inc-fid !  0 inc-line !
-  0 inc-paren !  1 inc-depth +!
+  0 inc-paren !  1 inc-depth +!  set-inc-buf
   ['] (included) catch
   dup if
     cr ." line " inc-line @ 0 .r ." : "
     inc-buf inc-len @ type
   then
   inc-fid @ close-file drop
-  -1 inc-depth +!
+  -1 inc-depth +!  set-inc-buf
   r> inc-paren !
   r> inc-len !  r> inc-line !
   r> inc-fid !

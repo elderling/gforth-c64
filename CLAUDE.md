@@ -82,8 +82,8 @@ BASIC's other zero page use is ignored.
 ## Status
 
 Last work (2026-12-24): threaded dictionary (16 threads), `bench.py`, `prof.py`;
-sim (119) and VICE (137) passed (VICE before the last `words` change), committed. Open: two
-`include` speedups (`GOALS.md`).
+sim (119) and VICE (137) passed (VICE before the last `words` change), committed.
+Then the two `include` speedups (`GOALS.md`); sim (119) and VICE (137) passed, committed.
 Before that (2026-12-23): RAM disk in the REU (`include ramdisk`), committed;
 sim (119) and full VICE (137) passed. It is not much faster than the drive for
 `include`. **Next not yet chosen:** the user is weighing compile-as-you-go;

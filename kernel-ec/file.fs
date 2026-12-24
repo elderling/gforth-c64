@@ -30,8 +30,8 @@
 : bin ( fam -- fam ) ;
 
 \ u2 is 0 once the end of the file has been read.
-\ Shares the end-of-file bits with READ-LINE
-\ (eof-map in c64io.fs).
+\ Shares the end-of-file flags with READ-LINE
+\ (eof-flags in c64io.fs).
 \ ST is cleared after CHKIN so that another file's
 \ end is not taken for this one's.
 : read-file ( c-addr u1 fileid -- u2 ior )
