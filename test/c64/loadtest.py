@@ -60,8 +60,15 @@ REUSIZE = ("include reu\n"
            "create a 1 allot : t swap a c! a 0 rot 1 reu-stash ;\n"
            ": u a 0 rot 1 reu-fetch a c@ . ;\n"
            "11 0 t 22 1 t reu-banks . 0 u 1 u depth .\n")
+# include alloc on a pretend directory in C64 RAM.
+# R claims a region by name and prints its unit.
+ALLOC = ("create fake 1024 allot fake 1024 255 fill\n"
+         ": dir-read >r fake + swap r> move ;\n"
+         ": dir-write >r fake + r> move ;\n"
+         "include alloc\n"
+         ': a s" aa" region . ; : b s" bbbbbbbb" region . ;\n')
 # Cases run with an REU of this many KB (the rest have none).
-REU = {"reuxfer": 512,
+REU = {"reuxfer": 512, "reuregions": 512,
        **{f"reu{kb}": kb for kb in (128, 256, 512, 2048, 16384)}}
 
 
@@ -524,6 +531,36 @@ CASES = {
     "reu512": (REUSIZE, "8 11 22 0", None),
     "reu2048": (REUSIZE, "32 11 22 0", None),
     "reu16384": (REUSIZE, "256 11 22 0", None),
+    # A new store is formatted; reopening keeps regions.
+    "regions": (ALLOC + "12 alloc-open 2 a 3 b 2 a 3 b\n"
+              "4 scratch . 12 alloc-open 2 a 3 b\n",
+              "1 3 1 3 8 1 3", None),
+    # -24 size differs, -19 long name, -59 no room.
+    "allocerr": (ALLOC + "12 alloc-open 2 a\n"
+                 ": t 3 a ; ' t catch .\n"
+                 ': u 1 s" ccccccccc" region ; \' u catch .\n'
+                 "6 scratch . : v 4 b ; ' v catch .\n"
+                 "3 b : w 1 scratch ; ' w catch .\n",
+                 "1 -24 -19 6 -59 3 -59", None),
+    # A damaged directory is formatted; size 0 has no room.
+    "allocbad": (ALLOC + "12 alloc-open 2 a 3 b\n"
+                 "0 fake 8 + c! 12 alloc-open 3 b\n"
+                 "0 alloc-open : t 1 scratch ; ' t catch .\n",
+                 "1 3 1 -59", None),
+    # More regions than the whole-copy version's 8.
+    "allocmany": (ALLOC + "99 alloc-open create n 1 allot\n"
+                  ": m 20 0 do i 65 + n c! 1 n 1 region drop loop ;\n"
+                  "m 99 alloc-open m 1 a\n",
+                  "21", None),
+    "reuregions": ("include reualloc\n"
+                 '2 s" blocks" region . 3 s" ram" region .\n'
+                 "3 scratch . units @ . 3 unit>reu d.\n"
+                 "reu-banks #64 * alloc-open\n"
+                 '3 s" ram" region . 2 s" blocks" region .\n',
+                 "1 3 509 512 3072 3 1", None),
+    "noreuregions": ("include reualloc\n"
+                   ': t 1 s" x" region ; \' t catch .\n',
+                   "-59", None),
     # Save and load above $A000. Writes to the disk.
     "highsave": ("$b000 here - allot\n"
                  "here 4 65 fill\n"
@@ -535,7 +572,7 @@ CASES = {
 # mos-sim cannot write files or send drive commands,
 # and has no screen, keyboard buffer or timers.
 VICE_ONLY = {"fdel", "fcreate", "ftype", "atxy", "keyq", "ms",
-             "highsave", *REU}
+             "highsave", "noreuregions", *REU}
 
 # Typed commands that leave the C64 asking for more input, so
 # they never print " ok": give these a fixed time instead. A
@@ -681,7 +718,7 @@ def run_sim(name, work):
     used = (source or "") + " ".join(cmds or [])
     for lib in ("tools", "toolsext", "string", "double", "file", "see",
                 "see-flow", "facility", "structure",
-                "nametools", "stacktools", "substitute", "reu"):
+                "nametools", "stacktools", "substitute", "reu", "alloc", "reualloc"):
         if re.search(rf"include {lib}(?![\w-])", used):
             with open(f"kernel-ec/{lib}.fs", "rb") as f:
                 files[lib] = f.read()  # c64.sh puts it on the d64

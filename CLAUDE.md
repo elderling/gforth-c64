@@ -81,11 +81,11 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work (2026-12-23): REU step 1 done (`include reu`); sim (108) and the new
-VICE REU cases passed. **Next: REU step 2, the address map**
-(steps in `GOALS.md`). The kernel review
-(understand intent before deciding what stays; not byte shaving) comes
-after, end of `GOALS.md`.
+Last work (2026-12-23): REU step 2 done (`include reualloc`) and `throw` no
+longer leaves an extra cell; sim (114) and full VICE (129) passed.
+**Next: REU step 3, blocks** (`GOALS.md`). The kernel review (understand
+intent before deciding what stays; not byte shaving) comes after, end of
+`GOALS.md`.
 Search-Order is deferred to the self-hosting work. `CREATE-FILE` fixed in
 the kernel; sim and full VICE runs passed. The user does not read very low-level source yet: finish,
 test and explain in plain terms.
@@ -125,6 +125,7 @@ up, stack at `$BC`) is out of date.
 - `kernel-ec/file.fs` (disk File words, `include file`); kernel file words are in `c64io.fs`
 - `kernel-ec/facility.fs` (`AT-XY KEY? MS`, `include facility`; VICE-only tests)
 - `kernel-ec/reu.fs` (`reu-stash reu-fetch reu-swap reu-banks`, `include reu`); `REU` in `loadtest.py` gives a case its VICE REU size
+- `kernel-ec/alloc.fs` (region allocator, no REU words), `reualloc.fs` (REU layer, `include reualloc`)
 - `kernel-ec/string.fs` (`-trailing blank search`): on the d64, `include string`. `test/sim` RAM disk is ~14 KB, so `loadtest.py` adds a library only to cases that include it
 - `kernel-ec/main.fs`: include list; `tools.fs` (`.s ? dump words`) is not built in: `c64.sh` writes it to the d64, `include tools`; `toolsext.fs` (`[if] [defined]`) likewise, `include toolsext`; `cbr.fs`/`cloop.fs` are in via `cond.fs`. `kernel.fs` includes `int.fs`, `comp.fs`, `saccept.fs`
 - `arch/6502/mach.fs`: image and dictionary `$07FF`..`$D000` (`kernel-size`; BASIC ROM off, see `c64-cold`); stack-size constants look like unused cross leftovers
@@ -137,6 +138,7 @@ up, stack at `$BC`) is out of date.
 - Next work: see "Next step" in `GOALS.md`. Word set ratings are in `inventory/words.tsv`
 - Headless VICE: `~/opt/vice-headless/bin/x64sc`. Drive it with `tmux`; Ctrl-C breaks into the monitor
 - VICE source (read only): `~/src/vice-3.10/`; REU emulation in `src/c64/cart/reu.c` (`~/ws/svn-mirror/vice/` is another, differing copy)
+- A `loadtest.py` case name must differ from every library file name; `--sim` adds a library only if the case source names it in `include`
 - `test/c64/loadtest.py`: source-loading checks in headless VICE (parallel, `-j N`; run in the background).
 - `test/sim/sim.py`: runs `kernl-6502.fi` on llvm-mos `mos-sim` with a stand-in KERNAL (`test/sim/kernal.s`, which lists what is not modelled: file writing, `LOAD`/`SAVE`, drive commands). If sim and VICE disagree, VICE is right
 - `test/int-tester.fs`: portable integer `{ -> }` harness; `test/c64/loadtest.py` case `divide` runs a coretest slice (slow in VICE, so it is polled)

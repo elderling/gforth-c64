@@ -81,14 +81,14 @@ and `N>R NR> CS-PICK CS-ROLL` (`include stacktools`).
 
 File words write `SEQ` files; only `BSAVE` makes `PRG` (2026-12-22).
 
-**Next: REU support** (agreed 2026-12-23; section below). The kernel
+**Next: REU step 3, blocks** (steps 1 and 2 done; section below). The kernel
 review moves after it (section at the end).
 
 Also waiting, not yet ordered: the assembler (below), file positioning,
 `FORGET`, `TIME&DATE`. Backburner until text editing is optimized:
 `EKEY` and the `K-` constants, `EMIT?` (now Low).
 
-### REU support (next)
+### REU support (in progress)
 
 Load from disk; the base kernel must still boot and run without an REU.
 One chunk at a time, each usable and tested before the next.
@@ -135,7 +135,7 @@ Hardware facts, from VICE 3.10 `reu.c`:
 Testing: `mos-sim` does not model the REU, so these cases are VICE only
 (`VICE_ONLY`), with VICE's REU switched on.
 
-### REU step 2: space allocator (agreed 2026-12-23, not written)
+### REU step 2: space allocator (done 2026-12-23)
 
 Three layers. Consumers know nothing about how the REU works.
 
@@ -170,6 +170,21 @@ program's use of the REU is noticed only if it hit the directory.
 Testing: the allocator can run in `mos-sim` with a pretend limit
 and buffer (clear its variables, keep the buffer, to mimic a
 reset). Only the REU layer needs VICE.
+
+Done 2026-12-23 (`kernel-ec/alloc.fs`, `reualloc.fs`;
+`include reualloc`, which includes `reu` itself). As built:
+
+- Only one directory entry is held in C64 RAM (chosen for RAM
+  over speed). Up to 84 regions, names of 1 to 8 bytes.
+- `region ( n c-addr u -- unit )`, `scratch ( n -- unit )`,
+  `unit>reu ( unit -- ud-reu )`, `alloc-format`. No Forth
+  convention names these.
+- A directory that fails its check is formatted silently.
+- A reset during a new claim loses only that claim.
+- 884 bytes for `alloc`; a whole-directory-in-RAM version was
+  968 bytes, limited to 8 regions, about 15% faster at
+  finding a region. With 84 regions a lookup takes about 1 s
+  and claiming all of them about 47 s.
 
 Notes for step 3 (blocks, the first stable region):
 
