@@ -114,9 +114,13 @@ The kernel has no `nextname` (use `header,` `reveal`). A control-flow item
 to name an xt, search the word list (`see-xt>nt` in `see.fs`). The sim
 RAM disk holds ~14 KB; always run `sim.py` with `timeout`.
 
-Testing (2026-12-22): `python3 test/c64/loadtest.py --sim` after each
-change (under 1 s); the VICE run without `--sim` (about 3.5 minutes, in the
-background) before trusting a build. The user wants the C64 layer
+Testing (2026-12-24): after each change run
+`python3 test/c64/loadtest.py --sim` (under 1 s). Run VICE only (a) for
+what the sim cannot capture (`VICE_ONLY` cases, drive, REU, devices,
+screen or keyboard), naming just those cases:
+`loadtest.py name ...`; and (b) as the full suite (about 3.5 minutes, in
+the background) immediately before a commit, if it touches the build or
+tests (not for docs or inventory alone). The user wants the C64 layer
 separated from generic 6502 code some day; not started.
 
 Disk traps (2026-12-22): one-byte files read back as four (drive
