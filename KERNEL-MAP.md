@@ -120,6 +120,7 @@ places where a lower file calls a higher one without naming it.
 | Hook | Declared in | Filled by |
 |---|---|---|
 | `source` | `int` | `int` |
+| `(forget)` | `comp` | `ramfs.fs` (run by `marker`) |
 | `find-name` | `int` | `int`; later `order.fs` |
 | `(unclosed)` | `int` | `int`, then `c64io` |
 | `(refill-file)` | `int` | `c64io` |

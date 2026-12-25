@@ -193,9 +193,6 @@ defer compile, ( xt -- )	\ core-ext	compile-comma
 : !does    ( addr -- ) \ gforth	store-does
     latestxt does-code! ;
 
-: (compile) ( -- ) \ gforth-obsolete: dummy
-    true abort" (compile) doesn't work, use POSTPONE instead" ;
-
 \ \ ticks
 
 : name>comp ( nt -- w xt ) \ gforth name-to-comp
@@ -292,9 +289,6 @@ defer compile, ( xt -- )	\ core-ext	compile-comma
     here over allot swap move
 [ [THEN] ] ;
 
-: ," ( "string"<"> -- )
-    [char] " parse s, ;
-
 \ \ Header states						23feb93py
 
 \ problematic only for big endian machines
@@ -304,9 +298,6 @@ defer compile, ( xt -- )	\ core-ext	compile-comma
 
 : creset ( bmask c-addr -- )
     tuck c@ swap invert and swap c! ; 
-
-: ctoggle ( bmask c-addr -- )
-    tuck c@ xor swap c! ; 
 
 : lastflags ( -- c-addr )
     \ the address of the flags byte in the last header
@@ -567,9 +558,6 @@ defer ;-hook ( sys2 -- sys1 )
 : last?   ( -- false / nfa nfa )
     latest ?dup ;
 
-Variable warnings ( -- addr ) \ gforth
-G -1 warnings T !
-
 : reveal ( -- ) \ gforth
     last?
     if \ the last word has a header
@@ -620,6 +608,15 @@ AVariable included-names
 : (prune-list) ( dp wid -- dp )
     #threads 0 ?do  2dup (prune) cell+  loop  drop ;
 
+\ Run by MARKER once dp is back, while the forgotten
+\ code is still in memory. A library that points a
+\ built-in deferred word at its own code adds itself
+\ here to undo that; see ramfs.fs. One general hook
+\ (about 20 bytes) instead of saving each such word
+\ in every marker (78 bytes for the three File words).
+defer (forget) ( -- )
+' noop is (forget)
+
 : marker ( "<spaces>name" -- ) \ core-ext
     here  udp @  Create , A,
     current @ A,  context @ A,  ['] find-name defer@ A,
@@ -627,7 +624,7 @@ DOES> ( -- )
     dup @ udp !
     dup 2 cells + @ current !  dup 3 cells + @ context !
     dup 4 cells + @ ['] find-name defer!
-    cell+ @ dup dp !
+    cell+ @ dup dp !  (forget)
     dup included-names (prune)
     dup wordlists (prune)
     forth-wordlist (prune-list)

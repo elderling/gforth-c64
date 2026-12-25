@@ -729,6 +729,16 @@ CASES = {
     "reu16384": (REUSIZE, "256 11 22 0", None),
     "rfwrite": (RAMFS + 's" r:a" mk s" one" wl s" two" wl cl\n'
                 's" r:a" pr depth .\n', "one two 0", None),
+    # A marker made before "include ramfs" removes it:
+    # the File words must go back to the disk ones.
+    "rfforget": ("marker m\n" + RAMFS + 'm\n'
+                 "create junk 8000 allot junk 8000 0 fill\n"
+                 's" nofile" r/o open-file nip .\nmarker n n 7 .\n',
+                 "-38 7", None),
+    # A marker made after it leaves it working.
+    "rfkeep": (RAMFS + 'marker m\n: x ;\nm\n'
+               's" r:a" mk s" kept" wl cl s" r:a" pr\n',
+               "kept", None),
     # Deleting slides the later files down, also the one
     # open for reading and the one being written.
     "rfdelete": (RAMFS + 's" r:a" mk s" aaaa" wl cl\n'

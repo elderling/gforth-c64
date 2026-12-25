@@ -286,7 +286,7 @@ K-SHIFT-MASK	FACILITY-EXT	Low	no	ekey.fs
 K-UP	FACILITY-EXT	Low	no				
 KEY	CORE	High	yes	arch/6502/softuart.fs kernel/io.fs			
 KEY?	FACILITY	Medium	no	kernel-ec/facility.fs		100	Loaded from disk: include facility. Reads the KERNAL count of waiting keys.
-LEAVE	CORE	High	yes	kernel-ec/cloop.fs kernel/cond.fs	differs (interface not checked)		
+LEAVE	CORE	High	yes	kernel-ec/cloop.fs kernel/cond.fs	differs (interface not checked)		Outside a loop it crashes on execution: intentionally unchecked (comment in cloop.fs).
 LIST	BLOCK-EXT	Low	no	blocks.fs bubble.fs			
 LITERAL	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs	differs (interface not checked)		
 LOAD	BLOCK	Low	no	blocks.fs			
@@ -296,7 +296,7 @@ LSHIFT	CORE	High	yes	kernel/prim.fs cross.fs
 M*	CORE	High	yes	kernel/prim.fs			
 M*/	DOUBLE	Medium	no	kernel-ec/double.fs extend.fs		100	Loaded from disk: include double.
 M+	DOUBLE	Medium	yes	kernel/prim.fs			
-MARKER	CORE-EXT	High	yes	kernel-ec/comp.fs		100	Own version: moves each thread head back below the saved dp; restores udp. Sim and VICE suites passed 2026-12-24. Also forgets included file names. Restores the search hooks; include order has its own, which also restores the order. Since 2026-12-25 also prunes every other word list and the list chain (62 bytes).
+MARKER	CORE-EXT	High	yes	kernel-ec/comp.fs		100	Own version: moves each thread head back below the saved dp; restores udp. Sim and VICE suites passed 2026-12-24. Also forgets included file names. Restores the search hooks; include order has its own, which also restores the order. Since 2026-12-25 also prunes every other word list and the list chain (62 bytes). Runs the (forget) hook so a library can undo its changes (ramfs.fs does).
 MAX	CORE	High	yes	kernel/prim.fs			
 MIN	CORE	High	yes	kernel/prim.fs			
 MOD	CORE	High	yes	kernel-ec/main.fs		100	floored alias; coretest DIVIDE

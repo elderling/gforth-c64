@@ -81,17 +81,17 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work (2026-12-25): kernel review started. `KERNEL-MAP.md`, then
-area 1 (start-up and interpreter): `quit`, Ctrl-D and `bye` fixed,
-unused words and `license` in the banner removed; committed (full VICE
-suite passed). Area 3 (errors, `02-errors.md`) reviewed, `abort`
-and bare `-2 throw` fixed, committed (full VICE suite passed). **Next**:
-the open concerns in section 5 of `02-errors.md` (start with 6, confirm
-it in VICE), then the user picks area 2, 4-6 from the end of
-`KERNEL-MAP.md`; write `kernel-review/NN-<area>.md` in the shape of
-`01-startup-interpreter.md` (the five steps in `GOALS.md`, ASCII plus
-Mermaid). No Mermaid renderer: syntax is unchecked. Blocks are
-backlog. The user does not read very low-level source yet: finish,
+Last work (2026-12-25): kernel review. `KERNEL-MAP.md`, then areas 1
+(start-up, interpreter), 3 (errors, `02-errors.md`) and 2 (compiler,
+`03-compiler.md`) are done and committed. Stack checks, `1 0 /` and
+`LEAVE` outside a loop are **intentional tradeoffs**, commented at the
+code; do not reopen them. A library that points a built-in deferred
+word at itself must undo it in `(forget)` (see the end of `ramfs.fs`).
+**Next**: ask the user to pick area 4, 5 or 6 from the end of
+`KERNEL-MAP.md`; write `kernel-review/NN-<area>.md` (next is 04) in the
+shape of `01-startup-interpreter.md` (the five steps in `GOALS.md`,
+ASCII plus Mermaid). No Mermaid renderer: syntax is unchecked. Blocks
+are backlog. The user does not read very low-level source yet: finish,
 test and explain in plain terms.
 
 Assembler traps: mnemonics are in `asm-list` (`opcodes.fs`), so

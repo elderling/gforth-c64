@@ -22,6 +22,11 @@
 
 \ this works with flash
 
+\ LEAVE outside a loop is not checked, on purpose
+\ (2026-12-25). Its -1 is never filled in, so running
+\ the word crashes. Forth 2012 leaves this undefined,
+\ and a check would cost bytes in every image, like
+\ the stack checks we also do without.
 : (leave)   -1 , ;
 : LEAVE     postpone branch  (leave) ;  immediate restrict
 : ?LEAVE    postpone 0= postpone ?branch  (leave) ;

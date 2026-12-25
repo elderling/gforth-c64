@@ -129,7 +129,8 @@ unordered.
 
 1. **Kernel review** (section at the end). Done: the map
    (`KERNEL-MAP.md`) and area 1, start-up and the interpreter
-   (`kernel-review/`). Next: the user picks an area.
+   (`kernel-review/`); areas 3 (errors) and 2 (compiler).
+   Next: the user picks area 4, 5 or 6.
 
 `ASSEMBLER` is done (2026-12-25): the mnemonics have their own
 word list (`asm-list`, `opcodes.fs`), `include asm` loads

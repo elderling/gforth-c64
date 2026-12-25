@@ -260,9 +260,24 @@ variable d-len
 : any-read-line ( c-addr u1 fileid -- u2 flag ior )
   dup ram-id?
   if  ram-read-line  else  disk-read-line  then ;
+' open-file defer@ constant prev-open
+' close-file defer@ constant prev-close
+' read-line defer@ constant prev-read
 ' any-open-file IS open-file
 ' any-close-file IS close-file
 ' any-read-line IS read-line
+
+\ A MARKER made before this file was loaded removes
+\ it, so the File words must stop pointing here. HERE
+\ is then below this word. The hook is put back before
+\ the older one runs, which may remove itself too.
+' (forget) defer@ constant prev-forget
+: ram-forget ( -- )
+  here ['] any-open-file u< if
+    prev-open is open-file  prev-close is close-file
+    prev-read is read-line  prev-forget is (forget)
+  then  prev-forget execute ;
+' ram-forget is (forget)
 
 : read-file ( c-addr u1 fileid -- u2 ior )
   dup ram-id?
