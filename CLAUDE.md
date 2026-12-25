@@ -84,9 +84,9 @@ BASIC's other zero page use is ignored.
 Last work (2026-12-25): assembler step 1 committed (`code end-code next,`).
 Then step 2 done, structured branches included, in `kernel-ec/asm.fs`.
 `REQUIRE REQUIRED INCLUDED?` built in (sim and full VICE runs passed).
-**Next: assembler step 3**: `kernel-ec/opcodes.fs` (shared `op1`/`op8`
-words), then `disasm`; decisions under step 3 of "Assembler words" in
-`GOALS.md`. Blocks are backlog.
+Step 3 done (`include disasm`; sim and full VICE runs
+passed). **Next: `;CODE`**, step 4 of "Assembler
+words" in `GOALS.md`. Blocks are backlog.
 The kernel review (understand intent before deciding what stays; not byte
 shaving) is at the end of `GOALS.md`.
 Search-Order is deferred to the self-hosting work. `CREATE-FILE` fixed in
@@ -139,7 +139,7 @@ it whole**; search it. Its closing summary (error -14, zero page at `$58` and
 up, stack at `$BC`) is out of date.
 - `GOALS.md`: long-term goals (self-hosting, REU, fast IEC, overlays)
 - `arch/6502/asm.fs`: 17 KB host-style 6502 assembler (disassembler tables only, no disassembler code) (uses `asm/numref.fs`, `require`, `X c@`); included via `asm-include` in `mach.fs`; not yet C64-loadable
-- `kernel-ec/asm.fs` (`code end-code next,`, `include asm`)
+- `kernel-ec/asm.fs` (`code end-code next,`, `include asm`), `disasm.fs` (`include disasm`); both `require opcodes`, the shared mnemonic words
 - Trying a `cross.fs` change on a copy: it also needs `kernl64l.fi`, the untracked build files and an empty `doc/`; run the `./preforth` line from `make -n -W kernel-ec/vars.fs kernl-6502.fi`
 - `kernel-ec/file.fs` (disk File words, `include file`); kernel file words are in `c64io.fs`
 - `kernel-ec/facility.fs` (`AT-XY KEY? MS`, `include facility`; VICE-only tests)

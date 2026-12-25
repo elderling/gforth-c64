@@ -263,6 +263,20 @@ CASES = {
                 "eq if, 0 ,x sty, next, then, again, end-code\n"
                 "$12ff 1up hex . decimal 0 z? . 7 z? .\n"
                 "9 n5 . 9 w5 . 9 a5 .\n", "1300 1 0 5 5 5", None),
+    # One of each operand form, a byte that is no
+    # instruction, and a primitive (DUP). DIS-INSN is
+    # used alone to leave out addresses, which vary.
+    "disinsn": ("include disasm\n"
+                "create p  $18 c, $0a c, $a9 c, 5 c,\n"
+                "$a1 c, 2 c, $91 c, 2 c, $b6 c, 2 c,\n"
+                "$fe c, $34 c, $12 c, $6c c, $34 c, $12 c,\n"
+                "$20 c, $d2 c, $ff c, 2 c,\n"
+                ": d 0 do dup dis-insn + loop drop ;\n"
+                "p 10 d ' dup @ 7 d\n",
+                "?clc, a. asl, $05 #. lda, $02 x) lda, $02 )y sta, "
+                "$02 ,y ldx, $1234 ,x inc, $1234 ). jmp, "
+                "$ffd2 jsr, $02 c, $00 ,x ldy, $01 ,x lda, dex, "
+                "dex, $00 ,x sty, $01 ,x sta, next,", None),
     "bracketif": ("include toolsext\n0 [if]\n1 .\n[then]\n2 .\n",
                   "2", None),
     "bracketelse": ("include toolsext\n"
@@ -829,11 +843,16 @@ def run_sim(name, work):
     used = (source or "") + " ".join(cmds or [])
     for lib in ("tools", "toolsext", "string", "double", "file", "see",
                 "see-flow", "facility", "structure",
-                "asm", "nametools", "stacktools", "substitute", "reu", "alloc", "reualloc",
+                "asm", "disasm", "nametools", "stacktools", "substitute", "reu", "alloc", "reualloc",
                 "ramfs", "ramdisk"):
         if re.search(rf"(?:include|require) {lib}(?![\w-])", used):
             with open(f"kernel-ec/{lib}.fs", "rb") as f:
                 files[lib] = f.read()  # c64.sh puts it on the d64
+    # A library REQUIREs what it depends on.
+    for body in list(files.values()):
+        for dep in re.findall(rb"^require ([\w-]+)", body, re.M):
+            with open(f"kernel-ec/{dep.decode()}.fs", "rb") as f:
+                files[dep.decode()] = f.read()
     cmds = cmds or ["include " + name]
     image = sim.build(work, files)
     r = subprocess.run(

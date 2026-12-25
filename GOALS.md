@@ -72,6 +72,37 @@ Still unused: the RAM under I/O and the KERNAL (`$D000`-`$FFFF`).
 - Include nesting is 3, not the standard's 8 (drive limit). Reasons
   and the reopen alternative are in the comment at `file-depth`,
   `arch/6502/mach.fs`. Line limits are documented there too.
+  Revisit: "Someday-maybe" below.
+
+## Someday-maybe
+
+Not scheduled. Re-assess before doing or dropping.
+
+### More than 3 nested or open files (added 2026-12-25)
+
+A 1541 holds 3 sequential files open. That limits `include` nesting
+and, with it, the files a program holds open with `OPEN-FILE`. The
+idea: at the limit, close the outermost file, and later reopen it by
+name and skip the lines already read. Judged not worth about 1.6 KB
+when evaluated (comment at `file-depth`, 2026-12-21).
+
+**Re-assess against what has been added since**, as some of the cost
+may now be paid for, or be paid for by later work (possible, not
+shown; none of this is measured):
+
+- `REQUIRE` keeps the name of every file loaded (`included-names`,
+  `comp.fs`), so per-level name buffers may be unnecessary. Check:
+  names are as typed, with no record of the device, and
+  `INCLUDE-FILE` gets no name at all.
+- The `include` line reader and end-of-file handling were reworked
+  (`c64io.fs`), so the per-level state is not what was costed.
+- RAM disk (`r:`) files use no drive channel, and `OPEN-FILE
+  CLOSE-FILE READ-LINE` are deferred for it: a possible place to hook
+  this as a loadable library, costing RAM only when wanted.
+- File positioning, if done, might replace skipping lines
+  (sequential files cannot seek).
+- Libraries now `require` others (`disasm` loads `opcodes`, so it
+  uses 2 of the 3 levels), which makes the limit easier to hit.
 
 ## Next step
 
@@ -97,8 +128,9 @@ and `N>R NR> CS-PICK CS-ROLL` (`include stacktools`).
 File words write `SEQ` files; only `BSAVE` makes `PRG` (2026-12-22).
 
 REU steps 1 to 3 are done (transfer, allocator, RAM disk). Blocks are
-backlog (decided 2026-12-23). **Next: the assembler, step 2** (step 1
-done 2026-12-25; "Assembler words" below). Still open after it: the saved
+backlog (decided 2026-12-23). The assembler
+steps 1 to 3 are done; next there is `;CODE` ("Assembler words"
+below). Still open after it: the saved
 dictionary (section above; proposed, sketch first), overlays, the kernel
 review (section at the end).
 
@@ -269,34 +301,14 @@ than speeding up particular kernel words). Order:
      labels (`1 $`); Forth assemblers usually offer `IF,` `UNTIL,`
      and the like.
    - The sim RAM disk holds ~14 KB, so watch the source size.
-3. The disassembler, a separate `include` so it costs RAM only when
-   wanted. Ahead of `;CODE`: it helps the user learn from primitives.
-   **Next.** Notes for starting (2026-12-25):
-   - Nothing to cut down: `arch/6502/asm.fs` has only disassembler
-     data (`OPTAB1-3` mnemonic letters, `ADTAB1-3`), no code.
-   - Gforth's names (root `see.fs`, `arch/386/disasm.fs`):
-     `disasm ( addr u -- )`, and a deferred `discode ( addr u -- )`
-     that `SEE` calls for code words (default `dump`).
-   - Decided (2026-12-25): the opcode data is shared. Move the
-     `op1`/`op8` words and their lines from `kernel-ec/asm.fs` to
-     `kernel-ec/opcodes.fs`; `asm` and `disasm` each `require` it.
-     `disasm` searches the word list for words made by `op1`/`op8`
-     and takes the name from the header, less the comma. It handles
-     `jmp,`, `jsr,` and the 8 branches itself. Try the simple search
-     first and time it. Add `opcodes` to `c64.sh` and to `lib` in
-     `loadtest.py` (which adds a library only if a case names it).
-     `op8`'s `does>` calls `operand,`, which belongs to the
-     assembler, so it needs splitting or a `defer`.
-   - Proposed, user did not object: postfix output like our
-     assembler (branches as `$C012 bne,`); `disasm` only, `see`
-     support later (it needs to know where a primitive ends:
-     `jmp Next`, but it can branch or jump out first).
-   - `see-xt>nt` (`kernel-ec/see.fs`) names an address that is an xt.
-   - `see.fs` is 7.7 KB and `asm.fs` 6 KB against the ~14 KB sim RAM
-     disk, so a case using both may not fit.
-   - Test idea: assemble every mnemonic and mode, disassemble,
-     compare with the input (370 cases matched `llvm-mc` this way
-     for the assembler, one-off script, not kept).
+3. **Done 2026-12-25.** The disassembler: `include disasm`,
+   `disasm ( addr u -- )`. Opcode data shared in
+   `kernel-ec/opcodes.fs`. About 2.1 KB with `opcodes`; with `asm`
+   as well, 3.4 KB. About 0.2 s an instruction (up to 0.5 s) at
+   1 MHz with the plain word list search, so no cache.
+   Still open: `SEE` of code words (`discode`; it needs to know
+   where a primitive ends: `jmp Next`, but it can branch or jump
+   out first).
 4. `;CODE`.
 5. `ASSEMBLER`, only with Search-Order.
 
