@@ -349,8 +349,9 @@ Variable inc-bufp
   inc-fid !  0 inc-line !
   0 inc-paren !  1 inc-depth +!  set-inc-buf
   ['] (included) catch
-  \ -56 is QUIT passing through: no report
-  dup 0<> over -&56 <> and if
+  \ No report for -56 (QUIT passing through)
+  \ or -1 (ABORT, which is silent).
+  dup 0<> over -&56 <> and over -1 <> and if
     cr ." line " inc-line @ 0 .r ." : "
     inc-buf inc-len @ type
   then

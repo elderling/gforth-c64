@@ -701,6 +701,12 @@ CASES = {
               "22 ' v catch . . depth .\n"
               ": w ['] t catch . 4 throw ; 33 ' w catch . . depth .\n",
               "1 88 77 0 2 11 0 3 22 0 1 4 33 0", None),
+    # ABORT is silent, also from an included file.
+    "aborts": ("7 . : t abort ; 1 t\n", "7", None),
+    # -2 THROW with no ABORT" text on this line shows
+    # none, even after a caught ABORT".
+    "abortq": (None, "<<<", [': v 1 abort" bad" ;', "' v catch . .",
+                             "-2 throw"]),
     # Cases for include reu. "a 1000 0 4" is 4 bytes at
     # a, to or from REU address 1000.
     "reuxfer": ("include reu\n"
@@ -835,7 +841,7 @@ SIM_ONLY = {"ctrld"}
 # Typed commands that leave the C64 asking for more input, so
 # they never print " ok": give these a fixed time instead. A
 # new one not listed here still passes, but takes 180 s.
-NO_OK = {"refillkb": {"t"}, "bracketkb": {"0 [if]", "1"},
+NO_OK = {"aborts": {"include aborts"}, "refillkb": {"t"}, "bracketkb": {"0 [if]", "1"},
          "quiteval": {'s" quit" evaluate'}, "quitnest": {"include q2"},
          "quitmany": {"include q"}, "quitstack": {"1 2 3 quit"}, "byereset": {"bye"}}
 

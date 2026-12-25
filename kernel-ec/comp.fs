@@ -531,6 +531,20 @@ defer ;-hook ( sys2 -- sys1 )
 [THEN]
     defstart ] :-hook ;
 
+\ A definition that fails to compile keeps its bytes.
+\ The half-built word is never revealed, so it cannot
+\ be found or run; only the memory is lost. Left so on
+\ purpose (2026-12-25), not an oversight:
+\ - A typo costs a few dozen bytes, and Forth 2012
+\   does not ask for them back.
+\ - Rolling back would stay in the image (estimate 60
+\   to 80 bytes). Moving dp alone is not enough: words
+\   defined inside [ ] would leave the search lists
+\   pointing at erased memory, so it needs MARKER's
+\   pruning.
+\ - It would not recover the words a file compiled
+\   before the error, usually the bigger loss. MARKER
+\   recovers both.
 : : ( "name" -- colon-sys ) \ core	colon
     Header (:noname) ;
 

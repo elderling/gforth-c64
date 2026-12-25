@@ -66,8 +66,8 @@ word	wordset	priority	in_build	source_files	stripped_vs_full	percent_complete	no
 ?DO	CORE-EXT	High	yes	kernel-ec/cloop.fs locals.fs kernel/cond.fs	differs (interface not checked)		
 ?DUP	CORE	High	yes	kernel/prim.fs cross.fs			
 @	CORE	High	yes	arch/6502/prim.fs cross.fs			
-ABORT	CORE EXCEPTION-EXT	High	yes	kernel-ec/basics.fs kernel/basics.fs			
-ABORT"	CORE EXCEPTION-EXT	High	yes	kernel-ec/quotes.fs kernel/quotes.fs	differs (interface not checked)		
+ABORT	CORE EXCEPTION-EXT	High	yes	kernel-ec/basics.fs kernel/basics.fs		100	2026-12-25: uncaught ABORT is silent (Forth 2012); was "error #-1".
+ABORT"	CORE EXCEPTION-EXT	High	yes	kernel-ec/quotes.fs kernel/quotes.fs	differs (interface not checked)	100	2026-12-25: a bare -2 THROW no longer shows an old message.
 ABS	CORE	High	yes	kernel/prim.fs			
 ACCEPT	CORE	High	yes	kernel-ec/saccept.fs kernel/accept.fs kernel/saccept.fs	differs (interface not checked)		Ctrl-D is dropped (was end of input). loadtest ctrld (sim)
 ACTION-OF	CORE-EXT	High	yes	kernel-ec/comp.fs		100	From compat/defer.fs. loadtest actionof

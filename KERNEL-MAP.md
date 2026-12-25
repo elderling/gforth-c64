@@ -46,7 +46,7 @@ source lines, comments included.
 |---|---|---|
 | `kernel-ec/io.fs` | 62 | `type cr space(s) bell`, `."` run time |
 | `kernel-ec/nio.fs` | 112 | Printing numbers: `<# # #>`, `.`, `u.`, `d.` |
-| `kernel-ec/errore.fs` | 54 | Error message texts and `.error` |
+| `kernel-ec/errore.fs` | 54 | `.error`; the list of message texts is empty |
 | `kernel/version.fs` | | The version string |
 
 ### 4. Interpreter

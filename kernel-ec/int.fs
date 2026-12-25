@@ -552,14 +552,18 @@ Defer 'quit
 
 : (quit) ( -- )
     \ exits only through THROW etc.
-    BEGIN cr refill WHILE interpret prompt
+    BEGIN cr refill WHILE "error off interpret prompt
     REPEAT  bye ;
 
 ' (quit) IS 'quit
 
 : DoError ( throw-code -- )
+    \ -1 is ABORT: Forth 2012 wants no message.
+    dup -1 =  IF  drop EXIT  THEN
     cr source drop >in @ type ." <<< "
-    dup -2 =  IF  "error @ count type  drop  EXIT  THEN
+    \ -2 is ABORT". "error is 0 when this line
+    \ set no text, as after a bare -2 THROW.
+    dup -2 =  IF  drop "error @ ?dup IF  count type  THEN  EXIT  THEN
     .error ;
 
 : quit ( ?? -- ?? ) \ core
