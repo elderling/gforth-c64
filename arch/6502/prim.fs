@@ -217,6 +217,13 @@ Code: :dodoes
 	IP 1+		STA,
 			Next,
 end-code
+
+\ A primitive, not the colon fallback in kernel/prim.fs:
+\ NEXT, in kernel-ec/asm.fs reads the address of Next
+\ out of its JMP.
+Code noop ( -- )
+		Next,
+end-code
  	
 Code: :dodefer
 	'4 dout

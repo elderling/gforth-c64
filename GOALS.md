@@ -97,8 +97,8 @@ and `N>R NR> CS-PICK CS-ROLL` (`include stacktools`).
 File words write `SEQ` files; only `BSAVE` makes `PRG` (2026-12-22).
 
 REU steps 1 to 3 are done (transfer, allocator, RAM disk). Blocks are
-backlog (decided 2026-12-23). **Next: the assembler, step 1** (chosen
-2026-12-24; "Assembler words" below). Still open after it: the saved
+backlog (decided 2026-12-23). **Next: the assembler, step 2** (step 1
+done 2026-12-25; "Assembler words" below). Still open after it: the saved
 dictionary (section above; proposed, sketch first), overlays, the kernel
 review (section at the end).
 
@@ -236,15 +236,17 @@ Notes for blocks (step 4, backlog):
 None of `CODE ;CODE ASSEMBLER` is on the C64 (`EDITOR` is rated with
 them but needs an editor). **Chosen as the next work 2026-12-24**, for
 writing and examining `code` words on the C64 (more useful to the user
-than speeding up particular kernel words). Not started. Order:
+than speeding up particular kernel words). Order:
 
-1. **Start here.** `CODE END-CODE`, loaded from disk, instructions
+1. **Done 2026-12-25** (`include asm`, `kernel-ec/asm.fs`; `next,`
+   reads Next's address out of the primitive `noop`). Plan was:
+   `CODE END-CODE`, loaded from disk, instructions
    entered with `c,`. Tried by hand in the sim and it works:
    `header x reveal here 2 + ,` then the machine code, ending in a
    `JMP` to `Next` ($0834 in that build; take it from the kernel, do
    not hard-code it; how the kernel hands it over is to be decided).
    Machine code must preserve `X`, the data stack pointer.
-2. An assembler cut down from `arch/6502/asm.fs`, same postfix syntax,
+2. **Next.** An assembler cut down from `arch/6502/asm.fs`, same postfix syntax,
    no disassembler or word lists (`include asm`). `asm.fs` as it stands
    needs `asm/numref.fs` and `asm/basic.fs`, `also assembler`, the cross
    forms `X c,` `X c@`, and about 1 KB or more of tables.

@@ -227,6 +227,15 @@ CASES = {
                "x 10 97 fill x 10 dump\n", "?61 61 aa", None),
     "toolsbase": ("hex\ninclude tools\n1f .s decimal .\n",
                   "<1> 1f 31", None),
+    # CODE words: a store that leaves the stack alone,
+    # then one that changes the top of the stack.
+    "codewords": ("include asm\n"
+                  "variable v\n"
+                  "code set $a9 c, #42 c, $8d c, v , next, end-code\n"
+                  "code 1up $f6 c, 0 c, $d0 c, 2 c, $f6 c, 1 c,\n"
+                  "next, end-code\n"
+                  "7 set v c@ . . $12ff 1up hex . decimal\n",
+                  "42 7 1300", None),
     "bracketif": ("include toolsext\n0 [if]\n1 .\n[then]\n2 .\n",
                   "2", None),
     "bracketelse": ("include toolsext\n"
@@ -787,7 +796,7 @@ def run_sim(name, work):
     used = (source or "") + " ".join(cmds or [])
     for lib in ("tools", "toolsext", "string", "double", "file", "see",
                 "see-flow", "facility", "structure",
-                "nametools", "stacktools", "substitute", "reu", "alloc", "reualloc",
+                "asm", "nametools", "stacktools", "substitute", "reu", "alloc", "reualloc",
                 "ramfs", "ramdisk"):
         if re.search(rf"include {lib}(?![\w-])", used):
             with open(f"kernel-ec/{lib}.fs", "rb") as f:

@@ -2690,9 +2690,17 @@ X has? does-jsr [IF]
 
 Defer gset-extra
 
+X has? does-jsr [IF]
+\ C64: the code field points at the defining word's 4 byte stub, just
+\ before its DOES> thread. :dodoes needs the stub's JSR to find the thread.
+: (dodoes,) ( does-action-ghost -- )
+    ]comp dup g>xt 4 - T a, H comp[
+    gset-extra ;
+[ELSE]
 : (dodoes,) ( does-action-ghost -- )
     ]comp [G'] :dodoes cfaddr, comp[
-    gset-extra ;					' (dodoes,) plugin-of dodoes,
+    gset-extra ;
+[THEN]					' (dodoes,) plugin-of dodoes,
 
 : (dlit,) ( n -- ) compile lit td, ;			' (dlit,) plugin-of dlit,
 
@@ -3035,6 +3043,10 @@ Cond: DOES>
 \  compile :dodoes gexecute
 \  T here H tcell - reloff 
   2 refered 
+  \ The DOES> code is not compiled yet, so the code field is filled in
+  \ later. C64: reserve its cell, or the data laid down next lands in it
+  \ and is overwritten.
+  [ T has? does-jsr H ] [IF]  T 0 a, H  [THEN]
   ;
 
 : takeover-x-semantics ( S constructor-ghost new-ghost -- )

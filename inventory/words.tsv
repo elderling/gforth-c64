@@ -107,7 +107,7 @@ CHARS	CORE	High	yes	kernel-ec/basics.fs kernel/basics.fs cross.fs
 CLOSE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs kernel-ec/ramfs.fs			With include ramdisk, also works on r: names (RAM disk in the REU).
 CMOVE	STRING	Medium	yes	arch/6502/prim.fs kernel/prim.fs			
 CMOVE>	STRING	Medium	yes	kernel/prim.fs			
-CODE	TOOLS-EXT	Medium	no	asm/basic.fs code.fs cross.fs			
+CODE	TOOLS-EXT	Medium	no	kernel-ec/asm.fs		100	Loaded from disk: include asm (CODE END-CODE NEXT,). No mnemonics yet: machine code is entered with c, and , (assembler is GOALS.md step 2).
 COMPARE	STRING	Medium	yes	kernel/prim.fs			
 COMPILE,	CORE-EXT	High	yes	kernel-ec/comp.fs kernel/int.fs cross.fs			
 CONSTANT	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs			
@@ -148,7 +148,7 @@ DMAX	DOUBLE	Medium	no	kernel-ec/double.fs stuff.fs		100	Loaded from disk: includ
 DMIN	DOUBLE	Medium	no	kernel-ec/double.fs stuff.fs		100	Loaded from disk: include double.
 DNEGATE	DOUBLE	Medium	yes	kernel/prim.fs			
 DO	CORE	High	yes	kernel-ec/cloop.fs locals.fs kernel/cond.fs	differs (interface not checked)		
-DOES>	CORE	High	yes	kernel-ec/comp.fs locals.fs cross.fs		100	Fixed for C64: JSR stub (prim.fs :dodoes, cross.fs doeshandler,). Cross-built DOES> children do not work; test/c64/check_image.py rejects them.
+DOES>	CORE	High	yes	kernel-ec/comp.fs locals.fs cross.fs		100	Fixed for C64: JSR stub (prim.fs :dodoes, cross.fs doeshandler,). Cross-built children (field, Value) fixed 2026-12-25 in cross.fs.
 DROP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs ans-report.fs			
 DU<	DOUBLE-EXT	Medium	no	kernel-ec/double.fs		100	Loaded from disk: include double.
 DUMP	TOOLS	Medium	no	kernel-ec/tools.fs	differs (interface not checked)	100	Loaded from disk: include tools. 8 bytes a line for 40 columns; non-ASCII bytes print as dots.

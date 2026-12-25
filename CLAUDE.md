@@ -57,7 +57,7 @@ The user is on a limited plan.
 - Word set: include list in `kernel-ec/main.fs`, feature flags in `arch/6502/mach.fs`; `/ mod` aliases are only in `kernel/main.fs`
 - In this build `kernel/aliases.fs` is skipped (`prims` off), and `kernel/doers.fs` and `kernel-ec/doers.fs` compile nothing (compiler on)
 - `has? os` is off: `basics.fs` compiles the plain `catch`/`throw`; uncaught errors are reported by `quit` in `int.fs`. Check `[IF]` branches before tracing dependencies
-- Embedded-kernel traps: cross-built `DOES>` children (`field`, `Value`, ...) do not work on this target; use `:`, `Constant`, `Variable`. `c64.sh` runs `test/c64/check_image.py` to catch them
+- Embedded-kernel trap: in kernel source `Value` and `field` work (`cross.fs` fixed 2026-12-25), but cross cannot run your own `Create ... DOES>` defining word at build time
 - Number base leaks between cross-compiled files and is mostly hex (`vars.fs`); write decimal literals as `#255`
 - `DOES>` on C64: one cell code field, `JSR :dodoes` stub (`:dodoes` in `arch/6502/prim.fs`, feature `does-jsr`)
 
@@ -85,8 +85,9 @@ Last work (2026-12-24): duplicate header names (`bounds`, `up!`, `up`) removed;
 sim (120) and full VICE (138) passed, committed. Before that, same day:
 threaded dictionary (16 threads), `bench.py`, `prof.py`, two `include`
 speedups (`GOALS.md`). The kernel review (end of `GOALS.md`) is not started.
-**Next: the assembler, step 1** (`CODE END-CODE`; `GOALS.md`, "Assembler
-words"). Not started. Blocks are backlog.
+Assembler step 1 (`include asm`: `code end-code next,`) done 2026-12-25,
+sim only, not committed. **Next: step 2**, mnemonics (`GOALS.md`,
+"Assembler words"). Blocks are backlog.
 The kernel review (understand intent before deciding what stays; not byte
 shaving) is at the end of `GOALS.md`.
 Search-Order is deferred to the self-hosting work. `CREATE-FILE` fixed in
@@ -136,6 +137,7 @@ it whole**; search it. Its closing summary (error -14, zero page at `$58` and
 up, stack at `$BC`) is out of date.
 - `GOALS.md`: long-term goals (self-hosting, REU, fast IEC, overlays)
 - `arch/6502/asm.fs`: 17 KB host-style 6502 assembler/disassembler (uses `asm/numref.fs`, `require`, `X c@`); included via `asm-include` in `mach.fs`; not yet C64-loadable
+- `kernel-ec/asm.fs` (`code end-code next,`, `include asm`)
 - `kernel-ec/file.fs` (disk File words, `include file`); kernel file words are in `c64io.fs`
 - `kernel-ec/facility.fs` (`AT-XY KEY? MS`, `include facility`; VICE-only tests)
 - `kernel-ec/reu.fs` (`reu-stash reu-fetch reu-swap reu-banks`, `include reu`); `REU` in `loadtest.py` gives a case its VICE REU size

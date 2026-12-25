@@ -423,8 +423,7 @@ doer? :dofield [IF]
     : (Field)  Create DOES> @ + ;
 [THEN]
 
-\ No interpret/compile: here. It is not Forth 2012, and cross cannot
-\ build its field words (see test/c64/check_image.py).
+\ No interpret/compile: here. It is not Forth 2012.
 
 \ IS Defer What's Defers TO                            24feb93py
 
