@@ -124,23 +124,16 @@ would not understand, and nothing needs two devices yet.
 **Queue (set by the user 2026-12-25).** Everything else below stays
 unordered.
 
-1. **`SEE` of `code` words**: show their machine code. Now `see.fs`
-   only prints `code` for them (last branch of `see`). Starting notes:
-   - `dis-insn` and `disasm` are in `kernel-ec/disasm.fs`.
-   - A child of `;CODE` takes the same branch: its code field points
-     into the defining word.
-   - Open: where the code ends. It finishes with `jmp Next`
-     (`['] noop @ 1+ @`), but can branch or jump past that first.
-   - Open: whether `see` loads the disassembler or only uses it when
-     loaded (RAM).
-   - Sim RAM disk (~14 KB): `see`, `disasm` and `opcodes` are about
-     13 KB of source together, so one case may not hold them.
-2. **`ASSEMBLER`** (Forth 2012 TOOLS-EXT). It adds the assembler's
+1. **`ASSEMBLER`** (Forth 2012 TOOLS-EXT). It adds the assembler's
    word list to the search order, which `include order` now has
    (done 2026-12-25). To settle: `disasm.fs` finds opcode words
    only in `forth-wordlist`, so it must follow them if they move,
-   and it breaks today if loaded while another list is current.
-3. **Kernel review** (section at the end): the map first.
+   and it breaks today if loaded while another list is current,
+   which now affects `SEE` of `code` words too.
+2. **Kernel review** (section at the end): the map first.
+
+`SEE` shows `code` words as machine code (2026-12-25) and
+loads `disasm` itself; how it finds the end is in `see.fs`.
 
 The missing High words are all in (2026-12-21). Now: the Medium word
 sets, loaded from disk, not built in (decided 2026-12-22). Tools went
@@ -341,9 +334,8 @@ than speeding up particular kernel words). Order:
    `kernel-ec/opcodes.fs`. About 2.1 KB with `opcodes`; with `asm`
    as well, 3.4 KB. About 0.2 s an instruction (up to 0.5 s) at
    1 MHz with the plain word list search, so no cache.
-   Still open: `SEE` of code words (`discode`; it needs to know
-   where a primitive ends: `jmp Next`, but it can branch or jump
-   out first).
+   `SEE` of code words: done 2026-12-25 (`see-code` in
+   `kernel-ec/see.fs`).
 4. **Done 2026-12-25.** `;CODE` in `kernel-ec/asm.fs`, with the
    constant `w` (read out of `docon:`). 62 bytes.
 5. `ASSEMBLER` (queued, see "Next step").

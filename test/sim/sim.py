@@ -29,7 +29,7 @@ BIN = os.environ.get("MOS_BIN", os.path.expanduser("~/bin/llvm-mos/bin"))
 # is fine as long as that test does not fill memory that far.
 SECTIONS = {".text": 0xF800, ".kernal": 0xFFB7, ".vectors": 0xFFFC}
 DISK_END = SECTIONS[".text"]
-DISK_MIN = 0xC000   # a bigger disk than this leaves is an error
+DISK_MIN = 0xA000   # a bigger disk than this leaves is an error
 LINK = """SECTIONS {
   .text 0xF800 : { *(.text) }
   .bss : { *(.bss) }

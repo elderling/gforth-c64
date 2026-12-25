@@ -204,9 +204,9 @@ kernel-ec/tools.fs	.S ? DUMP WORDS, loaded from disk (include tools)	Medium: Too
 kernel-ec/nametools.fs	SYNONYM TRAVERSE-WORDLIST NAME>INTERPRET NAME>COMPILE (include nametools)	Medium: Tools ext	190	Loaded from disk		no
 kernel-ec/reu.fs	REU transfers and size: reu-stash reu-fetch reu-swap reu-banks (include reu)	None	422	Loaded from disk		yes
 kernel-ec/stacktools.fs	N>R NR> CS-PICK CS-ROLL (include stacktools)	Medium: Tools ext	112	Loaded from disk		no
-kernel-ec/see-flow.fs	IF BEGIN DO structures for SEE (include see-flow)	Medium: Tools	2100	Loaded from disk	kernel-ec/see.fs	no
+kernel-ec/see-flow.fs	IF BEGIN DO structures for SEE (include see-flow)	Medium: Tools	2100	Loaded from disk	kernel-ec/see.fs kernel-ec/opcodes.fs kernel-ec/disasm.fs	no
 kernel-ec/structure.fs	Structure words: +FIELD FIELD: CFIELD: BEGIN-STRUCTURE (include structure)	Medium: Facility ext	300	Loaded from disk		no
-kernel-ec/see.fs	SEE, linear listing (include see)	Medium: Tools	2600	Loaded from disk		no
+kernel-ec/see.fs	SEE, linear listing (include see)	Medium: Tools	3000	Loaded from disk	kernel-ec/opcodes.fs kernel-ec/disasm.fs	no
 kernel-ec/toolsext.fs	[IF] [ELSE] [THEN] [DEFINED] [UNDEFINED], loaded from disk (include toolsext)	Medium: Tools ext	900	Loaded from disk		no
 kernel-ec/vars.fs	Memory map, system variables, /line, user area	Support	250	In kernel		no
 kernel-ec/version.fs	Version string 0.7.9; unused: int.fs requires kernel/version.fs instead	None	30	Not used on C64		no

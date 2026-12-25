@@ -443,6 +443,26 @@ CASES = {
                    "-27648 30517 1000 4000 m*/ d.\n"
                    "-27648 30517 -1000 4000 m*/ d.\n",
                    "3 -4 -4 3 -4 42857 500000000 -500000000", None),
+    # SEE of machine code loads the disassembler itself,
+    # and must not stop at a JMP that a branch passes:
+    # ELSE and WHILE, then a ;CODE child. Addresses
+    # vary, so check() blanks them.
+    "seecode": ("include see\ninclude asm\n"
+                "code e eq if, iny, else, dey, then, next, end-code\n"
+                "code w begin, eq while, iny, repeat, next, end-code\n"
+                ": con create , ;code next, end-code 5 con f\n"
+                "see e see w see f\n",
+                "?code e *: $* bne, *: iny, *: $* jmp, *: dey, "
+                "*: next, end-code "
+                "code w *: $* bne, *: iny, *: $* jmp, *: next, end-code "
+                "code f *: next, end-code", None),
+    # (LOOP) ends in two opposite branches, no JMP.
+    # Its listing is taller than the screen, so the
+    # same pair is made by hand.
+    "seeloop": ("include see\n"
+                "create p  $b0 c, $fe c, $90 c, $fc c,\n"
+                "p see-code\n",
+                "?*: $* bcs, *: $* bcc, end-code", None),
     # Linear listing: offsets and jump targets.
     "seelist": ("include see\n: t if 1 then ;\nsee t\n",
                 ": t 0 ?branch >8 4 1 8 ;", None),
@@ -453,10 +473,10 @@ CASES = {
                  "70 postpone if 72 ;", None),
     "seekinds": ("include see\n-5 constant c  variable v\n"
                  "defer f ' dup is f\n"
-                 "see c see v see f see dup\n",
-                 "-5 constant c variable v defer f ' dup is f code dup",
+                 "see c see v see f\n",
+                 "-5 constant c variable v defer f ' dup is f",
                  None),
-    "seeif": ('include see\ninclude see-flow\n'
+    "seeif": ('include see-flow\n'
               ': t if ." a" else 2 then ;\nsee t\n',
               ': t if ." a" else 2 then ;', None),
     "seebegin": ("include see\ninclude see-flow\n"
@@ -935,10 +955,12 @@ def run_sim(name, work):
             with open(f"kernel-ec/{lib}.fs", "rb") as f:
                 files[lib] = f.read()  # c64.sh puts it on the d64
     # A library REQUIREs what it depends on.
-    for body in list(files.values()):
+    todo = list(files.values())
+    for body in todo:  # grows: dependencies have their own
         for dep in re.findall(rb"^require ([\w-]+)", body, re.M):
             with open(f"kernel-ec/{dep.decode()}.fs", "rb") as f:
                 files[dep.decode()] = f.read()
+                todo.append(files[dep.decode()])
     cmds = cmds or ["include " + name]
     image = sim.build(work, files)
     r = subprocess.run(
@@ -961,6 +983,9 @@ def check(name, runner=run):
         except (OSError, subprocess.SubprocessError) as e:
             return False, f"ERROR {e}"
     want = CASES[name][1]
+    if name.startswith("see"):  # code addresses vary
+        got = re.sub(r"\$[0-9a-f]{4}(?![0-9a-f])", "$*",
+                     re.sub(r"\b[0-9a-f]{4}: ", "*: ", got))
     if want[0] in "#?":  # output must contain this
         return want.lstrip("?") in got, got
     return got.removesuffix("ok").strip() == want, got

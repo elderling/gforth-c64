@@ -21,6 +21,8 @@
 \ Loaded from disk on the C64:  include see
 \ This file lists a definition item by item, with offsets.
 \ For IF, loops and so on, also:  include see-flow
+\ CODE words are shown as machine code, so this loads
+\ the disassembler (disasm.fs) too.
 \
 \ Written for this kernel rather than ported: GForth's see.fs
 \ needs locals, quotations and dynamic strings, and does not
@@ -37,6 +39,12 @@
 \   DOES>    lit stub, !does, ;s, 4 byte stub, thread
 
 base @ decimal
+
+\ disasm requires opcodes itself, but loading that
+\ first keeps the files from nesting one deeper: only
+\ three can be open (file-depth, arch/6502/mach.fs).
+require opcodes
+require disasm
 
 \ Names.  >head-noprim crashes on this build, and primitives
 \ are reached through alias headers, so search the word list.
@@ -193,6 +201,34 @@ variable see-start
 defer see-thread ( body -- )
 ' see-list is see-thread
 
+\ Machine code. Nothing records where it ends, so SEE
+\ stops at the first jump or return that no earlier
+\ branch reaches past. The branch that skips an ELSE, or
+\ leaves a WHILE loop, lands after the JMP, so forward
+\ JMPs need no special care. A branch straight after its
+\ opposite (BCS then BCC, as in (LOOP)) is always taken.
+\ Not handled: code that only a forward JMP reaches.
+variable see-far   \ highest branch target so far
+variable see-prev  \ the previous opcode
+: see-branch-op? ( byte -- f )  31 and 16 = ;
+: see-reach ( addr -- )  \ note where a branch goes
+  dup 1+ c@  dup 127 > if 256 - then  + 2 +
+  see-far @ 2dup u< if nip else drop then  see-far ! ;
+: see-stop? ( addr -- f )  \ never goes on to the next one?
+  dup c@ see-branch-op? if
+    dup see-reach  c@ see-prev @ xor 32 = exit then
+  c@ dup 76 = over 108 = or      \ jmp, jmp ()
+  over 96 = or over 64 = or      \ rts, rti
+  swap 0= or ;                   \ brk
+: see-code ( addr -- )
+  dup see-far !  0 see-prev !
+  begin   ( addr )
+    cr dup 4 .hex ." : "
+    dup see-stop?  over dis-insn   ( addr stop? len )
+    rot dup c@ see-prev !  +       ( stop? next )
+    swap over see-far @ u> and
+  until drop  cr ." end-code " ;
+
 variable see-nt
 variable see-xt
 : see-name ( -- )  see-nt @ name>string see-word ;
@@ -226,7 +262,7 @@ variable see-xt
     else dup douser: = if
       drop s" user" see-definer
     else dodefer: = if see-defer
-    else s" code" see-definer
+    else s" code" see-definer  see-xt @ @ see-code
     then then then then then
   then
   see-immediate ;

@@ -26,6 +26,9 @@
 \ definition that jumps in unusual ways (CS-ROLL and the like)
 \ is shown with the nearest structure words.
 
+\ One after another, not nested, as in see.fs
+require opcodes
+require disasm
 require see
 
 base @ decimal

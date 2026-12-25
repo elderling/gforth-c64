@@ -353,7 +353,7 @@ SAVE-INPUT	CORE-EXT	Low	no	kernel/input.fs		0	Needs saved file positions (REPOSI
 SCR	BLOCK-EXT	Low	no	blocks.fs			
 SEARCH	STRING	Medium	no	kernel-ec/string.fs extend.fs ds2texi.fs		100	Loaded from disk: include string.
 SEARCH-WORDLIST	SEARCH	Low	no	kernel-ec/order.fs kernel/int.fs		100	Loaded from disk: include order.
-SEE	TOOLS	Medium	no	kernel-ec/see.fs kernel-ec/see-flow.fs		100	Loaded from disk: include see (linear listing with offsets), then include see-flow (IF, BEGIN, DO). Written for this kernel, not see.fs. About 2.6 KB plus 2.1 KB; 1 to 13 s a word at 1 MHz.
+SEE	TOOLS	Medium	no	kernel-ec/see.fs kernel-ec/see-flow.fs		100	Loaded from disk: include see (linear listing with offsets), then include see-flow (IF, BEGIN, DO). Written for this kernel, not see.fs. Colon words as a thread, CODE and primitives as machine code (loads disasm itself, 2026-12-25). include see takes about 5.1 KB, 2.1 KB of it the disassembler; see-flow 2.1 KB more; 1 to 13 s a word at 1 MHz.
 SET-CURRENT	SEARCH	Low	no	kernel-ec/order.fs search.fs wf.fs		100	Loaded from disk: include order.
 SET-ORDER	SEARCH	Low	no	kernel-ec/order.fs search.fs		100	Loaded from disk: include order.
 SET-PRECISION	FLOAT-EXT	Low	no	float.fs			

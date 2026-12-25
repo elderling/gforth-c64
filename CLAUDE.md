@@ -82,8 +82,8 @@ BASIC's other zero page use is ignored.
 ## Status
 
 Last work (2026-12-25): Search-Order committed (`include order`;
-full VICE 151 cases passed). **Next**: `SEE` of `code` words, then
-`ASSEMBLER`, then the kernel review; starting notes at "Next step" in
+full VICE 151 cases passed). Then `SEE` of `code` words committed
+(full VICE 153 cases passed). **Next**: `ASSEMBLER`, then the kernel review; starting notes at "Next step" in
 `GOALS.md`. Blocks are backlog. The user does not read very low-level
 source yet: finish, test and explain in plain terms.
 
@@ -106,7 +106,7 @@ The kernel has no `nextname` (use `header,` `reveal`). A control-flow item
 
 `>head-noprim` crashes on this build and primitives have alias headers:
 to name an xt, search the word list (`see-xt>nt` in `see.fs`). The sim
-RAM disk holds ~14 KB; always run `sim.py` with `timeout`.
+RAM disk holds ~22 KB; always run `sim.py` with `timeout`.
 
 VICE cases take their libraries from `gforth-c64.d64`: run `./c64.sh` first
 after editing a disk library (`--sim` reads the source directly).
@@ -143,7 +143,7 @@ up, stack at `$BC`) is out of date.
 - `kernel-ec/alloc.fs` (region allocator, no REU words), `reualloc.fs` (REU layer, `include reualloc`)
 - `kernel-ec/ramfs.fs` (RAM disk file system, no REU words; hooks the File words), `ramdisk.fs` (REU store). `OPEN-FILE CLOSE-FILE READ-LINE` are deferred for it
 - `scan` is high-level Forth, about 0.9 ms a character (defined only in `kernel-ec/basics.fs`); `k-line` is the fast code line reader
-- `kernel-ec/string.fs` (`-trailing blank search`): on the d64, `include string`. `test/sim` RAM disk is ~14 KB, so `loadtest.py` adds a library only to cases that include it
+- `kernel-ec/string.fs` (`-trailing blank search`): on the d64, `include string`. `test/sim` RAM disk is ~22 KB, so `loadtest.py` adds a library only to cases that include it
 - `kernel-ec/main.fs`: include list; `tools.fs` (`.s ? dump words`) is not built in: `c64.sh` writes it to the d64, `include tools`; `toolsext.fs` (`[if] [defined]`) likewise, `include toolsext`; `cbr.fs`/`cloop.fs` are in via `cond.fs`. `kernel.fs` includes `int.fs`, `comp.fs`, `saccept.fs`
 - `arch/6502/mach.fs`: image and dictionary `$07FF`..`$D000` (`kernel-size`; BASIC ROM off, see `c64-cold`); stack-size constants look like unused cross leftovers
 - `inventory/files.tsv`: per-file inventory (master copy); `inventory/index.html` is its viewer, published at https://claude.ai/artifact/1tw9qQyTeYZmf9YFtQDyEa (private; update only in batches or when asked). `inventory/*.tsv` are the only copies (import into Google Sheets as tab-separated if needed)
