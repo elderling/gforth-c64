@@ -81,11 +81,15 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work (2026-12-25): Search-Order, then `SEE` of `code` words,
-then `ASSEMBLER`, all committed (full VICE suite passed). **Next**:
-the kernel review (the map first); see "Next step" and the section
-at the end of `GOALS.md`. Blocks are backlog. The user does not read
-very low-level source yet: finish, test and explain in plain terms.
+Last work (2026-12-25): kernel review started. `KERNEL-MAP.md`, then
+area 1 (start-up and interpreter): `quit`, Ctrl-D and `bye` fixed,
+unused words and `license` in the banner removed; committed (full VICE
+suite passed). **Next**: the user picks area 2-6 from the end of
+`KERNEL-MAP.md`; write `kernel-review/NN-<area>.md` in the shape of
+`01-startup-interpreter.md` (the five steps in `GOALS.md`, ASCII plus
+Mermaid). No Mermaid renderer: syntax is unchecked. Blocks are
+backlog. The user does not read very low-level source yet: finish,
+test and explain in plain terms.
 
 Assembler traps: mnemonics are in `asm-list` (`opcodes.fs`), so
 outside `code` use `also assembler` (plain `assembler` with Forth
@@ -97,9 +101,9 @@ be open: `require` dependencies one after another (`see.fs`).
 Traps (2026-12-22): colon fallbacks in `kernel/prim.fs` may never have run
 upstream (`2R@` was wrong); test one before building on it. The C64 screen
 has no `|`, so do not use it in expected test output. The full VICE run takes
-about 3.5 minutes (206 s for 137 cases); a typed command that
+about 4.5 minutes (259 s for 161 cases); a typed command that
 prints no " ok" goes in `NO_OK` in `loadtest.py`. `fdel` and `fcreate` write to disk, so
-they are VICE only (`VICE_ONLY` in `loadtest.py`).
+they are VICE only (`VICE_ONLY` in `loadtest.py`); `SIM_ONLY` is for keys VICE's monitor cannot type.
 
 Word-level load profile: `python3 test/sim/prof.py kernel-ec/<lib>.fs` (about 1 s; KERNAL time is the stand-in's).
 Number conversion: `digit? accumulate >number` in `kernel-ec/basics.fs`, `s>number?` and `snumber?` in `kernel-ec/int.fs`; all colon words (`um*` is code).
@@ -122,7 +126,7 @@ Testing (2026-12-24): after each change run
 `python3 test/c64/loadtest.py --sim` (under 1 s). Run VICE only (a) for
 what the sim cannot capture (`VICE_ONLY` cases, drive, REU, devices,
 screen or keyboard), naming just those cases:
-`loadtest.py name ...`; and (b) as the full suite (about 3.5 minutes, in
+`loadtest.py name ...`; and (b) as the full suite (about 4.5 minutes, in
 the background) immediately before a commit, if it touches the build or
 tests (not for docs or inventory alone). The user wants the C64 layer
 separated from generic 6502 code some day; not started.
@@ -151,6 +155,8 @@ up, stack at `$BC`) is out of date.
 - `kernel-ec/ramfs.fs` (RAM disk file system, no REU words; hooks the File words), `ramdisk.fs` (REU store). `OPEN-FILE CLOSE-FILE READ-LINE` are deferred for it
 - `scan` is high-level Forth, about 0.9 ms a character (defined only in `kernel-ec/basics.fs`); `k-line` is the fast code line reader
 - `kernel-ec/string.fs` (`-trailing blank search`): on the d64, `include string`. `test/sim` RAM disk is ~26 KB, so `loadtest.py` adds a library only to cases that include it
+- `KERNEL-MAP.md`: what each kernel file does and how they depend (kernel review)
+- `kernel-review/`: one file per reviewed area (ASCII and Mermaid diagrams)
 - `kernel-ec/main.fs`: include list; `tools.fs` (`.s ? dump words`) is not built in: `c64.sh` writes it to the d64, `include tools`; `toolsext.fs` (`[if] [defined]`) likewise, `include toolsext`; `cbr.fs`/`cloop.fs` are in via `cond.fs`. `kernel.fs` includes `int.fs`, `comp.fs`, `saccept.fs`
 - `arch/6502/mach.fs`: image and dictionary `$07FF`..`$D000` (`kernel-size`; BASIC ROM off, see `c64-cold`); stack-size constants look like unused cross leftovers
 - `inventory/files.tsv`: per-file inventory (master copy); `inventory/index.html` is its viewer, published at https://claude.ai/artifact/1tw9qQyTeYZmf9YFtQDyEa (private; update only in batches or when asked). `inventory/*.tsv` are the only copies (import into Google Sheets as tab-separated if needed)

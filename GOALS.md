@@ -73,6 +73,9 @@ Still unused: the RAM under I/O and the KERNAL (`$D000`-`$FFFF`).
   and the reopen alternative are in the comment at `file-depth`,
   `arch/6502/mach.fs`. Line limits are documented there too.
   Revisit: "Someday-maybe" below.
+- `QUIT` inside `EVALUATE` or `INCLUDE` is `-56 THROW`: a program's
+  `CATCH` can stop it and the data stack is not kept (`quit` in
+  `kernel-ec/int.fs`).
 
 ## Someday-maybe
 
@@ -124,7 +127,9 @@ would not understand, and nothing needs two devices yet.
 **Queue (set by the user 2026-12-25).** Everything else below stays
 unordered.
 
-1. **Kernel review** (section at the end): the map first.
+1. **Kernel review** (section at the end). Done: the map
+   (`KERNEL-MAP.md`) and area 1, start-up and the interpreter
+   (`kernel-review/`). Next: the user picks an area.
 
 `ASSEMBLER` is done (2026-12-25): the mnemonics have their own
 word list (`asm-list`, `opcodes.fs`), `include asm` loads
@@ -420,7 +425,7 @@ it is" is a good outcome, and nothing has to move.
 
 First, a map: what each file in the `kernel-ec/main.fs` include list is
 responsible for, and how they depend on each other. The user chooses
-where to look first.
+where to look first. **Done 2026-12-25:** `KERNEL-MAP.md`.
 
 Then one area at a time:
 

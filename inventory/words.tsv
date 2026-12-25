@@ -69,7 +69,7 @@ word	wordset	priority	in_build	source_files	stripped_vs_full	percent_complete	no
 ABORT	CORE EXCEPTION-EXT	High	yes	kernel-ec/basics.fs kernel/basics.fs			
 ABORT"	CORE EXCEPTION-EXT	High	yes	kernel-ec/quotes.fs kernel/quotes.fs	differs (interface not checked)		
 ABS	CORE	High	yes	kernel/prim.fs			
-ACCEPT	CORE	High	yes	kernel-ec/saccept.fs kernel/accept.fs kernel/saccept.fs	differs (interface not checked)		
+ACCEPT	CORE	High	yes	kernel-ec/saccept.fs kernel/accept.fs kernel/saccept.fs	differs (interface not checked)		Ctrl-D is dropped (was end of input). loadtest ctrld (sim)
 ACTION-OF	CORE-EXT	High	yes	kernel-ec/comp.fs		100	From compat/defer.fs. loadtest actionof
 AGAIN	CORE-EXT	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
 AHEAD	TOOLS-EXT	Medium	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
@@ -91,7 +91,7 @@ BLK	BLOCK	Low	no
 BLOCK	BLOCK	Low	no	blocks.fs ds2texi.fs			
 BUFFER	BLOCK	Low	no	blocks.fs			
 BUFFER:	CORE-EXT	High	yes	kernel-ec/comp.fs kernel/comp.fs	differs (interface not checked)		
-BYE	TOOLS-EXT	Medium	yes	kernel-ec/int.fs blocks.fs kernel/int.fs			
+BYE	TOOLS-EXT	Medium	yes	kernel-ec/int.fs blocks.fs kernel/int.fs		100	Resets the machine; open write files are not closed. loadtest byereset (VICE)
 C!	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
 C"	CORE-EXT	High	yes	kernel-ec/quotes.fs		100	loadtest cquote, cquote100
 C,	CORE	High	yes	kernel-ec/comp.fs ansi.fs kernel/comp.fs	differs (interface not checked)		
@@ -323,7 +323,7 @@ PICK	CORE-EXT	High	yes	kernel/prim.fs
 POSTPONE	CORE	High	yes	kernel-ec/comp.fs kernel/recognizer.fs obsolete.fs	differs (interface not checked)		
 PRECISION	FLOAT-EXT	Low	no	float.fs			
 PREVIOUS	SEARCH-EXT	Low	no	kernel-ec/order.fs search.fs		100	Loaded from disk: include order.
-QUIT	CORE	High	yes	kernel-ec/int.fs kernel/int.fs			
+QUIT	CORE	High	yes	kernel-ec/int.fs kernel/int.fs		90	Inside EVALUATE/INCLUDE it is -56 THROW: a user CATCH can stop it and the data stack is not kept. loadtest quit*
 R/O	FILE	Medium	yes	arch/6502/c64file.fs kernel/files.fs			
 R/W	FILE	Medium	no	kernel/files.fs			Not yet: sequential files cannot read and write at once. 1541 relative (REL) files might (untested); so could an REU file system.
 R>	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs gray.fs			

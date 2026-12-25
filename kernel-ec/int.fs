@@ -93,8 +93,6 @@ Defer source ( -- c-addr u ) \ core
 
 \ \ Number parsing					23feb93py
 
-\ (number?) number                                       23feb93py
-
 hex
 const Create bases   0A , 10 ,   2 ,   0A ,
 \                    10   16     2     10
@@ -168,10 +166,6 @@ const Create bases   0A , 10 ,   2 ,   0A ,
 	true
     THEN ;
 
-: s>number ( addr len -- d )
-    \ don't use this, there is no way to tell success
-    s>number? drop ;
-
 : snumber? ( c-addr u -- 0 / n -1 / d 0> )
     s>number? 0=
     IF
@@ -181,19 +175,6 @@ const Create bases   0A , 10 ,   2 ,   0A ,
 	nip
     ELSE
 	1+
-    THEN ;
-
-: (number?) ( string -- string 0 / n -1 / d 0> )
-    dup >r count snumber? dup if
-	rdrop
-    else
-	r> swap
-    then ;
-
-: number ( string -- d )
-    (number?) ?dup 0= abort" ?"  0<
-    IF
-	s>d
     THEN ;
 
 \ \ Comments ( \ \G
@@ -501,7 +482,7 @@ Variable (source-id)  \ 0 keyboard, -1 string, else file id
     tib /line
 
 	sourceline# 0< IF 2drop false EXIT THEN
-	accept eof @ 0=
+	accept true	\ the keyboard has no end
 
     swap #tib !
     input-start-line ;
@@ -559,8 +540,10 @@ Defer (refill-file) ( -- flag )  \ set by c64io.fs, which has the files
 Defer 'quit
 
 [IFUNDEF] bye
-    : (bye)     ( 0 -- ) \ back to DOS
-	drop 5 emit ;
+    \ There is no system to return to, so BYE
+    \ resets the machine, which ends in BASIC.
+    : (bye)     ( n -- )
+	drop c64-reset ;
     
     : bye ( -- )  0 (bye) ;
 [THEN]
@@ -574,7 +557,6 @@ Defer 'quit
 
 ' (quit) IS 'quit
 
-: dec.  base @ >r decimal . r> base ! ;
 : DoError ( throw-code -- )
     cr source drop >in @ type ." <<< "
     dup -2 =  IF  "error @ count type  drop  EXIT  THEN
@@ -584,6 +566,15 @@ Defer 'quit
     \G Empty the return stack, make the user input device
     \G the input source, enter interpret state and start
     \G the text interpreter.
+    \ Inside EVALUATE or INCLUDE, resetting the
+    \ return stack would skip their clean-up and
+    \ leave SOURCE-ID wrong (that crashed). THROW
+    \ instead: each level restores its source on
+    \ the way out, and the loop below is silent
+    \ about -56. A program's own CATCH can stop
+    \ it, and the data stack goes back to the
+    \ depth this loop started with.
+    source-id IF  -&56 throw  THEN
     rp0 @ rp! handler off clear-tibstack
     [ has? new-input 0= [IF] ] >tib @ >r [ [THEN] ]
     BEGIN
@@ -593,10 +584,14 @@ Defer 'quit
 	\ stack depths may be arbitrary here
 	['] 'quit CATCH dup
     WHILE
-	    <# \ reset hold area, or we may get another error
-	    DoError
-	    \ stack depths may be arbitrary still (or again), so clear them
-	    clearstacks
+	    dup -&56 = IF \ QUIT: no report, keep the stack
+		drop
+	    ELSE
+		<# \ reset hold area, or we may get another error
+		DoError
+		\ stack depths may be arbitrary still (or again), so clear them
+		clearstacks
+	    THEN
 	    [ has? new-input [IF] ] clear-tibstack
 	    [ [ELSE] ] r@ >tib ! r@ tibstack !
 	    [ [THEN] ]
@@ -605,20 +600,13 @@ Defer 'quit
     [ [ELSE] ] r> >tib !
     [ [THEN] ] ;
 
-: do-execute ( xt -- ) \ Gforth
-    \G C calling us
-    catch dup IF DoError cr  THEN  (bye) ;
-
-: do-find ( addr u -- )
-    find-name dup IF  name>int  THEN  (bye) ;
-
 \ \ Cold Boot                                    	13feb93py
 
 : gforth ( -- )
     ." Gforth " version-string type 
     ." , Authors: Anton Ertl, Bernd Paysan"
     ." , Copyright (C) 1995-2012,2013,2014,2015,2019 Free Software Foundation, Inc." cr
-    ." Gforth comes with ABSOLUTELY NO WARRANTY; for details type `license'"
+    ." Gforth comes with ABSOLUTELY NO WARRANTY"
 [ has? os [IF] ]
      cr ." Type `bye' to exit"
 [ [THEN] ] ;
@@ -686,4 +674,3 @@ has? new-input 0= [IF]
 \ or space and stackspace overrides
 
 \ 0 arg contains, however, the name of the program.
-

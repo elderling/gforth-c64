@@ -50,6 +50,8 @@ MORE = {
     "dat": "abcdefg",
     "rf": ": t refill . ;\nt\n8 .\n",
     "many": "include b\n" * 16 + "99 .\n",
+    "q": "1 .\nquit\n2 .\n",
+    "q2": "include q\n9 .\n",
     "inc": "skip\nsource-id 0> .\n4 .\n",
     "int-tester": open("test/int-tester.fs").read(),
 }
@@ -124,6 +126,14 @@ CASES = {
     "reinc": (None, "22", ["include b"] * 16),
     "recover": ("nosuchword\n", "22",
                 ["include recover", "include b"]),
+    "quiteval": (None, "5", ['s" quit" evaluate', "5 ."]),
+    "quitnest": (None, "1", ["include q2"]),
+    # Each QUIT must close its file and level.
+    "quitmany": (None, "22", ["include q"] * 8 + ["include b"]),
+    # At the keyboard QUIT keeps the data stack.
+    "quitstack": (None, "3", ["1 2 3 quit", "depth ."]),
+    "ctrld": (None, "3", ["\x04", "1 2 + ."]),
+    "byereset": (None, "?basic v2", ["bye"]),
     "paren": ("( one\ntwo )\n5 .\n", "5", None),
     "bslash": ("\\ 9 .\n7 .\n", "7", None),
     "tab": ("1\t2 + .\n", "3", None),
@@ -818,12 +828,16 @@ CASES = {
 # mos-sim cannot write files or send drive commands,
 # and has no screen, keyboard buffer or timers.
 VICE_ONLY = {"fdel", "fcreate", "ftype", "atxy", "keyq", "ms",
-             "highsave", "noreuregions", "rdnone", *REU}
+             "highsave", "noreuregions", "rdnone", "byereset", *REU}
+# VICE's monitor cannot type this one.
+SIM_ONLY = {"ctrld"}
 
 # Typed commands that leave the C64 asking for more input, so
 # they never print " ok": give these a fixed time instead. A
 # new one not listed here still passes, but takes 180 s.
-NO_OK = {"refillkb": {"t"}, "bracketkb": {"0 [if]", "1"}}
+NO_OK = {"refillkb": {"t"}, "bracketkb": {"0 [if]", "1"},
+         "quiteval": {'s" quit" evaluate'}, "quitnest": {"include q2"},
+         "quitmany": {"include q"}, "quitstack": {"1 2 3 quit"}, "byereset": {"bye"}}
 
 # Cases known to fail. They are not waited for, and one that
 # starts passing is reported so it can be removed from here.
@@ -940,8 +954,8 @@ def run(name, work):
     try:
         # Not at once: Ctrl-C would kill a VICE still starting up.
         time.sleep(3)
-        text = wait_screen(sock, lambda t: "license" in t, 60)
-        if "license" not in text:
+        text = wait_screen(sock, lambda t: "warranty" in t, 60)
+        if "warranty" not in text:
             return "BOOT FAILED"
         for cmd in cmds:
             # Clear the screen, so an earlier " ok" cannot count.
@@ -958,6 +972,8 @@ def run(name, work):
     # One command: keep everything, including "line N:" reports.
     cut = text.partition if len(cmds) == 1 else text.rpartition
     got = cut(cmds[-1])[2]
+    if name == "byereset":
+        got = text  # the reset clears the screen
     return " ".join(got.split())
 
 
@@ -1024,6 +1040,8 @@ def main():
     names = args.names or list(CASES)
     if args.sim:
         names = [n for n in names if n not in VICE_ONLY]
+    else:
+        names = [n for n in names if n not in SIM_ONLY]
     start = time.time()
     failed = 0
     with ThreadPoolExecutor(args.jobs) as pool:

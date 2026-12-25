@@ -308,3 +308,10 @@ code k-save
 end-code
 
 decimal
+
+\ Reset the machine, as the reset line would
+\ (BYE). The drive is not reset: a file left
+\ open for writing is not closed.
+Code c64-reset
+        $FFFC ). JMP,
+end-code

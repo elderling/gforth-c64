@@ -23,18 +23,19 @@ require ./io.fs
 \ : xon $11 emit ;
 \ : xoff $13 emit ;
 
-Variable eof
 Variable echo  -1 echo !
 
+\ No key ends the input: Ctrl-D (code 4) is
+\ dropped like other control codes. It used to
+\ end the top loop, which crashed the C64.
 : accept ( adr len -- len )
-  ( xon ) over + over ( start end pnt )  eof off
+  ( xon ) over + over ( start end pnt )
   BEGIN
    key dup #del = IF drop #bs THEN
    dup bl u<
    IF
        dup #cr = over #lf = or IF
 	   echo @ IF  space  THEN  drop nip swap - ( xoff ) EXIT THEN
-       dup #eof = IF  eof on  THEN
        #bs = IF 2 pick over <>
 	   IF 1 chars -
 	       echo @ IF  #bs emit bl emit #bs emit  THEN
@@ -44,15 +45,3 @@ Variable echo  -1 echo !
 	   over c! char+ ELSE r> drop bell THEN
    THEN 
   AGAIN ;
-
-\ simple include for terminal.fs
-
-: refill-loop ( -- )
-    BEGIN  3 emit refill  WHILE  interpret  REPEAT ;   
-\ : included ( addr u -- )
-\     2 emit dup $20 + emit type
-\     echo @ IF
-\ 	echo off ['] refill-loop catch
-\ 	dup IF  4 emit  THEN  echo on  throw
-\     THEN ;
-\ : include ( "file" -- )  parse-name included ;

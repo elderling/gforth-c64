@@ -34,7 +34,6 @@ require ../compat/strcomp.fs
 
 \ Input                                                13feb93py
 
-04 constant #eof ( -- c ) \ gforth
 07 constant #bell ( -- c ) \ gforth
 08 constant #bs ( -- c ) \ gforth
 7F constant #del ( -- c ) \ gforth
