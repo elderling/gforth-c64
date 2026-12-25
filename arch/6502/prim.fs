@@ -73,6 +73,11 @@ LABEL MAIN-R 0 ,
 LABEL c64-cold
 	FF #. LDX,	\ return stack = whole
 	TXS,		\ hardware stack page
+\ Return stack overflow is not checked, on
+\ purpose: recursion about 120 deep wraps
+\ the page and crashes. A check would slow
+\ every colon word call, and Forth 2012
+\ does not require one.
 	CLD,
 \ Switch BASIC ROM out, so that $A000-$BFFF
 \ is RAM and the dictionary can run to $CFFF

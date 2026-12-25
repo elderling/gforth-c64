@@ -288,6 +288,10 @@ group  arith
 : modf  ( n1 n2 -- n )
  /modf drop ;
 
+\ No check for a zero divisor, on purpose:
+\ 1 0 / gives -1. Forth 2012 leaves this
+\ open, and a test would cost bytes and
+\ time in every signed division.
 : /modf  ( n1 n2 -- n3 n4 )
  >r s>d r> fm/mod ;
 

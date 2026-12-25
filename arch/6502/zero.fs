@@ -29,6 +29,24 @@
 \          $8E (c64-cold) and grows DOWN
 \          toward $1B: room for about 57
 \          cells. NOT checked for overflow.
+\
+\ INTENTIONAL TRADEOFFS (kernel review,
+\ kernel-review/02-errors.md). Do not
+\ "fix" these without asking.
+\ Overflow: more than about 57 cells runs
+\ into up, >in, W and ip, and crashes. A
+\ check would cost speed on every push,
+\ and Forth 2012 does not require one.
+\ Underflow: ?stack looks only between
+\ words. Inside a definition, two or more
+\ drops too many and then a push write
+\ into KERNAL zero page from $90, before
+\ -4 is reported. Seen in VICE: seven
+\ drops and a push set $9A, the output
+\ device, and the screen went silent
+\ until reset. A check in every drop would
+\ slow all programs. A gap (start at $7E)
+\ costs 8 cells and only covers 9 drops.
 \ $8F      unused
 \ $90-$FF  KERNAL (and BASIC). Off limits
 \          to us, except the documented

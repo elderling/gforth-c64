@@ -134,10 +134,18 @@ in the simulator and VICE); the rest are unchanged.
 | 6 | `: z drop drop drop 5 . ; z` | runs, and reports -4 only afterwards | same | see below |
 | 7 | `1 0 / .` | prints -1 | left open | small, slows division |
 
-About 6: on an empty stack, a push that follows too many drops writes
-above `$8E`, which is the KERNAL's zero page. So an underflow inside a
-definition could upset disk or screen work. This is inferred from the
-stack layout (`arch/6502/zero.fs`); no damage was observed.
+About 6, confirmed in VICE (2026-12-25). The data stack starts at `$8E`
+and grows down, so `drop` on an empty stack moves the pointer up, and the
+next push writes into the KERNAL's zero page from `$90`. `?stack` reports
+the -4 only after the damage is done.
+
+| Typed, on an empty stack | Result |
+|---|---|
+| `: a drop drop drop 1234 ;` then `a` | -4; 1234 is now in `$92/$93`; no visible harm |
+| `: b` with seven `drop`s, then `4 ;`, then `b` | 4 lands in `$9A`, the KERNAL's current output device (printer): the screen goes silent for good, reset needed |
+
+One `drop` too many is harmless (`$8E/$8F` is ours); two or more, followed
+by a push, are not.
 
 An endless loop cannot be interrupted: no key raises an error, and
 RUN/STOP-RESTORE leaves Forth (`prim.fs`).
@@ -150,16 +158,15 @@ Decided (2026-12-25): 1 and 2 fixed. 3 left as it is; the reasons are at
 `:` in `kernel-ec/comp.fs`. To get the memory back, start a file with
 `marker -work` and type `-work` before loading it again.
 
-Open, to decide next:
+Decided (2026-12-25): 4 to 7 are intentional tradeoffs and stay as they
+are. Each has its reason written at the code.
 
-| # | Concern | Where to start | Suggestion |
+| # | Behaviour kept | Why | Reason is at |
 |---|---|---|---|
-| 6 | underflow in a definition may write to KERNAL zero page | confirm first: in the VICE monitor, compare `$90` upward before and after | confirm, then decide |
-| 4 | data stack overflow is not checked | `arch/6502/zero.fs` | leave it |
-| 5 | return stack overflow is not checked | `c64-cold` in `prim.fs` | leave it |
-| 7 | `1 0 / .` prints -1 | `/modf` in `kernel/prim.fs` | leave it |
-
-Whichever are left as they are, write the reason at the code, as for 3.
+| 4 | data stack overflow is not checked | a check costs speed on every push; optional in Forth 2012 | `arch/6502/zero.fs` |
+| 5 | return stack overflow is not checked | a check slows every colon word call; optional | `c64-cold`, `arch/6502/prim.fs` |
+| 6 | underflow in a definition can write to KERNAL zero page | a full check slows every `drop`; a gap costs 8 cells and is partial | `arch/6502/zero.fs` |
+| 7 | `1 0 / .` prints -1 | left open by Forth 2012; a test costs every signed division | `/modf`, `kernel/prim.fs` |
 
 Also noted: an endless loop cannot be interrupted, message texts could be
 added later (section 3), and `errorhandler` in `vars.fs` is unused.
