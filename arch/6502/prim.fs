@@ -1190,6 +1190,3 @@ include kernel/doers.fs
 
 require ./softuart.fs
 require ./c64file.fs
-
-: up! up ! ;
-

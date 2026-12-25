@@ -105,6 +105,11 @@ Also waiting, not yet ordered: the assembler (below), file positioning,
 `FORGET`, `TIME&DATE`. Backburner until text editing is optimized:
 `EKEY` and the `K-` constants, `EMIT?` (now Low).
 
+Speed candidates raised 2026-12-24, none chosen (gains mostly unmeasured):
+per-line overhead in `include`; number conversion; `ram-read-line`;
+`scan` and `skip` in machine code (thought to matter little for loading);
+`/string` or `tuck` in machine code.
+
 ### Done: two Forth speedups in `include` (2026-12-24)
 
 `eof?` reads one byte per file number, and `inc-buf` reads a kept
@@ -350,6 +355,9 @@ headers; `d+ dnegate dabs d. d.r 2literal` are used). Baseline:
 
 Duplicate definitions (noted 2026-12-24): `scan` and `skip` were
 built twice, from `kernel/prim.fs` and `kernel-ec/basics.fs`, and only
-the second pair was called (fixed). Other duplicates have not been
-looked for. A scripted check of the built image for repeated header
-names would be a good first step of this review.
+the second pair was called (fixed).
+
+Duplicate-name check run 2026-12-24 found and fixed `bounds`, `up!` and
+`up`. `Variable UP` hid the zero page constant `up`, so in typed or
+loaded code `up @` gave 0 (test `userptr`). Compiled kernel code already
+used the constant. No automatic check for repeats was added.

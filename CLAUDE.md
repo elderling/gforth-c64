@@ -81,12 +81,11 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work (2026-12-24): threaded dictionary (16 threads), `bench.py`, `prof.py`;
-sim (119) and VICE (137) passed (VICE before the last `words` change), committed.
-Then the two `include` speedups (`GOALS.md`); sim (119) and VICE (137) passed, committed.
-Before that (2026-12-23): RAM disk in the REU (`include ramdisk`), committed;
-sim (119) and full VICE (137) passed. It is not much faster than the drive for
-`include`. **Next not yet chosen:** the user is weighing compile-as-you-go;
+Last work (2026-12-24): duplicate header names (`bounds`, `up!`, `up`) removed;
+sim (120) and full VICE (138) passed, committed. Before that, same day:
+threaded dictionary (16 threads), `bench.py`, `prof.py`, two `include`
+speedups (`GOALS.md`). The kernel review (end of `GOALS.md`) is not started.
+**Next not yet chosen:** the user is weighing compile-as-you-go;
 a saved dictionary was proposed (sketch first; `GOALS.md`). Blocks are backlog.
 The kernel review (understand intent before deciding what stays; not byte
 shaving) is at the end of `GOALS.md`.
@@ -146,6 +145,7 @@ up, stack at `$BC`) is out of date.
 - `kernel-ec/main.fs`: include list; `tools.fs` (`.s ? dump words`) is not built in: `c64.sh` writes it to the d64, `include tools`; `toolsext.fs` (`[if] [defined]`) likewise, `include toolsext`; `cbr.fs`/`cloop.fs` are in via `cond.fs`. `kernel.fs` includes `int.fs`, `comp.fs`, `saccept.fs`
 - `arch/6502/mach.fs`: image and dictionary `$07FF`..`$D000` (`kernel-size`; BASIC ROM off, see `c64-cold`); stack-size constants look like unused cross leftovers
 - `inventory/files.tsv`: per-file inventory (master copy); `inventory/index.html` is its viewer, published at https://claude.ai/artifact/1tw9qQyTeYZmf9YFtQDyEa (private; update only in batches or when asked). `inventory/*.tsv` are the only copies (import into Google Sheets as tab-separated if needed)
+- `kernel/prim.fs` is included near the end of `arch/6502/prim.fs`. Names ignore case: a later `Variable UP` hid the constant `up`
 - `kernel/prim.fs` IS in the C64 build (colon fallbacks for missing primitives, via `undef-words` in `kernel-ec/main.fs`): `compare`, `/string`, `move`, `fill` come from there
 - `inventory/variants.tsv`: colon words compared, `kernel-ec/` (stripped) vs `kernel/` (full); check it before porting code that expects full GForth
 - `inventory/words.tsv`: Forth 2012 words; `in_build` came from walking the header chain in `kernl-6502.fi` (link(2) LE, count `$80|len`, name). Built by a one-off script, not kept

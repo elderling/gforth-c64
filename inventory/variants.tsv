@@ -273,7 +273,7 @@ blank	kernel-ec/string.fs		only in kernel-ec
 bload	kernel-ec/c64io.fs		only in kernel-ec
 boot	kernel-ec/int.fs	kernel/int.fs	differs (interface not checked)
 boot-strings		kernel/stringk.fs	only in full
-bounds	kernel-ec/basics.fs	kernel/basics.fs	same source
+bounds	kernel/prim.fs	kernel/basics.fs	same source
 bsave	kernel-ec/c64io.fs		only in kernel-ec
 bt-rp0-catch		kernel/int.fs	only in full
 bt-rp0-wrapper		kernel/int.fs	only in full

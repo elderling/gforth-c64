@@ -150,6 +150,9 @@ CASES = {
     "doesnow": ("create z 3 , does> @ . ;\nz\n", "3", None),
     "value": ("5 value v v . 6 to v v .\n8 constant e e .\n",
               "5 6 8", None),
+    # up is the zero page user pointer; no other word may hide it
+    "userptr": ("up @ main-task = . main-task up! up @ main-task = .\n",
+                "-1 -1", None),
     "marker": (": a 1 . ;\nhere marker m\n: b 2 . ;\nm here = . a\n",
                "-1 1", None),
     "markerword": ("marker m\n: b ;\nm\nb\n", "?line 4: b", None),

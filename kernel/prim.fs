@@ -539,7 +539,8 @@ has? dcomps [IF]
 group  stack
 : up!  ( a_addr -- )
  up ! ;
-Variable UP
+\ No Variable UP here: up is the zero page constant (zero.fs), and
+\ Forth ignores case, so a variable would hide it.
 
 5 groupadd
 has? floating [IF]
