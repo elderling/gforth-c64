@@ -81,13 +81,13 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work (2026-12-24): duplicate header names (`bounds`, `up!`, `up`) removed;
-sim (120) and full VICE (138) passed, committed. Before that, same day:
-threaded dictionary (16 threads), `bench.py`, `prof.py`, two `include`
-speedups (`GOALS.md`). The kernel review (end of `GOALS.md`) is not started.
-Assembler step 1 (`include asm`: `code end-code next,`) done 2026-12-25,
-sim only, not committed. **Next: step 2**, mnemonics (`GOALS.md`,
-"Assembler words"). Blocks are backlog.
+Last work (2026-12-25): assembler step 1 (`include asm`: `code end-code
+next,`); `cross.fs` fixed so kernel `Value`/`field` work, `check_image.py`
+removed. Build and sim (121) passed; kernel image unchanged by the
+`cross.fs` fix. **Uncommitted, awaiting the user's review; full VICE suite
+not run** (needed before the commit).
+**Next: assembler step 2**, mnemonics: start from the notes under
+"Assembler words" in `GOALS.md`. Blocks are backlog.
 The kernel review (understand intent before deciding what stays; not byte
 shaving) is at the end of `GOALS.md`.
 Search-Order is deferred to the self-hosting work. `CREATE-FILE` fixed in
@@ -138,6 +138,7 @@ up, stack at `$BC`) is out of date.
 - `GOALS.md`: long-term goals (self-hosting, REU, fast IEC, overlays)
 - `arch/6502/asm.fs`: 17 KB host-style 6502 assembler/disassembler (uses `asm/numref.fs`, `require`, `X c@`); included via `asm-include` in `mach.fs`; not yet C64-loadable
 - `kernel-ec/asm.fs` (`code end-code next,`, `include asm`)
+- Trying a `cross.fs` change on a copy: it also needs `kernl64l.fi`, the untracked build files and an empty `doc/`; run the `./preforth` line from `make -n -W kernel-ec/vars.fs kernl-6502.fi`
 - `kernel-ec/file.fs` (disk File words, `include file`); kernel file words are in `c64io.fs`
 - `kernel-ec/facility.fs` (`AT-XY KEY? MS`, `include facility`; VICE-only tests)
 - `kernel-ec/reu.fs` (`reu-stash reu-fetch reu-swap reu-banks`, `include reu`); `REU` in `loadtest.py` gives a case its VICE REU size

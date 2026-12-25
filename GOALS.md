@@ -246,10 +246,26 @@ than speeding up particular kernel words). Order:
    `JMP` to `Next` ($0834 in that build; take it from the kernel, do
    not hard-code it; how the kernel hands it over is to be decided).
    Machine code must preserve `X`, the data stack pointer.
-2. **Next.** An assembler cut down from `arch/6502/asm.fs`, same postfix syntax,
-   no disassembler or word lists (`include asm`). `asm.fs` as it stands
-   needs `asm/numref.fs` and `asm/basic.fs`, `also assembler`, the cross
-   forms `X c,` `X c@`, and about 1 KB or more of tables.
+2. **Next.** An assembler cut down from `arch/6502/asm.fs`, same postfix
+   syntax, no disassembler or word lists, added to
+   `kernel-ec/asm.fs` (`include asm`). Notes for starting
+   (2026-12-25):
+   - `asm.fs` as it stands needs `asm/numref.fs` and `asm/basic.fs`,
+     `also assembler`, and the cross forms `X c,` `X c@`. Its
+     assembler part is lines 230-376: one-byte instructions,
+     addressing words (`#. ,X ,Y X) )Y ). A.`), branches, `JMP,`
+     `JSR,`, and `FOPC` with the 512-byte `ASMTAB` (also used by its
+     disassembler). The 6510 needs none of the 65C02 entries, so a
+     smaller table may do; compare byte costs.
+   - `next,` exists. `BOT-` (offset of the top of stack, 0) does not
+     on the C64; the kernel sources write `BOT- ,X`.
+   - With no Search-Order, every name goes in the one dictionary:
+     check for clashes.
+   - To decide with the user: how branches name their target.
+     `asm.fs` takes an address; the kernel sources use cross-only
+     labels (`1 $`); Forth assemblers usually offer `IF,` `UNTIL,`
+     and the like.
+   - The sim RAM disk holds ~14 KB, so watch the source size.
 3. The disassembler, a separate `include` so it costs RAM only when
    wanted. Ahead of `;CODE`: it helps the user learn from primitives.
 4. `;CODE`.
