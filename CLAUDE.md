@@ -81,19 +81,11 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work (2026-12-25): assembler step 1 committed (`code end-code next,`).
-Then step 2 done, structured branches included, in `kernel-ec/asm.fs`.
-`REQUIRE REQUIRED INCLUDED?` built in (sim and full VICE runs passed).
-Step 3 done (`include disasm`; sim and full VICE runs
-passed). RAM disk to disk copying checked, and disk `close-file` now
-reports a full disk (full VICE run). `;CODE` done (sim and full VICE runs
-passed). **Next: not chosen**; see "Next step" in `GOALS.md`. Blocks are
-backlog.
-The kernel review (understand intent before deciding what stays; not byte
-shaving) is at the end of `GOALS.md`.
-Search-Order is deferred to the self-hosting work. `CREATE-FILE` fixed in
-the kernel; sim and full VICE runs passed. The user does not read very low-level source yet: finish,
-test and explain in plain terms.
+Last work (2026-12-25): Search-Order committed (`include order`;
+full VICE 151 cases passed). **Next**: `SEE` of `code` words, then
+`ASSEMBLER`, then the kernel review; starting notes at "Next step" in
+`GOALS.md`. Blocks are backlog. The user does not read very low-level
+source yet: finish, test and explain in plain terms.
 
 Traps (2026-12-22): colon fallbacks in `kernel/prim.fs` may never have run
 upstream (`2R@` was wrong); test one before building on it. The C64 screen
@@ -146,6 +138,8 @@ up, stack at `$BC`) is out of date.
 - `kernel-ec/file.fs` (disk File words, `include file`); kernel file words are in `c64io.fs`
 - `kernel-ec/facility.fs` (`AT-XY KEY? MS`, `include facility`; VICE-only tests)
 - `kernel-ec/reu.fs` (`reu-stash reu-fetch reu-swap reu-banks`, `include reu`); `REU` in `loadtest.py` gives a case its VICE REU size
+- `kernel-ec/order.fs` (Search-Order, `include order`); hooks `find-name` (deferred), `current context wordlists` in `int.fs`
+- `(f83find)` hangs on an empty chain on real hardware, not in the sim (address 0 is zero there)
 - `kernel-ec/alloc.fs` (region allocator, no REU words), `reualloc.fs` (REU layer, `include reualloc`)
 - `kernel-ec/ramfs.fs` (RAM disk file system, no REU words; hooks the File words), `ramdisk.fs` (REU store). `OPEN-FILE CLOSE-FILE READ-LINE` are deferred for it
 - `scan` is high-level Forth, about 0.9 ms a character (defined only in `kernel-ec/basics.fs`); `k-line` is the fast code line reader

@@ -47,13 +47,21 @@ base @ decimal
     2dup name>string + cfaligned
     2dup = >r @ = r> or if exit then
   repeat ;
-\ The newest match over all the threads.
-: see-xt>nt ( xt -- nt|0 )
-  0 swap forth-wordlist #threads 0 ?do   ( best xt slot )
+\ The newest match over all the threads of all the word lists.
+\ WORDLISTS links the lists made by order.fs (see it there).
+: see-wid ( best xt wid -- best xt )
+  #threads 0 ?do   ( best xt slot )
     2dup see-thread nip >r
     rot r> 2dup u< if swap then drop
     -rot cell+
   loop
+  drop ;
+: see-xt>nt ( xt -- nt|0 )
+  0 swap forth-wordlist see-wid
+  wordlists @
+  begin dup while
+    dup >r #threads cells - see-wid r> @
+  repeat
   2drop ;
 
 \ Output, kept within the 40 column screen.

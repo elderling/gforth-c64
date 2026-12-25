@@ -121,6 +121,27 @@ would not understand, and nothing needs two devices yet.
 
 ## Next step
 
+**Queue (set by the user 2026-12-25).** Everything else below stays
+unordered.
+
+1. **`SEE` of `code` words**: show their machine code. Now `see.fs`
+   only prints `code` for them (last branch of `see`). Starting notes:
+   - `dis-insn` and `disasm` are in `kernel-ec/disasm.fs`.
+   - A child of `;CODE` takes the same branch: its code field points
+     into the defining word.
+   - Open: where the code ends. It finishes with `jmp Next`
+     (`['] noop @ 1+ @`), but can branch or jump past that first.
+   - Open: whether `see` loads the disassembler or only uses it when
+     loaded (RAM).
+   - Sim RAM disk (~14 KB): `see`, `disasm` and `opcodes` are about
+     13 KB of source together, so one case may not hold them.
+2. **`ASSEMBLER`** (Forth 2012 TOOLS-EXT). It adds the assembler's
+   word list to the search order, which `include order` now has
+   (done 2026-12-25). To settle: `disasm.fs` finds opcode words
+   only in `forth-wordlist`, so it must follow them if they move,
+   and it breaks today if loaded while another list is current.
+3. **Kernel review** (section at the end): the map first.
+
 The missing High words are all in (2026-12-21). Now: the Medium word
 sets, loaded from disk, not built in (decided 2026-12-22). Tools went
 first: `.S ? DUMP WORDS` (`include tools`), `[IF] [ELSE] [THEN]
@@ -145,9 +166,8 @@ File words write `SEQ` files; only `BSAVE` makes `PRG` (2026-12-22).
 REU steps 1 to 3 are done (transfer, allocator, RAM disk). Blocks are
 backlog (decided 2026-12-23). The assembler
 steps 1 to 4 are done, including `;CODE` ("Assembler words"
-below). Still open after it: the saved
-dictionary (section above; proposed, sketch first), overlays, the kernel
-review (section at the end).
+below). Also open, unordered: the saved dictionary (section above;
+proposed, sketch first) and overlays.
 
 Also waiting, not yet ordered: file positioning,
 `FORGET`, `TIME&DATE`. Backburner until text editing is optimized:
@@ -326,7 +346,7 @@ than speeding up particular kernel words). Order:
    out first).
 4. **Done 2026-12-25.** `;CODE` in `kernel-ec/asm.fs`, with the
    constant `w` (read out of `docon:`). 62 bytes.
-5. `ASSEMBLER`, only with Search-Order.
+5. `ASSEMBLER` (queued, see "Next step").
 
 ### File: state at 2026-12-22
 
@@ -351,20 +371,15 @@ RENAME-FILE`. `CREATE-FILE` replaces an existing file (fixed).
   filenames to the system); choose one when the REU work starts. An
   access mode a device cannot do returns an `ior` from `OPEN-FILE`.
 
-### Search-Order: deferred to the self-hosting work (2026-12-22)
+### Search-Order: done (2026-12-25)
 
-Deferred, not rejected. The belief that self-hosting needs it is
-unchecked. When done: a small refactor adding kernel hooks, with the
-words in a new `kernel-ec/` file loaded by `include` (not a build
-option; root `search.fs` needs full GForth). 7 words, plus the
-extensions `ALSO ONLY FORTH PREVIOUS ORDER`. Kernel changes needed:
-
-- `find-name` (`kernel-ec/int.fs`) only searches `forth-wordlist`
-- `reveal` (`kernel-ec/comp.fs`) only adds to `forth-wordlist`
-- `marker` (`kernel-ec/comp.fs`) restores only that list
-- `WORDS` and `SEE` assume one list
-
-`(f83find)` takes the list as an input, so it can likely stay.
+`include order` (`kernel-ec/order.fs`): the Search and Search-Ext
+words, and its own `MARKER`. The kernel has the hooks (138 bytes):
+`find-name` is deferred, and `current context wordlists` are in
+`int.fs`. The library is 882 bytes. Once loaded, a name not found
+in the first list costs more: 200 numbers took 4.14 s against
+3.37 s with one list, and 0.38 s more for each further list (sim).
+The loop in `order-find` has not been tuned.
 
 ### Release conformance notes (suggested, not yet agreed)
 

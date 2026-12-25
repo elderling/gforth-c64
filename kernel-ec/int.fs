@@ -226,10 +226,25 @@ Defer (unclosed)
 has? word-threads Constant #threads
 AVariable forth-wordlist
 has? word-threads 1- cells allot
-: find-name ( c-addr u -- nt | 0 ) \ gforth
+
+\ Hooks for the Search-Order words (include order). Without them
+\ there is one word list and all of this stays at its default.
+\ CURRENT is the list new definitions go into. CONTEXT is the
+\ first list searched (WORDS lists it). WORDLISTS chains the
+\ lists made by WORDLIST, so that SEE can find names in them.
+\ They are here, not in order.fs, because tools loaded before or
+\ after it have to see them. MARKER restores the first two and
+\ the action of FIND-NAME.
+AVariable current    forth-wordlist current A!
+AVariable context    forth-wordlist context A!
+AVariable wordlists
+
+Defer find-name ( c-addr u -- nt | 0 ) \ gforth
+: forth-find-name ( c-addr u -- nt | 0 )
     \g Find the name @i{c-addr u} in the current search
     \g order. Return its @i{nt}, if found, otherwise 0.
     forth-wordlist (thread) @ (f83find) ;
+' forth-find-name is find-name
 
 \ \ header, finding, ticks                              17dec92py
 

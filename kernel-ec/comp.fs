@@ -561,7 +561,7 @@ G -1 warnings T !
     if \ the last word has a header
 	dup ( name>link ) @ -1 =
 	if \ it is still hidden
-	    dup name>string forth-wordlist (thread)
+	    dup name>string current @ (thread)
 	    nip nip  dup >r @ over
 	    [ has? flash [IF] ] flash! [ [ELSE] ] ! [  [THEN] ] r> !
 	else
@@ -590,8 +590,12 @@ AVariable included-names
     repeat  nip nip ;
 
 \ Not marker.fs: that one restores vocabularies and sections, which
-\ this kernel does not have. dp, udp, the thread heads and the list
-\ of included files are the whole state to restore. A newer word is
+\ this kernel does not have. dp, udp, the thread heads, the list of
+\ included files and the search hooks (int.fs) are the state to
+\ restore. The hooks matter even with one word list: a marker made
+\ before "include order" must not leave FIND-NAME pointing into
+\ forgotten code. Other word lists and the rest of the search order
+\ are order.fs's business; it has its own MARKER. A newer word is
 \ always at a higher address, so each head is moved back until it is
 \ below the restored dp; the old heads need not be saved.
 : (prune) ( dp head -- )
@@ -599,8 +603,11 @@ AVariable included-names
 
 : marker ( "<spaces>name" -- ) \ core-ext
     here  udp @  Create , A,
+    current @ A,  context @ A,  ['] find-name defer@ A,
 DOES> ( -- )
     dup @ udp !
+    dup 2 cells + @ current !  dup 3 cells + @ context !
+    dup 4 cells + @ ['] find-name defer!
     cell+ @ dup dp !
     dup included-names (prune)
     forth-wordlist #threads 0 ?do

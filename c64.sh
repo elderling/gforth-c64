@@ -17,6 +17,7 @@ cp kernl-6502.fi gforth-c64.prg
 if command -v c1541 >/dev/null 2>&1; then
     c1541 -format "gforth,01" d64 gforth-c64.d64 -write gforth-c64.prg gforth \
         -write kernel-ec/tools.fs tools,s \
+        -write kernel-ec/order.fs order,s \
         -write kernel-ec/toolsext.fs toolsext,s \
         -write kernel-ec/asm.fs asm,s \
         -write kernel-ec/opcodes.fs opcodes,s \

@@ -73,7 +73,8 @@ variable maxdepth-.s  9 maxdepth-.s !
 \ One thread after another, newest first within each, so the
 \ latest definitions are not all at the top. Merging the threads
 \ into age order took about 15 s against 6 s for this (sim);
-\ the standard sets no order.
+\ the standard sets no order. Lists the first word list in the
+\ search order (CONTEXT, in int.fs).
 : words-thread ( col nt -- col' )
   begin dup while
     2dup name>string nip + 39 >= if
@@ -85,7 +86,7 @@ variable maxdepth-.s  9 maxdepth-.s !
   repeat
   drop ;
 : words ( -- )
-  cr 0 forth-wordlist #threads 0 ?do   ( col slot )
+  cr 0 context @ #threads 0 ?do   ( col slot )
     dup >r @ words-thread r> cell+
   loop
   2drop cr ;

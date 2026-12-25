@@ -168,6 +168,49 @@ CASES = {
                "-1 1", None),
     "markerword": ("marker m\n: b ;\nm\nb\n", "?line 4: b", None),
     "markerself": ("marker m\nm\nm\n", "?line 3: m", None),
+    "wordlists": ("include order\n"
+                  "wordlist constant w\n"
+                  "w set-current : dup 5 ; immediate\n"
+                  "forth-wordlist set-current\n"
+                  's" dup" w search-wordlist . drop\n'
+                  "1 dup . .\n"
+                  "forth-wordlist w 2 set-order dup .\n"
+                  "get-order . w = . forth-wordlist = .\n"
+                  "definitions get-current w = .\n"
+                  "-1 set-order definitions 9 dup . .\n"
+                  ": o 9 0 do forth-wordlist loop 9 set-order ;\n"
+                  "' o catch .\n",
+                  "1 1 1 5 2 -1 -1 -1 9 9 -49", None),
+    "orderext": ("include order\n"
+                 "wordlist constant w\n"
+                 "also get-order . = .\n"
+                 "previous get-order . drop\n"
+                 "forth-wordlist w 2 set-order forth get-order . = .\n"
+                 "order\n"
+                 ": p 0 set-order ['] previous catch\n"
+                 "  only ;\np .\n",
+                 "2 -1 1 2 -1 forth forth forth -50", None),
+    "ordermark": ("marker a include order a 1 .\n"
+                  "include order\n"
+                  "wordlist constant w\n"
+                  "marker m\n"
+                  "w set-current : x ; forth-wordlist set-current\n"
+                  "wordlist forth-wordlist 2 set-order definitions\n"
+                  "m get-order . forth-wordlist = .\n"
+                  "get-current forth-wordlist = .\n"
+                  's" x" w search-wordlist .\n',
+                  "1 1 -1 -1 0", None),
+    "orderwords": ("include order\ninclude tools\n"
+                   "wordlist constant w\n"
+                   "w set-current : zz ; forth-wordlist set-current\n"
+                   "also get-order nip w swap set-order words previous\n",
+                   "zz", None),
+    "ordersee": ("include order\ninclude see\n"
+                 "wordlist constant w\n"
+                 "w set-current : zz ; forth-wordlist set-current\n"
+                 "forth-wordlist w 2 set-order\n"
+                 ": t zz ; see t\n",
+                 "?: t 0 zz", None),
     "actionof": ("defer d ' dup is d\n"
                  "action-of d ' dup = .\n"
                  ": t action-of d ;\n' drop is d\n"
@@ -887,7 +930,7 @@ def run_sim(name, work):
     for lib in ("tools", "toolsext", "string", "double", "file", "see",
                 "see-flow", "facility", "structure",
                 "asm", "disasm", "nametools", "stacktools", "substitute", "reu", "alloc", "reualloc",
-                "ramfs", "ramdisk"):
+                "ramfs", "ramdisk", "order"):
         if re.search(rf"(?:include|require) {lib}(?![\w-])", used):
             with open(f"kernel-ec/{lib}.fs", "rb") as f:
                 files[lib] = f.read()  # c64.sh puts it on the d64
