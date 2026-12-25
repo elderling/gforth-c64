@@ -276,6 +276,12 @@ CASES = {
     # depth is 0 only if the skipped "1" was not run.
     "bracketkb": (None, "0", ["include toolsext", "0 [if]", "1",
                               "[then] depth ."]),
+    # The second REQUIRE must add nothing, and a
+    # MARKER must forget the names loaded after it.
+    "require": ("marker m\nrequire string\nhere require string\n"
+                "here = .\n"
+                's" string" included? . m\n'
+                's" string" included? .\n', "-1 -1 0", None),
     "2rfetch": (": t 1 2 2>r 2r@ . . 2r> . . ;\nt\n",
                 "2 1 2 1", None),
     # "!" marks where the trimmed string ends.
@@ -825,7 +831,7 @@ def run_sim(name, work):
                 "see-flow", "facility", "structure",
                 "asm", "nametools", "stacktools", "substitute", "reu", "alloc", "reualloc",
                 "ramfs", "ramdisk"):
-        if re.search(rf"include {lib}(?![\w-])", used):
+        if re.search(rf"(?:include|require) {lib}(?![\w-])", used):
             with open(f"kernel-ec/{lib}.fs", "rb") as f:
                 files[lib] = f.read()  # c64.sh puts it on the d64
     cmds = cmds or ["include " + name]

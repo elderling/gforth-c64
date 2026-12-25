@@ -82,9 +82,11 @@ BASIC's other zero page use is ignored.
 ## Status
 
 Last work (2026-12-25): assembler step 1 committed (`code end-code next,`).
-Then step 2 done, structured branches included, in `kernel-ec/asm.fs`
-(committed; sim and full VICE runs passed). **Next: assembler step 3**,
-the disassembler (`GOALS.md`). Blocks are backlog.
+Then step 2 done, structured branches included, in `kernel-ec/asm.fs`.
+`REQUIRE REQUIRED INCLUDED?` built in (sim and full VICE runs passed).
+**Next: assembler step 3**: `kernel-ec/opcodes.fs` (shared `op1`/`op8`
+words), then `disasm`; decisions under step 3 of "Assembler words" in
+`GOALS.md`. Blocks are backlog.
 The kernel review (understand intent before deciding what stays; not byte
 shaving) is at the end of `GOALS.md`.
 Search-Order is deferred to the self-hosting work. `CREATE-FILE` fixed in
@@ -136,7 +138,7 @@ the image. Test a KERNAL primitive's effect, not only its `ior`
 it whole**; search it. Its closing summary (error -14, zero page at `$58` and
 up, stack at `$BC`) is out of date.
 - `GOALS.md`: long-term goals (self-hosting, REU, fast IEC, overlays)
-- `arch/6502/asm.fs`: 17 KB host-style 6502 assembler/disassembler (uses `asm/numref.fs`, `require`, `X c@`); included via `asm-include` in `mach.fs`; not yet C64-loadable
+- `arch/6502/asm.fs`: 17 KB host-style 6502 assembler (disassembler tables only, no disassembler code) (uses `asm/numref.fs`, `require`, `X c@`); included via `asm-include` in `mach.fs`; not yet C64-loadable
 - `kernel-ec/asm.fs` (`code end-code next,`, `include asm`)
 - Trying a `cross.fs` change on a copy: it also needs `kernl64l.fi`, the untracked build files and an empty `doc/`; run the `./preforth` line from `make -n -W kernel-ec/vars.fs kernl-6502.fi`
 - `kernel-ec/file.fs` (disk File words, `include file`); kernel file words are in `c64io.fs`
@@ -154,6 +156,7 @@ up, stack at `$BC`) is out of date.
 - `inventory/variants.tsv`: colon words compared, `kernel-ec/` (stripped) vs `kernel/` (full); check it before porting code that expects full GForth
 - `inventory/words.tsv`: Forth 2012 words; `in_build` came from walking the header chain in `kernl-6502.fi` (link(2) LE, count `$80|len`, name). Built by a one-off script, not kept
 - "Artifact" from the user means the SE sense (a build product such as `kernl-6502.fi`), not a claude.ai page
+- A library loads what it depends on with `require` (built in: `included` in `c64io.fs`, name list by `marker` in `comp.fs`)
 - Disk libraries: `kernel-ec/<name>.fs`, listed in `c64.sh` and in the `lib` tuple in `loadtest.py` `run_sim`; add both for a new one
 - Next work: see "Next step" in `GOALS.md`. Word set ratings are in `inventory/words.tsv`
 - Headless VICE: `~/opt/vice-headless/bin/x64sc`. Drive it with `tmux`; Ctrl-C breaks into the monitor

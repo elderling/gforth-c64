@@ -362,7 +362,14 @@ Variable inc-bufp
 \ only a file error.
 : included ( c-addr u -- )
   ?inc-depth
-  r/o open-file throw include-file ;
+  2dup r/o open-file throw >r
+  +included  r> include-file ;
 
 : include ( "filename" -- )
   parse-name included ;
+
+\ Load a file only if it has not been loaded yet.
+: required ( i*x c-addr u -- j*x )
+  2dup included? if 2drop else included then ;
+: require ( i*x "filename" -- j*x )
+  parse-name required ;

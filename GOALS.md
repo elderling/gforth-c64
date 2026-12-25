@@ -271,6 +271,32 @@ than speeding up particular kernel words). Order:
    - The sim RAM disk holds ~14 KB, so watch the source size.
 3. The disassembler, a separate `include` so it costs RAM only when
    wanted. Ahead of `;CODE`: it helps the user learn from primitives.
+   **Next.** Notes for starting (2026-12-25):
+   - Nothing to cut down: `arch/6502/asm.fs` has only disassembler
+     data (`OPTAB1-3` mnemonic letters, `ADTAB1-3`), no code.
+   - Gforth's names (root `see.fs`, `arch/386/disasm.fs`):
+     `disasm ( addr u -- )`, and a deferred `discode ( addr u -- )`
+     that `SEE` calls for code words (default `dump`).
+   - Decided (2026-12-25): the opcode data is shared. Move the
+     `op1`/`op8` words and their lines from `kernel-ec/asm.fs` to
+     `kernel-ec/opcodes.fs`; `asm` and `disasm` each `require` it.
+     `disasm` searches the word list for words made by `op1`/`op8`
+     and takes the name from the header, less the comma. It handles
+     `jmp,`, `jsr,` and the 8 branches itself. Try the simple search
+     first and time it. Add `opcodes` to `c64.sh` and to `lib` in
+     `loadtest.py` (which adds a library only if a case names it).
+     `op8`'s `does>` calls `operand,`, which belongs to the
+     assembler, so it needs splitting or a `defer`.
+   - Proposed, user did not object: postfix output like our
+     assembler (branches as `$C012 bne,`); `disasm` only, `see`
+     support later (it needs to know where a primitive ends:
+     `jmp Next`, but it can branch or jump out first).
+   - `see-xt>nt` (`kernel-ec/see.fs`) names an address that is an xt.
+   - `see.fs` is 7.7 KB and `asm.fs` 6 KB against the ~14 KB sim RAM
+     disk, so a case using both may not fit.
+   - Test idea: assemble every mnemonic and mode, disassemble,
+     compare with the input (370 cases matched `llvm-mc` this way
+     for the assembler, one-off script, not kept).
 4. `;CODE`.
 5. `ASSEMBLER`, only with Search-Order.
 
@@ -280,12 +306,10 @@ Done (`include file`): `BIN READ-FILE FILE-STATUS DELETE-FILE
 RENAME-FILE`. `CREATE-FILE` replaces an existing file (fixed).
 
   `INCLUDE-FILE` is built in: `INCLUDED` now opens and calls it.
-- `REQUIRE REQUIRED`: deferred, Low (2026-12-22). Only `see-flow`
-  depends on another library today. Revisit if several share one.
-  If done: load from disk, with a `defer` hook in `included`, so no
-  buffer is reserved unless used (a kernel buffer was rejected: RAM
-  is precious). Files included before loading it would not be known;
-  `marker` must forget the names.
+- `REQUIRE REQUIRED INCLUDED?`: done (2026-12-25), built in, 188
+  bytes, plus the name of each file loaded. Built in so that no
+  library has to be loaded first. Libraries use `require` for what
+  they depend on.
 - Not yet, not impossible (user, 2026-12-22): `R/W RESIZE-FILE
   FLUSH-FILE FILE-POSITION FILE-SIZE REPOSITION-FILE`. No read-only
   version of the position words. `SAVE-INPUT` waits on them. Sequential

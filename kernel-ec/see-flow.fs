@@ -18,12 +18,15 @@
 \ along with this program. If not, see http://www.gnu.org/licenses/.
 
 
-\ Loaded from disk on the C64, after see:  include see-flow
+\ Loaded from disk on the C64:  include see-flow
+\ It loads SEE itself if that is not there yet.
 \ It replaces see-thread, so SEE itself does not change.
 \
 \ CASE comes out as the IF ... ELSE chain it compiles to. A
 \ definition that jumps in unusual ways (CS-ROLL and the like)
 \ is shown with the nearest structure words.
+
+require see
 
 base @ decimal
 

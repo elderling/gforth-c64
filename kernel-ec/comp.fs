@@ -569,9 +569,29 @@ G -1 warnings T !
 	then
     then ;
 
-\ Not marker.fs: that one restores vocabularies, sections and the
-\ included-file list, none of which this kernel has. dp, udp and
-\ the thread heads are the whole state to restore. A newer word is
+\ The names of the files loaded so far, for REQUIRE. Each entry
+\ is a link to the one before and then the name, kept in the
+\ dictionary so that it costs only as much as is used.
+\ A name is recorded once the file has opened and before it is
+\ run, as in Gforth: a missing file is not recorded, and one that
+\ stops with an error is (use MARKER, or INCLUDE it again).
+\ Names must match exactly: "x" and "0:x" count as two files.
+AVariable included-names
+
+: +included ( c-addr u -- )
+    here >r  included-names @ A,  s,  r> included-names ! ;
+
+: included? ( c-addr u -- flag ) \ gforth
+    included-names @
+    begin  dup  while
+        >r  2dup r@ cell+ count compare 0=
+        if  2drop r> drop true exit  then
+        r> @
+    repeat  nip nip ;
+
+\ Not marker.fs: that one restores vocabularies and sections, which
+\ this kernel does not have. dp, udp, the thread heads and the list
+\ of included files are the whole state to restore. A newer word is
 \ always at a higher address, so each head is moved back until it is
 \ below the restored dp; the old heads need not be saved.
 : (prune) ( dp head -- )
@@ -582,6 +602,7 @@ G -1 warnings T !
 DOES> ( -- )
     dup @ udp !
     cell+ @ dup dp !
+    dup included-names (prune)
     forth-wordlist #threads 0 ?do
       2dup (prune) cell+
     loop 2drop

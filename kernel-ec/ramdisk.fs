@@ -2,15 +2,15 @@
 
 \ include ramdisk
 \ Then names starting r: are on the RAM disk. It
-\ includes FILE and REUALLOC itself, so do not
-\ include those too. It nests three deep, the limit,
-\ so load it from the keyboard.
+\ loads FILE and REUALLOC itself if they are not
+\ there. It nests three deep, the limit, so load it
+\ from the keyboard.
 
 \ The files survive a reset (include ramdisk again),
 \ not power off.
 
-include file
-include reualloc
+require file
+require reualloc
 
 \ 64 units of the REU, claimed by name. The size
 \ cannot be changed once claimed.
@@ -27,6 +27,6 @@ rd-base cell+ !  rd-base !
 : rd-fetch ( c-addr off u -- )  >r rd-addr r> reu-fetch ;
 : rd-stash ( c-addr off u -- )  >r rd-addr r> reu-stash ;
 
-include ramfs
+require ramfs
 
 $FFFF rd-open
