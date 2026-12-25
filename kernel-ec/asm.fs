@@ -46,32 +46,35 @@
 \ - A and Y may be changed.
 \ - It must finish with NEXT, , which goes on to
 \   the following Forth word.
+\
+\ The mnemonics and the other words used inside a
+\ definition are in their own word list (ASM-LIST,
+\ opcodes.fs), so names such as CC and W mean
+\ nothing else outside. CODE and ;CODE add it to
+\ the search order and END-CODE takes it off, as
+\ in Gforth; ALSO ASSEMBLER does it by hand.
+\ After an error inside a definition it is still
+\ there: PREVIOUS removes it.
 
-\ NEXT, lays down "JMP Next". The primitive NOOP
-\ is nothing but that jump, so its operand is the
-\ address of Next in the running kernel. Gforth
-\ finds NEXT through NOOP too; jumping straight
-\ there saves a second JMP in every CODE word.
-: next, ( -- )  $4c c,  ['] noop @ 1+ @ , ;
-
-\ The mode words only note which mode was asked
-\ for. The next instruction reads it and resets it.
-\ 0 means a plain address.
-variable amode
-: #. ( -- ) 1 amode ! ;
-: a. ( -- ) 2 amode ! ;
-: x) ( -- ) 3 amode ! ;
-: )y ( -- ) 4 amode ! ;
-: ,x ( -- ) 5 amode ! ;
-: ,y ( -- ) 6 amode ! ;
-: ). ( -- ) 7 amode ! ;
-
-: bad-mode ( -- )
-  0 amode !  true abort" bad addressing mode" ;
-
+require order
 \ The instruction words themselves, and how the
 \ opcodes are laid out, are in opcodes.fs.
 require opcodes
+
+\ Replace the first list with the assembler's, as
+\ the standard says. To keep the Forth words, type
+\ ALSO ASSEMBLER and later PREVIOUS. With Forth
+\ alone in the order, plain ASSEMBLER hides it and
+\ nothing can bring it back short of a reset.
+: assembler ( -- ) \ tools-ext
+  some-order nip asm-list swap set-order ;
+
+\ Helpers. They stay in the Forth list, so that
+\ your own names win over them inside CODE too.
+variable amode
+
+: bad-mode ( -- )
+  0 amode !  true abort" bad addressing mode" ;
 
 variable op   \ the data of the current instruction
 : flag? ( bit -- f ) op @ 2 + c@ and 0<> ;
@@ -104,19 +107,40 @@ variable op   \ the data of the current instruction
 :noname ( data -- )
   op !  amode @  0 amode !  operand, ;  is op8-run
 
+\ A branch reaches -128..127 bytes from the
+\ instruction after it.
+: offset, ( addr offset -- )
+  dup #-128 #128 within 0=
+  abort" branch out of range"  swap c! ;
+
+\ The words used inside a definition go in the
+\ assembler's list.
+get-current  also assembler definitions
+
+\ NEXT, lays down "JMP Next". The primitive NOOP
+\ is nothing but that jump, so its operand is the
+\ address of Next in the running kernel. Gforth
+\ finds NEXT through NOOP too; jumping straight
+\ there saves a second JMP in every CODE word.
+: next, ( -- )  $4c c,  ['] noop @ 1+ @ , ;
+
+\ The mode words only note which mode was asked
+\ for. The next instruction reads it and resets it.
+\ 0 means a plain address.
+: #. ( -- ) 1 amode ! ;
+: a. ( -- ) 2 amode ! ;
+: x) ( -- ) 3 amode ! ;
+: )y ( -- ) 4 amode ! ;
+: ,x ( -- ) 5 amode ! ;
+: ,y ( -- ) 6 amode ! ;
+: ). ( -- ) 7 amode ! ;
+
 : jmp, ( addr -- )
   amode @  0 amode !
   case 0 of $4c endof  7 of $6c endof  bad-mode endcase
   c, , ;
 : jsr, ( addr -- )
   amode @ if bad-mode then  $20 c, , ;
-
-\ A code field holds the address of the machine
-\ code to run, here the bytes that follow it. The
-\ new word stays hidden until END-CODE.
-: code ( "name" -- )
-  0 amode !  header here cell+ , ;
-: end-code ( -- )  reveal ;
 
 \ ;CODE is DOES> written in machine code:
 \
@@ -134,15 +158,6 @@ variable op   \ the data of the current instruction
 \ LDA (W),Y".
 ' bl >code-address 3 + c@ constant w
 
-\ (;CODE) ends the defining word: taking its return
-\ address off both returns to the caller and gives
-\ the address of the machine code, which goes in
-\ the code field of the new word.
-: (;code) ( -- )  r> latestxt code-address! ;
-: ;code ( compilation colon-sys -- )
-  ;-hook ?struc  postpone (;code)  reveal
-  postpone [  0 amode ! ; immediate restrict
-
 \ Control structures. A condition is the opcode of
 \ the branch taken when it is false: eq is BNE,
 \ which skips the body of "eq if,".
@@ -150,12 +165,6 @@ $d0 constant eq   $f0 constant ne
 $90 constant cs   $b0 constant cc
 $10 constant mi   $30 constant pl
 $50 constant vs   $70 constant vc
-
-\ A branch reaches -128..127 bytes from the
-\ instruction after it.
-: offset, ( addr offset -- )
-  dup -128 128 within 0=
-  abort" branch out of range"  swap c! ;
 
 \ orig is the address of a jump's operand, still
 \ to be filled in; dest is an address to go back
@@ -174,3 +183,22 @@ $50 constant vs   $70 constant vc
 : again, ( dest -- )  $4c c, , ;
 : while, ( dest cond -- orig dest )  if, swap ;
 : repeat, ( orig dest -- )  again, then, ;
+
+previous set-current
+
+\ A code field holds the address of the machine
+\ code to run, here the bytes that follow it. The
+\ new word stays hidden until END-CODE.
+: code ( "name" -- )
+  0 amode !  header here cell+ ,  also assembler ;
+: end-code ( -- )  previous reveal ;
+
+\ (;CODE) ends the defining word: taking its return
+\ address off both returns to the caller and gives
+\ the address of the machine code, which goes in
+\ the code field of the new word.
+: (;code) ( -- )  r> latestxt code-address! ;
+: ;code ( compilation colon-sys -- )
+  ;-hook ?struc  postpone (;code)  reveal
+  postpone [  0 amode !  also assembler ;
+immediate restrict

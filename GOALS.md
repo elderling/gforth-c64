@@ -124,13 +124,13 @@ would not understand, and nothing needs two devices yet.
 **Queue (set by the user 2026-12-25).** Everything else below stays
 unordered.
 
-1. **`ASSEMBLER`** (Forth 2012 TOOLS-EXT). It adds the assembler's
-   word list to the search order, which `include order` now has
-   (done 2026-12-25). To settle: `disasm.fs` finds opcode words
-   only in `forth-wordlist`, so it must follow them if they move,
-   and it breaks today if loaded while another list is current,
-   which now affects `SEE` of `code` words too.
-2. **Kernel review** (section at the end): the map first.
+1. **Kernel review** (section at the end): the map first.
+
+`ASSEMBLER` is done (2026-12-25): the mnemonics have their own
+word list (`asm-list`, `opcodes.fs`), `include asm` loads
+`order`, `CODE ;CODE END-CODE` switch the search order, and the
+kernel `MARKER` prunes every list. A library still cannot be
+loaded while the current list is one that is not searched.
 
 `SEE` shows `code` words as machine code (2026-12-25) and
 loads `disasm` itself; how it finds the end is in `see.fs`.
@@ -338,7 +338,7 @@ than speeding up particular kernel words). Order:
    `kernel-ec/see.fs`).
 4. **Done 2026-12-25.** `;CODE` in `kernel-ec/asm.fs`, with the
    constant `w` (read out of `docon:`). 62 bytes.
-5. `ASSEMBLER` (queued, see "Next step").
+5. **Done 2026-12-25.** `ASSEMBLER` (see "Next step").
 
 ### File: state at 2026-12-22
 

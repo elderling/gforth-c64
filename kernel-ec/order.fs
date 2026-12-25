@@ -98,20 +98,11 @@ create order-list  order-max cells allot
   get-order 0 ?do  .wid  loop
   4 spaces  get-current .wid ;
 
-\ MARKER must also put back the search order and
-\ forget words added to lists that survive. This
-\ one makes a kernel marker, then a word of the
-\ same name over it, which saves the order, puts
-\ it back, runs the kernel one and tidies the
-\ lists. (prune) is the kernel marker's own word.
-: prune-lists ( -- )
-  here wordlists (prune)
-  wordlists @
-  begin dup while
-    here over #threads cells -
-    #threads 0 ?do  2dup (prune) cell+  loop
-    2drop @
-  repeat drop ;
+\ MARKER must also put back the search order. This
+\ one makes a kernel marker, then a word of the same
+\ name over it, which saves the order, puts it back
+\ and runs the kernel one. The kernel one forgets
+\ words added to lists that survive.
 
 : marker ( "<spaces>name" -- ) \ core-ext
   >in @ >r  marker latestxt  r> >in !
@@ -120,7 +111,7 @@ create order-list  order-max cells allot
 does> ( -- )
   dup cell+ @ #order !
   dup 2 cells + order-list order-max cells move
-  @ execute  prune-lists ;
+  @ execute ;
 
 only
 ' order-find is find-name

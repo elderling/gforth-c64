@@ -35,7 +35,7 @@ variable dis-p   \ address of the instruction
 \ Finding the mnemonic. All words made by one
 \ defining word have the same code field, which is
 \ how OP1 and OP8 words are told from others.
-: op1? ( xt -- f )  @ ['] brk, @ = ;
+: op1? ( xt -- f )  @ ['] (op1) @ = ;
 
 \ Does this opcode come from the OP8 word whose
 \ data (base, mask, flags) is at body? Bits 2-4 are
@@ -45,17 +45,17 @@ variable dis-p   \ address of the instruction
   1+ c@ swap 2 rshift 7 and rshift 1 and 0<> ;
 : op-match? ( byte xt -- f )
   dup op1? if >body c@ = exit then
-  dup @ ['] lda, @ = if >body op8? exit then
+  dup @ ['] (op8) @ = if >body op8? exit then
   2drop false ;
 
-\ Search one thread of the word list, newest first.
+\ Search one thread of ASM-LIST, newest first.
 : op-thread ( byte slot -- byte nt|0 )
-  begin @ dup ['] op1 u> while
+  begin @ dup while
     2dup name>string + cfaligned op-match?
     if exit then
   repeat drop 0 ;
 : find-op ( byte -- nt|0 )
-  forth-wordlist #threads 0 ?do   ( byte slot )
+  asm-list #threads 0 ?do   ( byte slot )
     2dup op-thread nip ?dup
     if nip nip unloop exit then
     cell+

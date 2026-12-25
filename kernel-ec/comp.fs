@@ -591,15 +591,20 @@ AVariable included-names
 
 \ Not marker.fs: that one restores vocabularies and sections, which
 \ this kernel does not have. dp, udp, the thread heads, the list of
-\ included files and the search hooks (int.fs) are the state to
-\ restore. The hooks matter even with one word list: a marker made
-\ before "include order" must not leave FIND-NAME pointing into
-\ forgotten code. Other word lists and the rest of the search order
-\ are order.fs's business; it has its own MARKER. A newer word is
-\ always at a higher address, so each head is moved back until it is
-\ below the restored dp; the old heads need not be saved.
+\ included files, the word lists and the search hooks (int.fs) are
+\ the state to restore. The hooks matter even with one word list: a
+\ marker made before "include order" must not leave FIND-NAME
+\ pointing into forgotten code. Lists other than FORTH-WORDLIST are
+\ pruned too, since opcodes.fs makes one without order.fs. The rest
+\ of the search order is order.fs's business; it has its own MARKER.
+\ A newer word is always at a higher address, so each head is moved
+\ back until it is below the restored dp; the old heads need not be
+\ saved.
 : (prune) ( dp head -- )
     begin  2dup @ swap u>=  while  dup @ @ over !  repeat  2drop ;
+
+: (prune-list) ( dp wid -- dp )
+    #threads 0 ?do  2dup (prune) cell+  loop  drop ;
 
 : marker ( "<spaces>name" -- ) \ core-ext
     here  udp @  Create , A,
@@ -610,9 +615,12 @@ DOES> ( -- )
     dup 4 cells + @ ['] find-name defer!
     cell+ @ dup dp !
     dup included-names (prune)
-    forth-wordlist #threads 0 ?do
-      2dup (prune) cell+
-    loop 2drop
+    dup wordlists (prune)
+    forth-wordlist (prune-list)
+    wordlists @
+    begin  dup  while  \ each list's link cell follows its threads
+        >r  r@ #threads cells - (prune-list)  r> @
+    repeat  2drop
     0 last !  0 lastcfa ! ;
 
 ' reveal alias recursive ( compilation -- ; run-time -- ) \ gforth

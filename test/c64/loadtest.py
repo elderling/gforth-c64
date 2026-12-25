@@ -294,14 +294,38 @@ CASES = {
     # stack, copy a byte absolute to absolute; then a
     # mode the instruction lacks must be rejected.
     "asmops": ("include asm\n"
-               "variable v  variable w\n"
+               "variable v  variable w2\n"
                "code 5+ clc, 0 ,x lda, 5 #. adc, 0 ,x sta,\n"
                "1 ,x lda, 0 #. adc, 1 ,x sta, next, end-code\n"
-               "code v>w v lda, w sta, next, end-code\n"
-               "$12fe 5+ hex . decimal 7 v ! v>w w @ .\n"
-               "5 #. sta,\n",
-               "1303 7 line 7: 5 #. sta, include asmops<<< "
+               "code v>w v lda, w2 sta, next, end-code\n"
+               "$12fe 5+ hex . decimal 7 v ! v>w w2 @ .\n"
+               "code bad 5 #. sta,\n",
+               "1303 7 line 7: code bad 5 #. sta, "
+               "include asmops<<< "
                "bad addressing mode", None),
+    # The mnemonics have their own list: CC is a
+    # number outside, CODE and END-CODE put the order
+    # back, ASSEMBLER gives them by hand.
+    "asmlist": ("include asm\n"
+                "hex cc . decimal\n"
+                "code a next, end-code\n"
+                ": c2 create , ;code next, end-code\n"
+                "get-order . forth-wordlist = .\n"
+                "also assembler cc . previous cc\n",
+                "?cc 1 -1 176 line 6: also assembler cc . previous cc",
+                None),
+    # A marker made before "include order" forgets
+    # words added later to a list that stays.
+    "asmmark": ("include see\nmarker m\ninclude asm\nm\n"
+                "create j 3500 allot j 3500 255 fill\n"
+                "create p $02 c, $60 c, p see-code\n",
+                "?*: $02 c, *: rts, end-code", None),
+    # DISASM loaded into another searched list.
+    "disother": ("include order\n"
+                 "also wordlist constant w\n"
+                 "get-order nip w swap set-order definitions\n"
+                 "include disasm\n"
+                 "create p $18 c, p dis-insn drop\n", "?clc,", None),
     # Each structure once: a count-up loop, if/else on
     # zero, a while loop, and again left by a branch.
     "asmflow": ("include asm\n"
@@ -983,7 +1007,7 @@ def check(name, runner=run):
         except (OSError, subprocess.SubprocessError) as e:
             return False, f"ERROR {e}"
     want = CASES[name][1]
-    if name.startswith("see"):  # code addresses vary
+    if name.startswith("see") or name == "asmmark":  # code addresses vary
         got = re.sub(r"\$[0-9a-f]{4}(?![0-9a-f])", "$*",
                      re.sub(r"\b[0-9a-f]{4}: ", "*: ", got))
     if want[0] in "#?":  # output must contain this

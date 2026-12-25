@@ -51,7 +51,7 @@ word	wordset	priority	in_build	source_files	stripped_vs_full	percent_complete	no
 :	CORE	High	yes	kernel-ec/comp.fs asm/basic.fs kernel/comp.fs	differs (interface not checked)		
 :NONAME	CORE-EXT	High	yes	kernel-ec/comp.fs deferring.fs kernel/comp.fs	differs (interface not checked)		
 ;	CORE	High	yes	kernel-ec/comp.fs asm/basic.fs locals.fs	differs (interface not checked)		
-;CODE	TOOLS-EXT	Medium	no	kernel-ec/asm.fs		100	Loaded from disk: include asm. Ends the machine code with next, end-code. W (also new, from asm) is the address of the word's code field, its data is at W+2. 62 bytes.
+;CODE	TOOLS-EXT	Medium	no	kernel-ec/asm.fs		100	Loaded from disk: include asm. Ends the machine code with next, end-code. W (also new, from asm) is the address of the word's code field, its data is at W+2. 62 bytes. Adds the assembler list to the search order.
 <	CORE	High	yes	kernel/prim.fs			
 <#	CORE	High	yes	kernel-ec/nio.fs kernel/nio.fs	differs (interface not checked)		
 <>	CORE-EXT	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
@@ -79,7 +79,7 @@ ALLOCATE	MEMORY	Low	no
 ALLOT	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs cross.fs			
 ALSO	SEARCH-EXT	Low	no	kernel-ec/order.fs search.fs		100	Loaded from disk: include order.
 AND	CORE	High	yes	arch/6502/prim.fs cross.fs			
-ASSEMBLER	TOOLS-EXT	Medium	no				
+ASSEMBLER	TOOLS-EXT	Medium	no	kernel-ec/asm.fs		100	Loaded from disk: include asm (which loads order). Replaces the first list with the assembler's, as the standard says: use ALSO ASSEMBLER by hand, or Forth drops out of the order. CODE and ;CODE add the list, END-CODE removes it (2026-12-25).
 AT-XY	FACILITY	Medium	no	kernel-ec/facility.fs		100	Loaded from disk: include facility. 40 x 25, column then row; moves with KERNAL cursor keys and ends quote mode. Not range checked.
 BASE	CORE	High	yes	kernel-ec/vars.fs kernel/vars.fs			
 BEGIN	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
@@ -107,7 +107,7 @@ CHARS	CORE	High	yes	kernel-ec/basics.fs kernel/basics.fs cross.fs
 CLOSE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs kernel-ec/ramfs.fs			With include ramdisk, also works on r: names (RAM disk in the REU). On disk, returns the drive's error, e.g. disk full (2026-12-25).
 CMOVE	STRING	Medium	yes	arch/6502/prim.fs kernel/prim.fs			
 CMOVE>	STRING	Medium	yes	kernel/prim.fs			
-CODE	TOOLS-EXT	Medium	no	kernel-ec/asm.fs kernel-ec/opcodes.fs		100	Loaded from disk: include asm (CODE END-CODE NEXT,). Postfix NMOS 6510 mnemonics (lda, #. ,x etc.); branches are if, then, else, begin, until, while, repeat, again, with conditions eq ne cs cc mi pl vs vc (no labels). include disasm gives disasm ( addr u -- ) (not a standard word).
+CODE	TOOLS-EXT	Medium	no	kernel-ec/asm.fs kernel-ec/opcodes.fs		100	Loaded from disk: include asm (CODE END-CODE NEXT,). Postfix NMOS 6510 mnemonics (lda, #. ,x etc.); branches are if, then, else, begin, until, while, repeat, again, with conditions eq ne cs cc mi pl vs vc (no labels). include disasm gives disasm ( addr u -- ) (not a standard word). Also adds the assembler list to the search order; inside, assembler names (w, cc, a.) win over yours.
 COMPARE	STRING	Medium	yes	kernel/prim.fs			
 COMPILE,	CORE-EXT	High	yes	kernel-ec/comp.fs kernel/int.fs cross.fs			
 CONSTANT	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs			
@@ -296,7 +296,7 @@ LSHIFT	CORE	High	yes	kernel/prim.fs cross.fs
 M*	CORE	High	yes	kernel/prim.fs			
 M*/	DOUBLE	Medium	no	kernel-ec/double.fs extend.fs		100	Loaded from disk: include double.
 M+	DOUBLE	Medium	yes	kernel/prim.fs			
-MARKER	CORE-EXT	High	yes	kernel-ec/comp.fs		100	Own version: moves each thread head back below the saved dp; restores udp. Sim and VICE suites passed 2026-12-24. Also forgets included file names. Restores the search hooks; include order has its own, which also restores the order.
+MARKER	CORE-EXT	High	yes	kernel-ec/comp.fs		100	Own version: moves each thread head back below the saved dp; restores udp. Sim and VICE suites passed 2026-12-24. Also forgets included file names. Restores the search hooks; include order has its own, which also restores the order. Since 2026-12-25 also prunes every other word list and the list chain (62 bytes).
 MAX	CORE	High	yes	kernel/prim.fs			
 MIN	CORE	High	yes	kernel/prim.fs			
 MOD	CORE	High	yes	kernel-ec/main.fs		100	floored alias; coretest DIVIDE

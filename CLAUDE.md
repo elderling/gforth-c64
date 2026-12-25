@@ -81,11 +81,18 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work (2026-12-25): Search-Order committed (`include order`;
-full VICE 151 cases passed). Then `SEE` of `code` words committed
-(full VICE 153 cases passed). **Next**: `ASSEMBLER`, then the kernel review; starting notes at "Next step" in
-`GOALS.md`. Blocks are backlog. The user does not read very low-level
-source yet: finish, test and explain in plain terms.
+Last work (2026-12-25): Search-Order, then `SEE` of `code` words,
+then `ASSEMBLER`, all committed (full VICE suite passed). **Next**:
+the kernel review (the map first); see "Next step" and the section
+at the end of `GOALS.md`. Blocks are backlog. The user does not read
+very low-level source yet: finish, test and explain in plain terms.
+
+Assembler traps: mnemonics are in `asm-list` (`opcodes.fs`), so
+outside `code` use `also assembler` (plain `assembler` with Forth
+alone in the order is a dead end); inside `code`, `w cc` and the
+like beat user names; asm helpers stay in `forth-wordlist` on
+purpose. Kernel `marker` prunes every list. Only 3 source files can
+be open: `require` dependencies one after another (`see.fs`).
 
 Traps (2026-12-22): colon fallbacks in `kernel/prim.fs` may never have run
 upstream (`2R@` was wrong); test one before building on it. The C64 screen
@@ -106,7 +113,7 @@ The kernel has no `nextname` (use `header,` `reveal`). A control-flow item
 
 `>head-noprim` crashes on this build and primitives have alias headers:
 to name an xt, search the word list (`see-xt>nt` in `see.fs`). The sim
-RAM disk holds ~22 KB; always run `sim.py` with `timeout`.
+RAM disk holds ~26 KB; always run `sim.py` with `timeout`.
 
 VICE cases take their libraries from `gforth-c64.d64`: run `./c64.sh` first
 after editing a disk library (`--sim` reads the source directly).
@@ -133,7 +140,7 @@ it whole**; search it. Its closing summary (error -14, zero page at `$58` and
 up, stack at `$BC`) is out of date.
 - `GOALS.md`: long-term goals (self-hosting, REU, fast IEC, overlays)
 - `arch/6502/asm.fs`: 17 KB host-style 6502 assembler (disassembler tables only, no disassembler code) (uses `asm/numref.fs`, `require`, `X c@`); included via `asm-include` in `mach.fs`; not yet C64-loadable
-- `kernel-ec/asm.fs` (`code end-code next,`, `include asm`), `disasm.fs` (`include disasm`); both `require opcodes`, the shared mnemonic words
+- `kernel-ec/asm.fs` (`code end-code next,`, `include asm`), `disasm.fs` (`include disasm`); both `require opcodes`, the shared mnemonic words, which are in their own word list `asm-list`
 - Trying a `cross.fs` change on a copy: it also needs `kernl64l.fi`, the untracked build files and an empty `doc/`; run the `./preforth` line from `make -n -W kernel-ec/vars.fs kernl-6502.fi`
 - `kernel-ec/file.fs` (disk File words, `include file`); kernel file words are in `c64io.fs`
 - `kernel-ec/facility.fs` (`AT-XY KEY? MS`, `include facility`; VICE-only tests)
@@ -143,7 +150,7 @@ up, stack at `$BC`) is out of date.
 - `kernel-ec/alloc.fs` (region allocator, no REU words), `reualloc.fs` (REU layer, `include reualloc`)
 - `kernel-ec/ramfs.fs` (RAM disk file system, no REU words; hooks the File words), `ramdisk.fs` (REU store). `OPEN-FILE CLOSE-FILE READ-LINE` are deferred for it
 - `scan` is high-level Forth, about 0.9 ms a character (defined only in `kernel-ec/basics.fs`); `k-line` is the fast code line reader
-- `kernel-ec/string.fs` (`-trailing blank search`): on the d64, `include string`. `test/sim` RAM disk is ~22 KB, so `loadtest.py` adds a library only to cases that include it
+- `kernel-ec/string.fs` (`-trailing blank search`): on the d64, `include string`. `test/sim` RAM disk is ~26 KB, so `loadtest.py` adds a library only to cases that include it
 - `kernel-ec/main.fs`: include list; `tools.fs` (`.s ? dump words`) is not built in: `c64.sh` writes it to the d64, `include tools`; `toolsext.fs` (`[if] [defined]`) likewise, `include toolsext`; `cbr.fs`/`cloop.fs` are in via `cond.fs`. `kernel.fs` includes `int.fs`, `comp.fs`, `saccept.fs`
 - `arch/6502/mach.fs`: image and dictionary `$07FF`..`$D000` (`kernel-size`; BASIC ROM off, see `c64-cold`); stack-size constants look like unused cross leftovers
 - `inventory/files.tsv`: per-file inventory (master copy); `inventory/index.html` is its viewer, published at https://claude.ai/artifact/1tw9qQyTeYZmf9YFtQDyEa (private; update only in batches or when asked). `inventory/*.tsv` are the only copies (import into Google Sheets as tab-separated if needed)
