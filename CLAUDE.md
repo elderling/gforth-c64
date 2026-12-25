@@ -85,8 +85,8 @@ Last work (2026-12-24): duplicate header names (`bounds`, `up!`, `up`) removed;
 sim (120) and full VICE (138) passed, committed. Before that, same day:
 threaded dictionary (16 threads), `bench.py`, `prof.py`, two `include`
 speedups (`GOALS.md`). The kernel review (end of `GOALS.md`) is not started.
-**Next not yet chosen:** the user is weighing compile-as-you-go;
-a saved dictionary was proposed (sketch first; `GOALS.md`). Blocks are backlog.
+**Next: the assembler, step 1** (`CODE END-CODE`; `GOALS.md`, "Assembler
+words"). Not started. Blocks are backlog.
 The kernel review (understand intent before deciding what stays; not byte
 shaving) is at the end of `GOALS.md`.
 Search-Order is deferred to the self-hosting work. `CREATE-FILE` fixed in
@@ -101,6 +101,7 @@ prints no " ok" goes in `NO_OK` in `loadtest.py`. `fdel` and `fcreate` write to 
 they are VICE only (`VICE_ONLY` in `loadtest.py`).
 
 Word-level load profile: `python3 test/sim/prof.py kernel-ec/<lib>.fs` (about 1 s; KERNAL time is the stand-in's).
+Number conversion: `digit? accumulate >number` in `kernel-ec/basics.fs`, `s>number?` and `snumber?` in `kernel-ec/int.fs`; all colon words (`um*` is code).
 
 Load-time benchmark: `python3 test/sim/bench.py label=image ...` (sim, no disk time). The dictionary has `word-threads` chains (`arch/6502/mach.fs`, max 32); `pass.fs` builds them, `(thread)` in `prim.fs` picks one. Walking `forth-wordlist @` alone sees only one thread. `rm kernl-6502.fi*` before a bare `make` (it can leave a stale image).
 

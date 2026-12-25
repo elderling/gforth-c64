@@ -97,11 +97,12 @@ and `N>R NR> CS-PICK CS-ROLL` (`include stacktools`).
 File words write `SEQ` files; only `BSAVE` makes `PRG` (2026-12-22).
 
 REU steps 1 to 3 are done (transfer, allocator, RAM disk). Blocks are
-backlog (decided 2026-12-23). Next is not yet chosen: the saved dictionary
-(section above; proposed, sketch first), overlays, or the kernel review
-(section at the end).
+backlog (decided 2026-12-23). **Next: the assembler, step 1** (chosen
+2026-12-24; "Assembler words" below). Still open after it: the saved
+dictionary (section above; proposed, sketch first), overlays, the kernel
+review (section at the end).
 
-Also waiting, not yet ordered: the assembler (below), file positioning,
+Also waiting, not yet ordered: file positioning,
 `FORGET`, `TIME&DATE`. Backburner until text editing is optimized:
 `EKEY` and the `K-` constants, `EMIT?` (now Low).
 
@@ -109,6 +110,10 @@ Speed candidates raised 2026-12-24, none chosen (gains mostly unmeasured):
 per-line overhead in `include`; number conversion; `ram-read-line`;
 `scan` and `skip` in machine code (thought to matter little for loading);
 `/string` or `tuck` in machine code.
+
+Number conversion measured 2026-12-24 (sim): about 9 ms a number plus
+5 ms a digit (all colon words; `um*` is code). `1234 .` takes about
+41 ms, mostly digit extraction. Waiting on the assembler or a need.
 
 ### Done: two Forth speedups in `include` (2026-12-24)
 
@@ -229,18 +234,24 @@ Notes for blocks (step 4, backlog):
 ### Assembler words: state at 2026-12-22
 
 None of `CODE ;CODE ASSEMBLER` is on the C64 (`EDITOR` is rated with
-them but needs an editor). Suggested order, not yet agreed:
+them but needs an editor). **Chosen as the next work 2026-12-24**, for
+writing and examining `code` words on the C64 (more useful to the user
+than speeding up particular kernel words). Not started. Order:
 
-1. `CODE END-CODE`, loaded from disk, instructions entered with `c,`.
-   Tried by hand in the sim and it works: `header x reveal here 2 + ,`
-   then the machine code, ending in a `JMP` to `Next` ($0834 in that
-   build; take it from the kernel, do not hard-code it).
+1. **Start here.** `CODE END-CODE`, loaded from disk, instructions
+   entered with `c,`. Tried by hand in the sim and it works:
+   `header x reveal here 2 + ,` then the machine code, ending in a
+   `JMP` to `Next` ($0834 in that build; take it from the kernel, do
+   not hard-code it; how the kernel hands it over is to be decided).
+   Machine code must preserve `X`, the data stack pointer.
 2. An assembler cut down from `arch/6502/asm.fs`, same postfix syntax,
-   no disassembler or word lists. `asm.fs` as it stands needs
-   `asm/numref.fs` and `asm/basic.fs`, `also assembler`, the cross
+   no disassembler or word lists (`include asm`). `asm.fs` as it stands
+   needs `asm/numref.fs` and `asm/basic.fs`, `also assembler`, the cross
    forms `X c,` `X c@`, and about 1 KB or more of tables.
-3. `;CODE`.
-4. `ASSEMBLER`, only with Search-Order.
+3. The disassembler, a separate `include` so it costs RAM only when
+   wanted. Ahead of `;CODE`: it helps the user learn from primitives.
+4. `;CODE`.
+5. `ASSEMBLER`, only with Search-Order.
 
 ### File: state at 2026-12-22
 
