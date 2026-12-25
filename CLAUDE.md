@@ -81,13 +81,10 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-Last work (2026-12-25): assembler step 1 (`include asm`: `code end-code
-next,`); `cross.fs` fixed so kernel `Value`/`field` work, `check_image.py`
-removed. Build and sim (121) passed; kernel image unchanged by the
-`cross.fs` fix. **Uncommitted, awaiting the user's review; full VICE suite
-not run** (needed before the commit).
-**Next: assembler step 2**, mnemonics: start from the notes under
-"Assembler words" in `GOALS.md`. Blocks are backlog.
+Last work (2026-12-25): assembler step 1 committed (`code end-code next,`).
+Then step 2 done, structured branches included, in `kernel-ec/asm.fs`
+(committed; sim and full VICE runs passed). **Next: assembler step 3**,
+the disassembler (`GOALS.md`). Blocks are backlog.
 The kernel review (understand intent before deciding what stays; not byte
 shaving) is at the end of `GOALS.md`.
 Search-Order is deferred to the self-hosting work. `CREATE-FILE` fixed in
@@ -114,6 +111,9 @@ The kernel has no `nextname` (use `header,` `reveal`). A control-flow item
 `>head-noprim` crashes on this build and primitives have alias headers:
 to name an xt, search the word list (`see-xt>nt` in `see.fs`). The sim
 RAM disk holds ~14 KB; always run `sim.py` with `timeout`.
+
+VICE cases take their libraries from `gforth-c64.d64`: run `./c64.sh` first
+after editing a disk library (`--sim` reads the source directly).
 
 Testing (2026-12-24): after each change run
 `python3 test/c64/loadtest.py --sim` (under 1 s). Run VICE only (a) for

@@ -246,7 +246,10 @@ than speeding up particular kernel words). Order:
    `JMP` to `Next` ($0834 in that build; take it from the kernel, do
    not hard-code it; how the kernel hands it over is to be decided).
    Machine code must preserve `X`, the data stack pointer.
-2. **Next.** An assembler cut down from `arch/6502/asm.fs`, same postfix
+2. **Done 2026-12-25.** All NMOS instructions; branches only as
+   structured words (user's choice: no branch mnemonics, no labels).
+   Its own 3-byte-per-mnemonic encoding, not `ASMTAB`; 1886 bytes of
+   dictionary with step 1. Plan was: an assembler cut down from `arch/6502/asm.fs`, same postfix
    syntax, no disassembler or word lists, added to
    `kernel-ec/asm.fs` (`include asm`). Notes for starting
    (2026-12-25):

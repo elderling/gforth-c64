@@ -107,7 +107,7 @@ CHARS	CORE	High	yes	kernel-ec/basics.fs kernel/basics.fs cross.fs
 CLOSE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs kernel-ec/ramfs.fs			With include ramdisk, also works on r: names (RAM disk in the REU).
 CMOVE	STRING	Medium	yes	arch/6502/prim.fs kernel/prim.fs			
 CMOVE>	STRING	Medium	yes	kernel/prim.fs			
-CODE	TOOLS-EXT	Medium	no	kernel-ec/asm.fs		100	Loaded from disk: include asm (CODE END-CODE NEXT,). No mnemonics yet: machine code is entered with c, and , (assembler is GOALS.md step 2).
+CODE	TOOLS-EXT	Medium	no	kernel-ec/asm.fs		100	Loaded from disk: include asm (CODE END-CODE NEXT,). Postfix NMOS 6510 mnemonics (lda, #. ,x etc.); branches are if, then, else, begin, until, while, repeat, again, with conditions eq ne cs cc mi pl vs vc (no labels).
 COMPARE	STRING	Medium	yes	kernel/prim.fs			
 COMPILE,	CORE-EXT	High	yes	kernel-ec/comp.fs kernel/int.fs cross.fs			
 CONSTANT	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs			

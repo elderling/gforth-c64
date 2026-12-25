@@ -236,6 +236,33 @@ CASES = {
                   "next, end-code\n"
                   "7 set v c@ . . $12ff 1up hex . decimal\n",
                   "42 7 1300", None),
+    # Mnemonics: add 5 to a zero page cell on the
+    # stack, copy a byte absolute to absolute; then a
+    # mode the instruction lacks must be rejected.
+    "asmops": ("include asm\n"
+               "variable v  variable w\n"
+               "code 5+ clc, 0 ,x lda, 5 #. adc, 0 ,x sta,\n"
+               "1 ,x lda, 0 #. adc, 1 ,x sta, next, end-code\n"
+               "code v>w v lda, w sta, next, end-code\n"
+               "$12fe 5+ hex . decimal 7 v ! v>w w @ .\n"
+               "5 #. sta,\n",
+               "1303 7 line 7: 5 #. sta, include asmops<<< "
+               "bad addressing mode", None),
+    # Each structure once: a count-up loop, if/else on
+    # zero, a while loop, and again left by a branch.
+    "asmflow": ("include asm\n"
+                "code 1up 0 ,x inc, eq if, 1 ,x inc, then,\n"
+                "next, end-code\n"
+                "code z? 0 ,x lda, eq if, 1 #. lda, else,\n"
+                "0 #. lda, then, 0 ,x sta, next, end-code\n"
+                "code n5 0 #. ldy, begin, iny, 5 #. cpy,\n"
+                "eq until, 0 ,x sty, next, end-code\n"
+                "code w5 0 #. ldy, begin, 5 #. cpy, ne while,\n"
+                "iny, repeat, 0 ,x sty, next, end-code\n"
+                "code a5 0 #. ldy, begin, iny, 5 #. cpy,\n"
+                "eq if, 0 ,x sty, next, then, again, end-code\n"
+                "$12ff 1up hex . decimal 0 z? . 7 z? .\n"
+                "9 n5 . 9 w5 . 9 a5 .\n", "1300 1 0 5 5 5", None),
     "bracketif": ("include toolsext\n0 [if]\n1 .\n[then]\n2 .\n",
                   "2", None),
     "bracketelse": ("include toolsext\n"
