@@ -80,8 +80,19 @@ RAMFS = ("include file\n"
          ": cl f @ close-file throw ;\n"
          ": pr r/o open-file throw f ! begin buf 80 f @ read-line "
          "throw while buf swap type space repeat drop cl ;\n")
+# MK writes a file of N lines, N counts a file's lines.
+MKN = ("variable f create buf 82 allot\n"
+       ": mk w/o create-file throw f ! 0 do\n"
+       '  s" 123456789" f @ write-line throw loop\n'
+       "  f @ close-file throw ;\n"
+       ": n r/o open-file throw f ! 0\n"
+       "  begin buf 80 f @ read-line throw while drop 1+ repeat\n"
+       "  drop f @ close-file throw . ;\n")
+# Cases run on a disk with only this many blocks free.
+FREE = {"rdfull": 4}
 # Cases run with an REU of this many KB (the rest have none).
 REU = {"reuxfer": 512, "reuregions": 512, "rdisk": 512, "rdkeep": 512,
+       "rdsave": 512, "rdfull": 512,
        **{f"reu{kb}": kb for kb in (128, 256, 512, 2048, 16384)}}
 
 
@@ -633,8 +644,9 @@ CASES = {
                 's" r:e" s" e" rename-file .\n'
                 's" r:e" file-status nip . s" r:a" file-status nip .\n'
                 's" d" s" r:f" copy-file . s" r:f" pr\n'
+                's" d" s" d" copy-file .\n'
                 'ram-dir\n',
-                "new 0 new -37 0 -38 0 . e 4 f 2 506 bytes free", None),
+                "new 0 new -37 0 -38 0 . -37 e 4 f 2 506 bytes free", None),
     # INCLUDED reads from the RAM disk; a reopened store
     # keeps its files; a cut-off slide is noticed.
     "rfinclude": (RAMFS + 's" r:i" mk s" 1 2 + ." wl s" ( x" wl\n'
@@ -656,6 +668,18 @@ CASES = {
                ["include ramdisk", "include rdkeep",
                 "include ramdisk", "include r:k"]),
     "rdnone": (None, "#-59", ["include ramdisk"]),
+    # RAM disk to drive and back, more than one piece
+    # long; save again over it; not onto itself.
+    "rdsave": (MKN + '40 s" r:s" mk s" r:s" s" s" copy-file .\n'
+               's" s" s" r:t" copy-file . s" r:t" n\n'
+               '3 s" r:s" mk s" r:s" s" s" copy-file . s" s" n\n'
+               's" s" s" s" copy-file . s" s" n\n',
+               "0 0 40 0 3 -37 3", ["include ramdisk", "include rdsave"]),
+    # A save that does not fit is reported, and the
+    # RAM disk copy is still whole.
+    "rdfull": (MKN + '200 s" r:s" mk s" r:s" s" s" copy-file .\n'
+               's" r:s" n\n',
+               "-37 200", ["include ramdisk", "include rdfull"]),
     # A new store is formatted; reopening keeps regions.
     "regions": (ALLOC + "12 alloc-open 2 a 3 b 2 a 3 b\n"
               "4 scratch . 12 alloc-open 2 a 3 b\n",
@@ -800,6 +824,15 @@ def run(name, work):
         with open(path, "w", newline="") as f:
             f.write(text)
         subprocess.run(["c1541", disk, "-write", path, fname + ",s"],
+                       check=True, capture_output=True)
+    if name in FREE:
+        listing = subprocess.run(["c1541", disk, "-list"], check=True,
+                                 capture_output=True, text=True).stdout
+        blocks = int(re.search(r"(\d+) blocks free", listing)[1])
+        path = os.path.join(work, "fill")
+        with open(path, "wb") as f:
+            f.write(bytes((blocks - FREE[name]) * 254))
+        subprocess.run(["c1541", disk, "-write", path, "fill,s"],
                        check=True, capture_output=True)
     cmds = cmds or ["include " + name]
     reu = f"-reu -reusize {REU[name]} " if name in REU else ""

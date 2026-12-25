@@ -198,8 +198,11 @@ defer open-file ( c-addr u fam -- fileid ior )
   2dup scratch ?dup if nip nip 0 swap exit then
   w/o open-file ;
 
+\ A full disk shows only on the drive's error
+\ channel, so ask after closing: this is where a
+\ failed write is reported.
 : disk-close-file ( fileid -- ior )
-  k-close 0 ;
+  k-close drive-ior ;
 defer close-file ( fileid -- ior )
 ' disk-close-file IS close-file
 

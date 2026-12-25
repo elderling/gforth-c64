@@ -297,6 +297,9 @@ variable cp-ior
   dup 0= if  exit  then
   rd-tmp swap cp-dst @ write-file  dup cp-ior !  0= ;
 : copy-file ( c-addr1 u1 c-addr2 u2 -- ior )
+  \ Onto itself would delete the source: creating
+  \ a file first removes one of that name.
+  2over 2over compare 0= if  2drop 2drop #-37 exit  then
   >r >r  r/o open-file
   ?dup if  nip r> drop r> drop exit  then  cp-src !
   r> r>  w/o create-file
@@ -304,4 +307,5 @@ variable cp-ior
   cp-dst !  0 cp-ior !
   begin  copy-piece 0=  until
   cp-src @ close-file drop
-  cp-dst @ close-file drop  cp-ior @ ;
+  \ A read or write error, else the close's.
+  cp-dst @ close-file  cp-ior @ ?dup if  nip  then ;

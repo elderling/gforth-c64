@@ -104,7 +104,7 @@ CFIELD:	FACILITY-EXT	Medium	no	kernel-ec/structure.fs		100	Loaded from disk: inc
 CHAR	CORE XCHAR-EXT	High	yes	kernel-ec/comp.fs stuff.fs cross.fs			
 CHAR+	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
 CHARS	CORE	High	yes	kernel-ec/basics.fs kernel/basics.fs cross.fs			
-CLOSE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs kernel-ec/ramfs.fs			With include ramdisk, also works on r: names (RAM disk in the REU).
+CLOSE-FILE	FILE	Medium	yes	kernel-ec/c64io.fs kernel-ec/ramfs.fs			With include ramdisk, also works on r: names (RAM disk in the REU). On disk, returns the drive's error, e.g. disk full (2026-12-25).
 CMOVE	STRING	Medium	yes	arch/6502/prim.fs kernel/prim.fs			
 CMOVE>	STRING	Medium	yes	kernel/prim.fs			
 CODE	TOOLS-EXT	Medium	no	kernel-ec/asm.fs kernel-ec/opcodes.fs		100	Loaded from disk: include asm (CODE END-CODE NEXT,). Postfix NMOS 6510 mnemonics (lda, #. ,x etc.); branches are if, then, else, begin, until, while, repeat, again, with conditions eq ne cs cc mi pl vs vc (no labels). include disasm gives disasm ( addr u -- ) (not a standard word).

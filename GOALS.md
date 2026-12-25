@@ -104,6 +104,21 @@ shown; none of this is measured):
 - Libraries now `require` others (`disasm` loads `opcodes`, so it
   uses 2 of the 3 levels), which makes the limit easier to hit.
 
+### Naming a device in a file name (parked 2026-12-25)
+
+All disk names use the current device (`9 drive !`, `#9` in `dos`),
+so `copy-file` cannot go from one device to another. Saving the RAM
+disk to any one device works without it.
+
+If needed: an optional suffix, `s" x.fs,9"`, the "default device
+override" of the JiffyDOS interface (user manual v6.01). Digits
+cannot be confused with the `,s,w` letters. Raw `dos` commands would
+pass unchanged. Needed with it: a command channel per device (closing
+channel 15 closes a 1541's files), and `copy-file` treating `x` and
+`x,8` as the same file when 8 is current. Forth 2012 has no
+convention. Parked because the user does not want names other Forths
+would not understand, and nothing needs two devices yet.
+
 ## Next step
 
 The missing High words are all in (2026-12-21). Now: the Medium word

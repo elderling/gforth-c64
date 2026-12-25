@@ -85,7 +85,8 @@ Last work (2026-12-25): assembler step 1 committed (`code end-code next,`).
 Then step 2 done, structured branches included, in `kernel-ec/asm.fs`.
 `REQUIRE REQUIRED INCLUDED?` built in (sim and full VICE runs passed).
 Step 3 done (`include disasm`; sim and full VICE runs
-passed). **Next: `;CODE`**, step 4 of "Assembler
+passed). RAM disk to disk copying checked, and disk `close-file` now
+reports a full disk (full VICE run). **Next: `;CODE`**, step 4 of "Assembler
 words" in `GOALS.md`. Blocks are backlog.
 The kernel review (understand intent before deciding what stays; not byte
 shaving) is at the end of `GOALS.md`.
