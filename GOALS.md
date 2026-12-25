@@ -144,7 +144,7 @@ File words write `SEQ` files; only `BSAVE` makes `PRG` (2026-12-22).
 
 REU steps 1 to 3 are done (transfer, allocator, RAM disk). Blocks are
 backlog (decided 2026-12-23). The assembler
-steps 1 to 3 are done; next there is `;CODE` ("Assembler words"
+steps 1 to 4 are done, including `;CODE` ("Assembler words"
 below). Still open after it: the saved
 dictionary (section above; proposed, sketch first), overlays, the kernel
 review (section at the end).
@@ -324,7 +324,8 @@ than speeding up particular kernel words). Order:
    Still open: `SEE` of code words (`discode`; it needs to know
    where a primitive ends: `jmp Next`, but it can branch or jump
    out first).
-4. `;CODE`.
+4. **Done 2026-12-25.** `;CODE` in `kernel-ec/asm.fs`, with the
+   constant `w` (read out of `docon:`). 62 bytes.
 5. `ASSEMBLER`, only with Search-Order.
 
 ### File: state at 2026-12-22

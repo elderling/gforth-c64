@@ -118,6 +118,31 @@ variable op   \ the data of the current instruction
   0 amode !  header here cell+ , ;
 : end-code ( -- )  reveal ;
 
+\ ;CODE is DOES> written in machine code:
+\
+\   : const  create ,
+\     ;code  2 #. ldy,  w )y lda,  dex,  dex,
+\       0 ,x sta,  iny,  w )y lda,  1 ,x sta,
+\       next, end-code
+\
+\ A word made by const runs that machine code. W is
+\ then the address of the word's code field, so its
+\ data starts at W + 2.
+\
+\ The address of W is read out of the machine code
+\ behind a constant, which starts "LDY #2,
+\ LDA (W),Y".
+' bl >code-address 3 + c@ constant w
+
+\ (;CODE) ends the defining word: taking its return
+\ address off both returns to the caller and gives
+\ the address of the machine code, which goes in
+\ the code field of the new word.
+: (;code) ( -- )  r> latestxt code-address! ;
+: ;code ( compilation colon-sys -- )
+  ;-hook ?struc  postpone (;code)  reveal
+  postpone [  0 amode ! ; immediate restrict
+
 \ Control structures. A condition is the opcode of
 \ the branch taken when it is false: eq is BNE,
 \ which skips the body of "eq if,".

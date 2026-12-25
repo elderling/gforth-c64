@@ -86,8 +86,9 @@ Then step 2 done, structured branches included, in `kernel-ec/asm.fs`.
 `REQUIRE REQUIRED INCLUDED?` built in (sim and full VICE runs passed).
 Step 3 done (`include disasm`; sim and full VICE runs
 passed). RAM disk to disk copying checked, and disk `close-file` now
-reports a full disk (full VICE run). **Next: `;CODE`**, step 4 of "Assembler
-words" in `GOALS.md`. Blocks are backlog.
+reports a full disk (full VICE run). `;CODE` done (sim and full VICE runs
+passed). **Next: not chosen**; see "Next step" in `GOALS.md`. Blocks are
+backlog.
 The kernel review (understand intent before deciding what stays; not byte
 shaving) is at the end of `GOALS.md`.
 Search-Order is deferred to the self-hosting work. `CREATE-FILE` fixed in

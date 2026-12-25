@@ -274,6 +274,16 @@ CASES = {
                 "eq if, 0 ,x sty, next, then, again, end-code\n"
                 "$12ff 1up hex . decimal 0 z? . 7 z? .\n"
                 "9 n5 . 9 w5 . 9 a5 .\n", "1300 1 0 5 5 5", None),
+    # ;CODE: two children of one defining word read
+    # their own data, one of them from inside a colon
+    # definition; then an ordinary word still works.
+    "asmsemi": ("include asm\n"
+                ": con create , ;code 2 #. ldy, w )y lda,\n"
+                "dex, dex, 0 ,x sta, iny, w )y lda,\n"
+                "1 ,x sta, next, end-code\n"
+                "$1234 con a  7 con b\n"
+                ": t a b ;\n"
+                "t . hex . decimal depth .\n", "7 1234 0", None),
     # One of each operand form, a byte that is no
     # instruction, and a primitive (DUP). DIS-INSN is
     # used alone to leave out addresses, which vary.

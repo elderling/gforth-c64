@@ -51,7 +51,7 @@ word	wordset	priority	in_build	source_files	stripped_vs_full	percent_complete	no
 :	CORE	High	yes	kernel-ec/comp.fs asm/basic.fs kernel/comp.fs	differs (interface not checked)		
 :NONAME	CORE-EXT	High	yes	kernel-ec/comp.fs deferring.fs kernel/comp.fs	differs (interface not checked)		
 ;	CORE	High	yes	kernel-ec/comp.fs asm/basic.fs locals.fs	differs (interface not checked)		
-;CODE	TOOLS-EXT	Medium	no				
+;CODE	TOOLS-EXT	Medium	no	kernel-ec/asm.fs		100	Loaded from disk: include asm. Ends the machine code with next, end-code. W (also new, from asm) is the address of the word's code field, its data is at W+2. 62 bytes.
 <	CORE	High	yes	kernel/prim.fs			
 <#	CORE	High	yes	kernel-ec/nio.fs kernel/nio.fs	differs (interface not checked)		
 <>	CORE-EXT	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
