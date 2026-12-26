@@ -394,7 +394,17 @@ needed nothing of their own either.
 `require` and `required`, which do not disturb the ones `load.fs` uses
 between definitions.
 
-For `c64dos.fs`: the piece is `"c64dos"`.
+For `c64dos.fs`: the piece is `"c64dos"`. It has no includes or
+conditionals and no line over 128 characters. No source `require`s
+it, so list it as `./c64dos.fs`, as `main.fs` does. Its end is the
+end of the host image, so `end` in `build_kernel` can stay a
+`piece_range` of it.
+
+After that, as a separate chunk, finish the image in the same
+session: call `tfinish` (`meta.fs`) after the last file, as
+`test.py`'s `pass` piece does. Then `vicetest.py` should stop zeroing
+the user cells and chain heads. `>boot` (below) is still to do after
+that; until then `BOOT_CELLS` stay zero.
 
 Still to settle for the later files:
 
