@@ -22,6 +22,10 @@ CPU_HZ = 985248  # PAL C64
 # name: (source files, first and last word they add to the image).
 PIECES = {
     "code": (["arch/6502/prim.fs"], "noop", "c!"),
+    # The rest of prim.fs, up to the files it includes.
+    "code2": (["arch/6502/prim.fs"], "cmove", "(+loop)"),
+    "softuart": (["arch/6502/softuart.fs"], "ascii-emit", "page"),
+    "c64file": (["arch/6502/c64file.fs"], "default-drive", "c64-reset"),
     "prim": (["kernel/prim.fs"], "perform", '"newline'),
     "vars": (["kernel-ec/vars.fs", "kernel-ec/basics.fs"], "true", "hex"),
     "environ": (["kernel-ec/environ.fs"], "env=", "environment?"),
@@ -46,7 +50,8 @@ STARTS_HEX = {"strio", "comp", "quotes"}
 # Pieces that are only part of a file: from the line starting with
 # the first string up to the line starting with the second.
 # "code" begins at the start of the image, with the PRG header.
-CUT = {"code": ("hex", "code CMOVE")}
+CUT = {"code": ("hex", "code CMOVE"),
+       "code2": ("code CMOVE", "UNDEF-WORDS")}
 # A require to replace by the file, which has no place of its own
 # in the include list.
 SPLICE = {"code": ("./zero.fs", ["arch", "6502", "zero.fs"])}
@@ -54,7 +59,10 @@ SPLICE = {"code": ("./zero.fs", ["arch", "6502", "zero.fs"])}
 # fills in after the last file, for c64-cold.
 BOOT_CELLS = (0x80D, 0x811)
 # Pieces with CODE words, which need the assembler and metaasm.fs.
-CODE = {"code"}
+CODE = {"code", "code2", "softuart", "c64file"}
+# Pieces that need prim.fs's host definitions, which in a whole
+# build are left over from piece "code".
+HOST_DEFS = {"code2", "softuart", "c64file"}
 # Cells inside a piece whose final value a LATER kernel file stores.
 # User variables: stored by pass.fs, the last; zero until then.
 LATER = {"vars": ["normal-dp", "Last"]}
@@ -71,11 +79,12 @@ OWN = [":docol", ":dovar", ":docon", ":doacon", ":douser", ":dodefer",
 def read(*path):
     """A source file for the RAM disk, which is small: without its
     full-line comments, indentation, stack comments and most
-    end-of-line ones (a backslash, a space and a letter). Blank
+    end-of-line ones (a backslash, a space and a letter), and
+    trailing blanks. Blank
     lines stay: they matter."""
     with open(os.path.join(host.ROOT, *path), encoding="latin-1") as f:
         return "".join(re.sub(r"(?<!:)\s\( [^)]*\)|(?<![: \t])(?<!postpone)[ \t]+\\ [A-Za-z].*", "",
-                              line.lstrip(" \t") or "\n")
+                              line.lstrip(" \t") or "\n").rstrip() + "\n"
                        for line in f
                        if not re.match(r"\s*\\([gG]?\s|$)", line))
 
@@ -137,6 +146,19 @@ def compare(syms, start, want, got):
             f" {len(want)} bytes wanted, {len(got)} built")
 
 
+def host_definitions(image, syms):
+    """prim.fs's start-macros blocks and its UNLOCK line, and the
+    address of its label "Next", which next, jumps to. That label is
+    not in the symbol list; noop is just a JMP to it."""
+    noop = next(a for a, _, n in syms if n == "noop")
+    nxt = int.from_bytes(image[noop + 3 - host.BASE:][:2], "little")
+    blocks = re.findall(r"^(?:start-macros|UNLOCK)\b.*?^(?:end-macros|LOCK)$",
+                        read("arch", "6502", "prim.fs"), re.M | re.S)
+    assert len(blocks) == 3, "prim.fs's host definitions have changed"
+    return "\n".join(["hex", f'start-macros {nxt:x} constant "Next" end-macros',
+                      *blocks]) + "\n"
+
+
 def symbol_source(image, syms, used=None, own=(0, 0)):
     """The host's symbol list as Forth source for meta.fs, and its
     lines. used: take only these names (lower case). Immediate words
@@ -177,6 +199,10 @@ def piece_range(image, syms, name):
         # that many characters.
         at = next(a for a, _, n in syms if n == last)
         end = at + 3 + image[at + 2 - host.BASE]
+    if name == "softuart":
+        # It begins with labelled subroutines, which have no header:
+        # they start where kernel/prim.fs ends.
+        start = piece_range(image, syms, "prim")[1]
     return start, end
 
 
@@ -224,6 +250,8 @@ def check(image, syms, name):
         source = source.replace(line, read(*path))
     if name in STARTS_HEX:
         source = "hex\n" + source
+    if name in HOST_DEFS:
+        source = host_definitions(image, syms) + source
 
     # Only the symbols this source can name, to fit the RAM disk.
     used = {w.lower() for w in source.split()} | set(OWN)
@@ -261,7 +289,7 @@ def check(image, syms, name):
              "unused .( U1 ) u.", "include syms", "unused .( U2 ) u.",
              "include case", 's" src" compile-file' + {"pass": " tfinish",
                                      # The next header would do this.
-                                     "code": " talign"}.get(name, ""),
+                                     "code": " talign", "c64file": " talign"}.get(name, ""),
              "dump"]
     if name in CODE:
         steps[4:4] = ["include asm", "include metaasm", "unused .( UA ) u."]

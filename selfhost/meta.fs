@@ -369,6 +369,7 @@ ttop set-current
 \ From mach.fs, where only cross.fs sees it.
 8 constant bits/char
 : 2* 2* ;
+: * * ;
 : cell+ cell+ ;
 \ compat/strcomp.fs asks whether to define its words.
 : s" [char] " parse ;
@@ -387,6 +388,8 @@ true constant tib0
 $8e constant ds-top
 $1b constant ds-bottom
 $10 constant word-threads
+#128 constant file-line
+3 constant file-depth
 set-current
 
 : compile-file ( c-addr u -- )

@@ -51,7 +51,8 @@ false SetValue rom          \ false: .prg with BASIC stub
 \ kernel-ec/vars.fs (80, the standard's
 \ minimum for the terminal buffer).
 \ Costs file-line+2 bytes per level.
-128 DefaultValue file-line
+\ Write the #: the base is hex here.
+#128 DefaultValue file-line
 \
 \ file-depth: how deeply INCLUDED nests.
 \ Forth 2012 11.3.3 requires at least 8,

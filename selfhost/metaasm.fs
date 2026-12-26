@@ -18,13 +18,14 @@ variable real-current       \ and current, in host definitions
 : asm-here ( -- taddr ) here asm-shift @ + ;
 
 \ Local labels, as in prim.fs: "1 $:" sets label 1 and "1 $" is
-\ its address, also before it is set. 0-9, new in each Code word.
-create label-at 10 cells allot      \ 0: not set yet
+\ its address, also before it is set. 0-31 (prim.fs is in hex: 13 $ is 19).
+\ New in each Code word.
+create label-at 32 cells allot      \ 0: not set yet
 16 constant max-refs
 create ref-at max-refs cells allot  \ instruction still to patch
 create ref-to max-refs cells allot  \ its label, or -1 when done
 variable #refs
-: new-labels ( -- ) label-at 10 cells 0 fill  0 #refs ! ;
+: new-labels ( -- ) label-at 32 cells 0 fill  0 #refs ! ;
 \ at: an instruction with the placeholder. A branch has its
 \ opcode in the form xxx10000; the rest take an address.
 : patch ( taddr at -- )

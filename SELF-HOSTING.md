@@ -342,27 +342,41 @@ Compiler: 9362 bytes; 10170 left in VICE with the whole symbol table
 
 #### Next step
 
-**Stage 4, primitives** (below): the rest of `prim.fs`, from `CMOVE`
-on. The start of the file is done: piece `code` is `$07FF` (PRG
-header) to `C!`, SAME 997 bytes. What the rest uses that has not been
-tried:
+**Stage 5, target memory and disk** (below, VICE only). Not started.
 
-- `back2` (compiled, not yet used) in `(f83find)` and `(thread)`.
-- `has? hash [IF]` around `(hashfind)`, which is not in the build.
-- `label do-i` among the code words.
-- `UNDEF-WORDS include kernel/prim.fs ALL-WORDS` at the end, then
-  `kernel/doers.fs` (compiles nothing), `softuart.fs` and
-  `c64file.fs`. The last three could be pieces of their own.
+Where the compiler touches the target today, all in RAM (`tbuf`,
+4 KB):
 
-The two cells at `$080D` (`IP-R`, `MAIN-R`) are zero in the piece: see
-`>boot` below.
+- `meta.fs`: `t>h` turns a target address into a buffer address, and
+  words use it directly (`t!`, `tc,`, headers, strings, loop ends,
+  `>code-address`), not through one `Defer`red pair yet.
+- `metaasm.fs` is different: between `Code` and `end-code` the
+  dictionary pointer points into `tbuf`, so the assembler writes there
+  itself. It cannot write to the REU: code has to be assembled in C64
+  RAM and then copied.
+- The image (`$07FF`-`$5A65`) is about 21 KB, far more than `tbuf`.
 
-Probably a second piece, not a longer `code`: with comments stripped,
-the code words from `CMOVE` to `UNDEF-WORDS` are about 8.6 KB and the
-done part 4.8 KB, which with the compiler and assembler sources
-overflows the ~26 KB RAM disk (an estimate, not tried). A second piece
-still needs the host definitions (`start-macros` blocks, `back2`) and
-the address of the label `"Next"`, which `next,` jumps to.
+Stage 4 is done in pieces: `code2` (`CMOVE` to `(+loop)`, SAME 1402
+bytes), `softuart` (378) and `c64file` (1770). With the earlier
+pieces, every byte of the image from `$07FF` to `$5C5D` is now built
+by some piece and compared (except the cells filled in later, which
+`test.py` lists). The pieces are still compiled one at a time: building
+them all in one session is stage 6. The code pieces are not run in
+VICE.
+
+What stage 6 has to carry over from the test:
+
+- `prim.fs`'s host definitions stay defined for `softuart.fs` and
+  `c64file.fs` (`test.py` repeats them for each piece), and the label
+  `"Next"` must be known to them.
+- `mach.fs` values go in `meta.fs`'s `tflags`.
+- Source lines must be 128 characters or less (`file-line`); a longer
+  one is split, even inside a comment.
+- In assembler mode `CC` is the condition code, so the address is
+  written `$CC` in `softuart.fs`.
+
+The two cells at `$080D` (`IP-R`, `MAIN-R`) are zero in piece `code`:
+see `>boot` below.
 
 After `pass.fs`, `main.fs` also runs `>boot` (`mach.fs`), which stores
 `boot` and `main-task` into two cells that `c64-cold` reads. The C64
