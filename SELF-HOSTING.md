@@ -342,14 +342,14 @@ Compiler: 9362 bytes; 10170 left in VICE with the whole symbol table
 
 #### Next step
 
-**Stage 6, the whole kernel** (below). Two chunks are done; next is
-to add `compat/strcomp.fs`, `io`, `nio`, `errore` and
-`kernel/version.fs` to `selfhost/load.fs`.
+**Stage 6, the whole kernel** (below). Three chunks are done; next is
+to add `int.fs` to `selfhost/load.fs`.
 
 **Done (2026-12-26):** `python3 selfhost/vicetest.py kernel` (the
 test formerly named `primfs`) compiles `arch/6502/prim.fs` with all
-it includes, then `vars.fs` and `basics.fs`, in one VICE session, into
-the REU: `$07FF`-`$271B`, 136 colon definitions, 7965 bytes, identical.
+it includes, then `vars`, `basics`, `strcomp`, `io`, `nio`, `errore`
+and `version`, in one VICE session, into the REU: `$07FF`-`$2AB1`,
+168 colon definitions, 8883 bytes, identical.
 
 - `load.fs` adds `include`, `require`, `undef-words` and `all-words`
   for use between definitions. The sources are read unchanged, so
@@ -361,32 +361,44 @@ the REU: `$07FF`-`$271B`, 136 colon definitions, 7965 bytes, identical.
 - `kernel/doers.fs` never closed its `has? compiler 0=` block. The
   host stops quietly at the end of the file; `meta.fs` does not. The
   `[THEN]` was added (same host image).
-- 9874 bytes free before compiling, 6718 after. The image is 21095
-  bytes, so at that rate about 1500 bytes would be left at the end (an
-  extrapolation, and a small margin).
-- Compile 401 s, disk included; symbol table 115 s.
+- `require` in `load.fs` shortens the two names too long for the disk
+  (`disk-name`): `../compat/strcomp.fs` and `kernel/version.fs`.
+- 9682 bytes free before compiling, 6272 after. The image is 21095
+  bytes; if the rest costs dictionary at the same rate, about 1600
+  bytes would be left at the end (an extrapolation, and a small
+  margin).
+- Compile 443 s, disk included; symbol table 114 s.
 
 The rest of the image, in order (from the `require`s; `kernel.fs`,
-`cond.fs` and `main.fs` themselves are not compiled):
-`compat/strcomp.fs`, `io`, `nio`, `errore`, `kernel/version.fs`, `int`,
-`comp`, `saccept`, `cbr`, `cloop`, `doers`, `quotes`, `environ`,
-`getdoers`, `c64io`, `c64dos`, then `tfinish`. `int.fs` and `io.fs`
-load the earlier ones with `require`, which skips a file only if it was
-loaded under that same name. `kernel-ec/doers.fs` is in no `test.py`
-piece; it may add no bytes.
+`cond.fs` and `main.fs` themselves are not compiled): `int`, `comp`,
+`saccept`, `cbr`, `cloop`, `doers`, `quotes`, `environ`, `getdoers`,
+`c64io`, `c64dos`, then `tfinish`. `int.fs` loads the earlier ones
+with `require`, which skips a file only if it was loaded under that
+same name. `kernel-ec/doers.fs` is in no `test.py` piece; it may add
+no bytes.
+
+For `int.fs`, the expected bytes in `vicetest.py` need what `test.py`
+does for piece `int` until the later files are in: zero chain heads
+in `forth-wordlist`, and the `RESET` actions of two deferred words.
 
 Still to settle for the later files:
 
-- A file name on disk is at most 16 characters, so `kernel-ec/...`
-  names need shorter ones in the list. So does
-  `require ../compat/strcomp.fs` in `io.fs` (20 characters).
+- A file name on disk is at most 16 characters; a longer `require`d
+  name needs a line in `disk-name`.
 - Only 3 source files can be open at once.
 - A constant defined inside the range being built is left out of the
   host's symbol list. A source that uses one inside `[ ]` before
   defining it fails with error -13; give it a stand-in in `load.fs`,
   as for `cell`.
 - On DIFFER, or to read an error: `vicetest.py kernel` prints the
-  failing line of each open file. It takes about a minute.
+  failing line of each open file.
+
+Memory: **do not optimize it yet** (user, 2026-12-26). If it runs
+short, the choices discussed were: load only the symbols the sources
+name (as `test.py` does); a tighter symbol record than a constant;
+keeping the assembler where it can be dropped after the `code` words;
+the unused RAM under I/O and the KERNAL (`$D000`-`$FFFF`); the REU;
+overlays.
 
 What stage 6 has to carry over from the test:
 

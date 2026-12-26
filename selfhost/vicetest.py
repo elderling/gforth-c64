@@ -159,14 +159,19 @@ KERNEL = {"prim.fs": "arch/6502/prim.fs",
           "./softuart.fs": "arch/6502/softuart.fs",
           "./c64file.fs": "arch/6502/c64file.fs",
           "./basics.fs": "kernel-ec/basics.fs",
-          "./vars.fs": "kernel-ec/vars.fs"}
+          "./vars.fs": "kernel-ec/vars.fs",
+          "./io.fs": "kernel-ec/io.fs",
+          "strcomp.fs": "compat/strcomp.fs",
+          "./nio.fs": "kernel-ec/nio.fs",
+          "./errore.fs": "kernel-ec/errore.fs",
+          "version.fs": "kernel/version.fs"}
 
 
 def build_kernel(image, syms):
     """The kernel in one session (load.fs): so far the pieces code,
-    code2, prim, softuart, c64file and vars of test.py, with nothing
-    carried over by hand."""
-    start, end = host.BASE, test.piece_range(image, syms, "vars")[1]
+    code2, prim, softuart, c64file, vars and strio of test.py, with
+    nothing carried over by hand."""
+    start, end = host.BASE, test.piece_range(image, syms, "strio")[1]
     want = bytearray(image[:end - start])
     a, b = (at - start for at in test.BOOT_CELLS)
     want[a:b] = bytes(b - a)

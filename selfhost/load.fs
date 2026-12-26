@@ -1,16 +1,26 @@
 \ The C64 load file for the self-hosted build, in place of
 \ kernel-ec/main.fs (SELF-HOSTING.md, stage 6). Load it after
 \ meta.fs and metaasm.fs. So far it builds arch/6502/prim.fs and
-\ the files that one includes, then vars.fs and basics.fs, from
-\ the start of the image.
+\ the files that one includes, then vars.fs, basics.fs,
+\ strcomp.fs, io.fs, nio.fs, errore.fs and version.fs, from the
+\ start of the image.
 \ Sources are unchanged, on disk under the names they are
-\ included by; prim.fs itself is "prim.fs".
+\ included by, except where disk-name shortens one; prim.fs
+\ itself is "prim.fs".
+
+\ A disk file name holds 16 characters. The sources' longer names
+\ are shortened here, so that require still sees one name per file.
+: disk-name ( c-addr u -- c-addr2 u2 )
+    2dup s" ../compat/strcomp.fs" compare 0=
+    if 2drop s" strcomp.fs" exit then
+    2dup s" kernel/version.fs" compare 0=
+    if 2drop s" version.fs" then ;
 
 get-current ttop set-current
 \ The sources' own includes. require skips a file already
 \ loaded, which the sources rely on (zero.fs, softuart.fs).
 : include include ;
-: require require ;
+: require parse-name disk-name required ;
 \ cross.fs drops definitions it already has as primitives
 \ between these two. tcolon does that all the time.
 : undef-words ;
@@ -24,7 +34,11 @@ set-current
 \ listed under the name the other sources require it by.
 : kernel-files ( -- )
     s" prim.fs" included
-    s" ./basics.fs" included ;    \ it requires ./vars.fs first
+    s" ./basics.fs" included      \ it requires ./vars.fs first
+    s" ./io.fs" included          \ it requires strcomp.fs first
+    s" ./nio.fs" included
+    s" ./errore.fs" included
+    s" version.fs" included ;
 
 \ Not compile-file, which puts the number base back after each
 \ file: some files rely on the base an earlier one left.
