@@ -342,17 +342,21 @@ Compiler: 9362 bytes; 10170 left in VICE with the whole symbol table
 
 #### Next step
 
-**Stage 6, the whole kernel** (below). Ten chunks are done; next is
-to add `c64dos.fs` to `selfhost/load.fs`. It is the last source file;
-`tfinish` and `>boot` come after it.
+**Stage 6, the whole kernel** (below). Eleven chunks are done: every
+source file is compiled. Next is to finish the image in the same
+session: call `tfinish` (`meta.fs`) after the last file, as
+`test.py`'s `pass` piece does. Then `vicetest.py` should stop zeroing
+the user cells and chain heads. `>boot` (below) is still to do after
+that; until then `BOOT_CELLS` stay zero.
 
 **Done (2026-12-26):** `python3 selfhost/vicetest.py kernel` (the
 test formerly named `primfs`) compiles `arch/6502/prim.fs` with all
 it includes, then `vars`, `basics`, `strcomp`, `io`, `nio`, `errore`,
 `version`, `int`, `comp`, `saccept`, `doers`, `cbr`, `cloop`,
-`quotes`, `environ`, `getdoers` and `c64io`, in one VICE session, into
-the REU: `$07FF`-`$557B`, 397 colon definitions, 19837 bytes,
-identical.
+`quotes`, `environ`, `getdoers`, `c64io` and `c64dos`, in one VICE
+session, into the REU: `$07FF`-`$5A65`, 413 colon definitions, 21095
+bytes, identical. That is the length of the whole host image; the
+cells only `tfinish` and `>boot` fill in are still compared as zero.
 
 - `load.fs` adds `include`, `require`, `undef-words` and `all-words`
   for use between definitions. The sources are read unchanged, so
@@ -367,44 +371,19 @@ identical.
   image). `doers.fs` adds no bytes.
 - `require` in `load.fs` shortens the two names too long for the disk
   (`disk-name`): `../compat/strcomp.fs` and `kernel/version.fs`.
-- 9580 bytes free before compiling, 4498 after. The image is 21095
-  bytes, so little is left to compile.
-- Compile 764 s, disk included; symbol table 113 s.
+- 9554 bytes free before compiling, 4430 after.
+- Compile 785 s, disk included; symbol table 113 s.
 
-The rest of the image, in order (`main.fs`; `kernel.fs`, `cond.fs`
-and `main.fs` themselves are not compiled): `c64dos`, then `tfinish`.
+`cond.fs`, `kernel.fs` and `main.fs` themselves are not compiled.
 `require` skips a file only if it was loaded under that same name.
+No file from `saccept.fs` on needed anything of its own, except the
+`[THEN]`s in `doers.fs`.
 
-Until `tfinish` runs, the expected bytes in `vicetest.py` have zeros
-for the chain heads of `forth-wordlist` (`no_chain_heads` in
-`test.py`). `comp.fs` needed nothing of its own.
-
-To add a file (as done for `comp.fs`): a line in `kernel-files`
-(`load.fs`), under the name the sources `require` it by; a line in
-`KERNEL` (`vicetest.py`) and the piece that gives `end` in
-`build_kernel`; then `./c64.sh && python3 selfhost/vicetest.py
-kernel`, in the background (about 15 minutes).
-
-`saccept.fs`, `cbr.fs`, `cloop.fs`, `quotes.fs` and `environ.fs`
-needed nothing of their own either.
-
-`getdoers.fs` needed nothing of its own either.
-
-`c64io.fs` needed nothing of its own either: it defines its own
-`require` and `required`, which do not disturb the ones `load.fs` uses
-between definitions.
-
-For `c64dos.fs`: the piece is `"c64dos"`. It has no includes or
-conditionals and no line over 128 characters. No source `require`s
-it, so list it as `./c64dos.fs`, as `main.fs` does. Its end is the
-end of the host image, so `end` in `build_kernel` can stay a
-`piece_range` of it.
-
-After that, as a separate chunk, finish the image in the same
-session: call `tfinish` (`meta.fs`) after the last file, as
-`test.py`'s `pass` piece does. Then `vicetest.py` should stop zeroing
-the user cells and chain heads. `>boot` (below) is still to do after
-that; until then `BOOT_CELLS` stay zero.
+To add a file: a line in `kernel-files` (`load.fs`), under the name
+the sources `require` it by; a line in `KERNEL` (`vicetest.py`) and
+the piece that gives `end` in `build_kernel`; then `./c64.sh &&
+python3 selfhost/vicetest.py kernel`, in the background (about 16
+minutes).
 
 Still to settle for the later files:
 
