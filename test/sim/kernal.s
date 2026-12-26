@@ -154,9 +154,9 @@ chord:  .byte 0x5b, 0xde, 0x5d, 0xdf, 0xa4
 
 ; ---- Files ----
 ;
-; The disk, at DISK (set by sim.py), is a list of
-;   name length, PETSCII name, data length (2), data
-; ended by a zero name length.
+; The disk's directory, at DISK (set by sim.py), is a list of
+;   name length, PETSCII name, data address (2), data length (2)
+; ended by a zero name length. The data lies below it.
 ;
 ; Each open file has a slot, the same index as in the KERNAL's
 ; own tables, holding the next byte's address and bytes left.
@@ -260,43 +260,33 @@ next:   ldy #0
         iny
         cpy wanted
         bne 3b
-        jsr header
-        lda PTR
+        lda entlen
+        jsr skip       ; PTR -> data address, then length
+        ldy #0
+        lda (PTR),y
         sta ptrlo,x
-        lda PTR+1
+        iny
+        lda (PTR),y
         sta ptrhi,x
-        lda size
+        iny
+        lda (PTR),y
         sta leftlo,x
-        lda size+1
+        iny
+        lda (PTR),y
         sta lefthi,x
         lda #0
         sta status     ; 00, OK
         rts
-differ: jsr header
-        clc
-        lda PTR
-        adc size
-        sta PTR
-        lda PTR+1
-        adc size+1
-        sta PTR+1
+differ: lda entlen
+        jsr skip       ; past the name,
+        lda #4
+        jsr skip       ; the address and the length
         jmp next
 missing:
         lda #1
         sta status     ; 62, FILE NOT FOUND
         rts
 
-; From an entry's name, read its size and move PTR to its data.
-header: lda entlen
-        jsr skip
-        ldy #0
-        lda (PTR),y
-        sta size
-        iny
-        lda (PTR),y
-        sta size+1
-        lda #2
-        ; fall through
 skip:   clc            ; PTR += A
         adc PTR
         sta PTR
@@ -433,7 +423,6 @@ namelen: .byte 0
 nameptr: .word 0
 wanted: .byte 0
 entlen: .byte 0
-size:   .word 0
 status: .byte 0
 cur:    .byte 0        ; input slot, $FF = keyboard
 ptrlo:  .fill SLOTS

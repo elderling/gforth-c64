@@ -20,6 +20,8 @@
 \   tcond   the words that matter while skipping [IF] ... [THEN]
 \   timmed  the image's immediate words (their addresses), for
 \           POSTPONE and [COMPILE]
+\   tfwd    names used before they are defined (see tforward)
+\   tfwd2   the same, where the cell wants address + 2 (IS)
 \   theads is not a list: the newest header in each hash chain
 require order
 
@@ -31,6 +33,11 @@ wordlist constant ttop
 wordlist constant tflags
 wordlist constant tcond
 wordlist constant timmed
+wordlist constant tfwd
+wordlist constant tfwd2
+variable tfwds              \ newest tfwd or tfwd2 entry
+variable tpatched           \ had the newest name been used already?
+variable tforwards          \ forward references compiled
 create theads 16 cells allot
 variable tp                 \ target "here"
 variable thdr               \ newest header's count byte
@@ -44,11 +51,33 @@ variable udp-at             \ target address of udp's value
 : tc, ( c -- ) 1 troom  tp @ tc!  1 tp +! ;
 : t, ( x -- ) 2 troom  tp @ tcell!  2 tp +! ;
 
+\ Forward references: a cell that names a word not yet defined.
+\ The cells waiting for one name form a chain in the target, each
+\ holding the address of the previous one, 0 at the end (the usual
+\ Forth scheme: no memory here for a second use). The name's entry
+\ is a variable named after it:
+\   +0 newest cell of the chain, 0 once filled in
+\   +2 the previous entry, for tcheck
+\   +4 the entry's own header, for its name
+: tentry ( c-addr u wid -- entry )
+    >r 2dup r@ search-wordlist
+    if nip nip r> drop execute exit then
+    get-current r> set-current >r
+    header, reveal dovar: cfa,
+    here  0 ,  tfwds @ ,  last @ ,  dup tfwds !
+    r> set-current ;
+: tforward ( c-addr u wid -- ) \ compile such a cell
+    tentry  tp @ >r  dup @ t,  r> swap !  1 tforwards +! ;
+
 \ The address of a word, immediate ones included (['] 2literal).
-: tsym ( c-addr u -- taddr )
-    2dup tsyms search-wordlist if nip nip execute exit then
-    timmed search-wordlist 0= abort" not a target word" execute ;
-: tcall ( c-addr u -- ) tsym t, ;
+: tknown ( c-addr u -- false | taddr true )
+    2dup tsyms search-wordlist if execute nip nip true exit then
+    timmed search-wordlist if execute true else false then ;
+\ For a value needed now, so it cannot be a forward reference.
+: tsym ( c-addr u -- taddr ) tknown 0= abort" not a target word" ;
+\ Compile a cell holding the word's address.
+: tcall ( c-addr u -- )
+    2dup tknown if t, 2drop else tfwd tforward then ;
 
 \ Is name in the image below "here"? The symbol list comes from
 \ a finished build, so it also holds words still to come.
@@ -75,7 +104,25 @@ variable tlast              \ and its entry's value
 : tadd ( x wid -- )         \ Constant, its name from tname
     get-current >r set-current
     tname count header, reveal docon: cfa, ,  r> set-current ;
+\ The newest name is at taddr: fill in the cells waiting for it.
+: tfill ( x chain -- )
+    begin dup while  dup tcell@ >r  over swap tcell!  r> repeat 2drop ;
+: tfixup ( x wid -- )
+    tname count rot search-wordlist 0= if drop exit then
+    execute  dup @ ?dup 0= if 2drop exit then
+    1 tpatched !  0 rot !  tfill ;
+\ Stop unless every forward reference was filled in.
+: tcheck ( -- )
+    0  tfwds @
+    begin dup while
+        dup @ if
+            dup 2 cells + @ name>string cr type ."  : never defined"
+            swap 1+ swap
+        then  cell+ @
+    repeat drop
+    abort" forward references left" ;
 : trecord ( taddr -- )
+    0 tpatched !  dup tfwd tfixup  dup 2 + tfwd2 tfixup
     dup tlast !
     tlisted 0= if tsyms tadd exit then
     execute 2dup <> if
@@ -113,9 +160,12 @@ variable tdone
 variable tcount             \ definitions compiled
 
 : tliteral ( x -- ) s" lit" tcall t, ;
-\ A number with a dot is a double: two literals, high cell last.
+\ A name that is neither a word nor a number is a word still to
+\ come; tcheck catches one that never does. A number with a dot
+\ is a double: two literals, high cell last.
 : tnumber ( c-addr u -- )
-    snumber? dup 0= abort" unknown word"
+    2dup 2>r  snumber? ?dup 0= if 2r> tfwd tforward exit then
+    2r> 2drop
     0< if tliteral else swap tliteral tliteral then ;
 
 \ cross.fs compiles a constant as its value, but only once it has
@@ -171,7 +221,7 @@ variable name-at            \ >in in front of the name
     timmed search-wordlist if execute t, true else false then ;
 : tpostpone ( "name" -- )
     parse-name 2dup timmed? if 2drop exit then
-    tsym tliteral  s" compile," tcall ;
+    s" lit" tcall tcall  s" compile," tcall ;
 : tbcompile ( "name" -- ) parse-name timmed? 0= abort" not immediate" ;
 \ The code a defining word compiles for DOES>: give the newest
 \ word the stub that follows, and return. The stub is JSR
@@ -199,6 +249,7 @@ variable name-at            \ >in in front of the name
 : tuser-cell ( c-addr u -- taddr ) \ where a user variable's value is
     thost search-wordlist 0= abort" no such user variable" execute ;
 : tfinish ( -- )
+    tcheck
     tp @  s" normal-dp" tuser-cell t!
     thdr @ 2 -  s" Last" tuser-cell t!
     16 0 do
@@ -224,7 +275,10 @@ variable name-at            \ >in in front of the name
 : [name] parse-name postpone sliteral ; immediate
 : tallot ( n -- )
     dup troom  dup 0 ?do 0 tp @ i + tc! loop  tp +! ;
+\ A forward reference compiles a call, which would be wrong for
+\ an immediate word.
 : timmediate ( -- )
+    tpatched @ abort" used before it was found to be immediate"
     64 tflag
     tname count timmed search-wordlist
     if drop else tlast @ timmed tadd then ;
@@ -272,7 +326,7 @@ timm set-current
 : [char] parse-name drop c@ tliteral ;
 : recurse tself @ t, ;
 : chars ;
-: ['] parse-name tsym tliteral ;
+: ['] s" lit" tcall  parse-name tcall ;
 : s" [name] (S") tstring ;
 : ." [name] (.") tstring ;
 : abort" [name] (ABORT") tstring ;
@@ -292,7 +346,9 @@ timm set-current
 : [then] ;
 : [endif] ;
 \ Compiled IS stores into the deferred word's body.
-: is parse-name tsym 2 + tliteral  s" !" tcall ;
+: is s" lit" tcall
+    parse-name 2dup tknown if 2 + t, 2drop else tfwd2 tforward then
+    s" !" tcall ;
 : else ( orig1 -- orig2 ) s" branch" tcall tmark> swap tresolve ;
 : begin ( -- dest ) tp @ ;
 : again ( dest -- ) s" branch" tcall t<resolve ;

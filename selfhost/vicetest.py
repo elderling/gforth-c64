@@ -242,7 +242,7 @@ def build_piece(image, syms, name):
               ("case", "include case"),
               # talign: the next header would do this.
               ("compile", 't0 s" src" compile-file '
-               + ("talign " if name == "code" else "") + "t."),
+               + ("talign " if name == "code" else "") + "tcheck t."),
               ("count", '." n " tcount @ u.'),
               ("save", f't0 torg @ tp @ torg @ - s" out" tsave t.')]
     with tempfile.TemporaryDirectory() as work:

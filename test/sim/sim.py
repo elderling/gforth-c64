@@ -25,8 +25,10 @@ BIN = os.environ.get("MOS_BIN", os.path.expanduser("~/bin/llvm-mos/bin"))
 # $CFFF (arch/6502/mach.fs), so the shim sits at the top. The RAM
 # disk ends where the shim starts and begins as high as its size
 # allows: above $D000 if it fits (mos-sim is flat RAM, no I/O
-# there). A big one reaches down into the dictionary's range, which
-# is fine as long as that test does not fill memory that far.
+# there). A big one reaches down into the dictionary's range. Its
+# directory is at the top, out of reach, and the data below it is
+# in the order given, so a test that grows that far overwrites the
+# files it listed first: harmless once they have been loaded.
 SECTIONS = {".text": 0xF800, ".kernal": 0xFFB7, ".vectors": 0xFFFC}
 DISK_END = SECTIONS[".text"]
 DISK_MIN = 0x9000   # a bigger disk than this leaves is an error
@@ -54,25 +56,29 @@ def petscii(name):
 
 
 def ram_disk(files):
-    """{name: bytes} in the layout described in kernal.s."""
-    disk = b"".join(
-        bytes([len(name)]) + petscii(name)
-        + struct.pack("<H", len(data)) + data
-        for name, data in files.items()) + b"\0"
-    if len(disk) > DISK_END - DISK_MIN:
-        raise ValueError(f"RAM disk too big: {len(disk)} bytes")
-    return disk
+    """{name: bytes} in the layout described in kernal.s:
+    (start address, directory address, bytes)."""
+    data = b"".join(files.values())
+    size = len(data) + sum(len(n) + 5 for n in files) + 1
+    if size > DISK_END - DISK_MIN:
+        raise ValueError(f"RAM disk too big: {size} bytes")
+    start = at = DISK_END - size
+    directory = b""
+    for name, contents in files.items():
+        directory += (bytes([len(name)]) + petscii(name)
+                      + struct.pack("<HH", at, len(contents)))
+        at += len(contents)
+    return start, at, data + directory + b"\0"
 
 
 def build(work, files=None):
-    disk = ram_disk(files or {})
-    start = DISK_END - len(disk)
+    start, directory, disk = ram_disk(files or {})
     obj, elf, script, out = (os.path.join(work, n) for n in
                              ("kernal.o", "kernal.elf", "link.ld", "image"))
     with open(script, "w") as f:
         f.write(LINK)
     tool("llvm-mc", "-triple", "mos", "-filetype=obj",
-         "--defsym", f"DISK={start}",
+         "--defsym", f"DISK={directory}",
          os.path.join(HERE, "kernal.s"), "-o", obj)
     tool("ld.lld", "-T", script, "-e", "reset", obj, "-o", elf)
     # The .fi is a .prg: two bytes of load address, then memory.

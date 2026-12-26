@@ -47,7 +47,7 @@ PIECES = {
 }
 # Pieces whose own words are left out of the symbol list, so that
 # meta.fs has to record them itself.
-RECORDS = {"cond"}
+RECORDS = {"cond", "prim", "vars", "int", "comp"}
 # Pieces that rely on the number base an earlier file left
 # (vars.fs: hex), as they do when the whole kernel is built.
 STARTS_HEX = {"strio", "comp", "quotes"}
@@ -81,15 +81,21 @@ OWN = [":docol", ":dovar", ":docon", ":doacon", ":douser", ":dodefer",
        ":dodoes", "!does", "compile,", "!"]
 
 
+def squeeze(line):
+    return line if '"' in line else re.sub(r"[ \t]{2,}", " ", line)
+
+
 def read(*path):
     """A source file for the RAM disk, which is small: without its
     full-line comments, indentation, stack comments and most
     end-of-line ones (a backslash, a space and a letter), and
     trailing blanks. Blank
-    lines matter, but one does for several."""
+    lines matter, but one does for several. A run of blanks (the
+    assembler's columns) becomes one space, except on a line with
+    a string."""
     with open(os.path.join(host.ROOT, *path), encoding="latin-1") as f:
-        text = "".join(re.sub(r"(?<!:)\s\( [^)]*\)|(?<![: \t])(?<!postpone)[ \t]+\\ [A-Za-z].*", "",
-                              line.lstrip(" \t") or "\n").rstrip() + "\n"
+        text = "".join(squeeze(re.sub(r"(?<!:)\s\( [^)]*\)|(?<![: \t])(?<!postpone)[ \t]+\\ [A-Za-z].*", "",
+                              line.lstrip(" \t") or "\n")).rstrip() + "\n"
                        for line in f
                        if not re.match(r"\s*\\([gG]?\s|$)", line))
     return re.sub(r"\n{3,}", "\n\n", text)
@@ -117,6 +123,7 @@ def case_source(image, syms, start):
             for i, h in enumerate(chain_heads(image, syms, start))]
     out += ["decimal",
             ": dump ( -- )",
+            '  cr ." FWD " tforwards @ .',
             '  cr ." COUNT " tcount @ . cr  hex',
             "  tp @ torg @ - 0 ?do",
             '    i 15 and 0= if cr ." HEX " then',
@@ -326,7 +333,7 @@ def check(image, syms, name):
              "unused .( U1 ) u.", "include syms", "unused .( U2 ) u.",
              "include case", 's" src" compile-file' + {"pass": " tfinish tboot",
                                      # The next header would do this.
-                                     "code": " talign", "c64file": " talign"}.get(name, ""),
+                                     "code": " talign", "c64file": " talign"}.get(name, "") + ("" if name == "pass" else " tcheck"),
              "dump"]
     if name in CODE:
         steps[5:5] = ["include asm", "include metaasm", "unused .( UA ) u."]
@@ -343,6 +350,7 @@ def check(image, syms, name):
         at = max(text.find("error"), text.find("<<<"))
         sys.exit(text[max(at - 600, 0):at + 600] if at >= 0 else text[-1500:])
     differ = compare(syms, start, want, got)
+    fwd = int(re.search(r"FWD (\d+)", text).group(1))
     patches = [(int(a, 16), int(x, 16)) for a, x in
                re.findall(r"P ([0-9A-Fa-f]+) ([0-9A-Fa-f]+) ", text)]
     missing = stored - {addr for addr, _ in patches}
@@ -355,7 +363,8 @@ def check(image, syms, name):
     print(f"{name} ${start:04x}-${end - 1:04x}, "
           f"{count.group(1)} colon definitions: "
           + (differ or f"SAME {len(want)} bytes")
-          + (f", {len(patches)} stores outside it" if patches else ""))
+          + (f", {len(patches)} stores outside it" if patches else "")
+          + (f", {fwd} forward references" if fwd else ""))
     free = [int(x) for x in re.findall(r"U[012A] (\d+)", text)]
     # U0, U1, (UA after the assembler,) U2
     asm = f"assembler {free[1] - free[2]} bytes, " if name in CODE else ""

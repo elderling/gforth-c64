@@ -362,34 +362,41 @@ RAM runs out: no name list, search the image's headers in the REU
    own words out of the list (`RECORDS` in `test.py`), which tests
    recording. Whole image SAME; 6650 bytes free after compiling (was
    4348, as `thead` no longer adds a second entry), compile 807 s.
-2. **Next:** fixups. Measured in the host image: 65 forward cells, 39
-   words (colon definitions and data cells only, not assembler
-   references).
-3. Drop the host list from the full build.
+2. **Done:** fixups (`tforward`, `tfixup`, `tcheck` in `meta.fs`,
+   which explains the scheme). A plain use, `[']`, `POSTPONE` and `IS`
+   may name a word still to come; `'` between definitions and `tsym`
+   stay strict. A name never defined, or one that turns out to be
+   immediate, stops the build. `tfinish` runs `tcheck`; so does every
+   piece in `test.py` and `vicetest.py`. Because of this a misspelled
+   name now stops the build at its end, not on its line.
+   `RECORDS` is now `cond prim vars int comp`: their own words are
+   left out of the list, 66 forward references, all SAME. Compiler:
+   10690 bytes (was 9990).
+   VICE: whole image SAME; 5950 bytes free after compiling (was
+   6650), compile 811 s.
+3. **Next:** drop the host list from the full build.
 
-**Starting step 2** (`selfhost/meta.fs`):
+**Starting step 3**:
 
-- An unknown name reaches `compile-one` -> `tnumber` (aborts
-  "unknown word"). `tsym` aborts "not a target word"; it serves
-  `[']`, `'`, `is`, `postpone` and `tcall`.
-- A fixup needs an offset as well as cell and name if the forward
-  name is used by `is` (address + 2).
-- `'` between definitions puts the address on the stack, where it
-  cannot be patched later. The measurement found no forward use in
-  data or deferred bodies, so keep `tsym` strict unless a build shows
-  otherwise. Forward references from assembler code are not measured.
-- A forward name that turns out to be immediate must stop the build.
-- The words, user > target: `(+loop)`>`pick`, `unloop`>`rdrop`,
-  `j`>`itmp`, `move`>`cmove>`, `compare`>`min`/`-text`/`sgn`, and more
-  through `kernel/prim.fs` (`/`, `mod`, `*/`... > `/mod`, `m*`,
-  `fm/mod`), `name?int`>`sfind`, `quit`>`boot`, `marker`>`(leave)`.
-  Some of the measured matches may be chance.
-- Test: add `"prim"` to `RECORDS` in `test.py`, which leaves its words
-  out of the list, so its forward references must be fixed up. Then
-  `vars`, `int`, `comp`. The full build does not exercise fixups
-  until step 3 (the host list still names every word).
-- The sim RAM disk is nearly full for `prim`: keep `meta.fs`
-  additions small, or watch for that.
+- The change is in `build_kernel` (`vicetest.py`): give the build a
+  `syms` file with no entries, for example
+  `test.symbol_source(image, syms, used=set())`. The file still
+  defines what it did, only empty. Keep the full `syms` for the final
+  `compare`, and leave `test.py`'s pieces on the host list.
+- Expected to work, from reading the code, not yet run:
+  - Constants: already all compiled by the build itself (`own` covers
+    the whole range).
+  - Doer labels: `code:` records each in `tsyms` (`metaasm.fs`).
+    `:dovalue` and `:dofield` are `doer?` false whatever the list says.
+  - Assembler code: its search order (`asm-on`, `host-on`) has no
+    `tsyms`, so it never read the list.
+  - `tdefined?` needs no change: without the list, a name is in
+    `tsyms` only once defined.
+- Watch: RAM (5950 bytes free now; each forward name costs an entry,
+  about 39 of them), and a forward name that reads as a hex number
+  would compile as the number (DIFFER shows it).
+- A full run takes about 16 minutes and there is no faster one: the
+  simulator cannot hold the whole kernel.
 
 What the host list supplies (before step 1; `symbol_source` in
 `test.py`), and where `meta.fs` stood (`symbol_source` in `test.py`), and where
@@ -397,7 +404,7 @@ What the host list supplies (before step 1; `symbol_source` in
 
 | From the host | Used by | The compiler records it now? |
 |---|---|---|
-| address of every word (`tsyms`) | `compile-one`, `tsym` | only `thead` words, `code:` doers and aliases; **not colon definitions** (`tcolon` calls `theader`) |
+| address of every word (`tsyms`) | `compile-one`, `tsym` | only `thead` words, `code:` doers and aliases; **not colon definitions** (`tcolon` calls `theader`); since step 1, all headers |
 | addresses of immediate words (`timmed`) | `postpone`, `[compile]`, `[']` | no (`immediate` only sets the header flag) |
 | constant values (`tconsts`) | literals | yes, for constants it compiles itself |
 
