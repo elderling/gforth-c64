@@ -83,12 +83,13 @@ BASIC's other zero page use is ignored.
 ## Status
 
 **Current work (2026-12-26): self-hosting, on branch `self-hosting`.** Start
-at "Next step" in `SELF-HOSTING.md` (stage 4 done: every byte of the image matches, piece by piece; stage 5 next; `selfhost/metaasm.fs` is the `Code` layer).
+at "Next step" in `SELF-HOSTING.md` (stage 5 done: target in the REU, image saved to disk; stage 6, the whole kernel in one session, next).
+`selfhost/metaasm.fs` is the `Code` layer; load `tram.fs` (sim) or `treu.fs` (REU) before `meta.fs`.
 `python3 selfhost/test.py` (simulator, a few minutes) must report SAME for
 every piece; name pieces to run fewer (`code code2 softuart c64file prim vars environ strio c64io int comp cond saccept quotes getdoers c64dos pass`).
 An unknown word between definitions stops the build: the C64 words allowed
 there are listed at the end of `ttop` in `meta.fs`; add only as sources need. After changing `meta.fs`, also run
-`vicetest.py`. New piece: add to `PIECES` in `test.py`. On DIFFER, decode that
+`vicetest.py` (VICE, about 15 minutes; name `image code prim` to run fewer). New piece: add to `PIECES` in `test.py`. On DIFFER, decode that
 word's cells in `selfhost/out/kernl.fi` (offset address - `$7FF`) against
 `selfhost/out/symbols.txt` to see what `cross.fs` compiled, before reading `cross.fs`.
 The sim RAM disk is nearly full for `prim` (the dictionary reaches up to it).
@@ -164,7 +165,7 @@ up, stack at `$BC`) is out of date.
 - `GOALS.md`: long-term goals (self-hosting, REU, fast IEC, overlays)
 - `SOMEDAY.md`: the someday-maybe list. **Read it only when the user asks**; to add an entry, append without reading the rest
 - `SELF-HOSTING.md`: staged self-hosting plan; work is on branch `self-hosting`
-- `selfhost/`: `host.py` (symbol list and byte ranges from the host build, into `selfhost/out/`), `symbols.fs` (reads `cross.fs`'s list), `meta.fs` (the metacompiler), `test.py` (compile in sim, compare), `vicetest.py` (same from a 1581 in VICE, timed; about 30 s)
+- `selfhost/`: `host.py` (symbol list and byte ranges from the host build, into `selfhost/out/`), `symbols.fs` (reads `cross.fs`'s list), `meta.fs` (the metacompiler), `test.py` (compile in sim, compare), `tram.fs`/`treu.fs` (target memory), `vicetest.py` (into the REU from a 1581 in VICE, timed)
 - Never `make -n -B` (or `-n -W`) in the tree: make still remakes its Makefile, rewriting `configure` and `aclocal.m4`, and the build then fails
 - `arch/6502/asm.fs`: 17 KB host-style 6502 assembler (disassembler tables only, no disassembler code) (uses `asm/numref.fs`, `require`, `X c@`); included via `asm-include` in `mach.fs`; not yet C64-loadable
 - `kernel-ec/asm.fs` (`code end-code next,`, `include asm`), `disasm.fs` (`include disasm`); both `require opcodes`, the shared mnemonic words, which are in their own word list `asm-list`

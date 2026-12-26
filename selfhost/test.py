@@ -81,12 +81,13 @@ def read(*path):
     full-line comments, indentation, stack comments and most
     end-of-line ones (a backslash, a space and a letter), and
     trailing blanks. Blank
-    lines stay: they matter."""
+    lines matter, but one does for several."""
     with open(os.path.join(host.ROOT, *path), encoding="latin-1") as f:
-        return "".join(re.sub(r"(?<!:)\s\( [^)]*\)|(?<![: \t])(?<!postpone)[ \t]+\\ [A-Za-z].*", "",
+        text = "".join(re.sub(r"(?<!:)\s\( [^)]*\)|(?<![: \t])(?<!postpone)[ \t]+\\ [A-Za-z].*", "",
                               line.lstrip(" \t") or "\n").rstrip() + "\n"
                        for line in f
                        if not re.match(r"\s*\\([gG]?\s|$)", line))
+    return re.sub(r"\n{3,}", "\n\n", text)
 
 
 def chain_heads(image, syms, start):
@@ -172,17 +173,19 @@ def symbol_source(image, syms, used=None, own=(0, 0)):
         return int.from_bytes(image[addr - host.BASE:addr - host.BASE + 2],
                               "little")
 
-    table = [f"{a:x} constant {n}\n" for a, k, n in syms
+    table = [f"{a:x} =: {n}\n" for a, k, n in syms
              if k != "immediate" and wanted(n)]
-    immediates = [f"{a:x} constant {n}\n" for a, k, n in syms
+    immediates = [f"{a:x} =: {n}\n" for a, k, n in syms
                   if k == "immediate" and wanted(n)]
     # Constants' values, which the compiler needs (their code field
     # is :docon or :doacon, the value follows).
     docons = [a for a, _, n in syms if n in (":docon", ":doacon")]
-    consts = [f"{cell(a + 2):x} constant {n}\n" for a, k, n in syms
+    consts = [f"{cell(a + 2):x} =: {n}\n" for a, k, n in syms
               if k == "word" and wanted(n) and cell(a) in docons
               and not own[0] <= a < own[1]]
-    return table, ("get-current tsyms set-current hex\n" + "".join(table)
+    # =: is a shorter CONSTANT, again for the RAM disk.
+    return table, (": =: constant ;\n"
+                   "get-current tsyms set-current hex\n" + "".join(table)
                    + "tconsts set-current\n" + "".join(consts)
                    + "timmed set-current\n" + "".join(immediates)
                    + "decimal set-current\n")
@@ -215,7 +218,8 @@ def user_cells(image, syms):
         for n in ("normal-dp", "Last")}
 
 
-def check(image, syms, name):
+def expected(image, syms, name):
+    """(start, end, bytes) a piece should compile to."""
     start, end = piece_range(image, syms, name)
     want = bytearray(image[start - host.BASE:end - host.BASE])
     for late in LATER.get(name, []):
@@ -239,6 +243,10 @@ def check(image, syms, name):
         want[at:at + 32] = bytes(32)
     if "--break" in sys.argv:
         want[len(want) // 2] ^= 1
+    return start, end, bytes(want)
+
+
+def piece_source(image, syms, name):
     source = "".join(read(path) for path in PIECES[name][0])
     if name in CUT:
         first, after = (source.index("\n" + line) + 1 for line in CUT[name])
@@ -252,6 +260,12 @@ def check(image, syms, name):
         source = "hex\n" + source
     if name in HOST_DEFS:
         source = host_definitions(image, syms) + source
+    return source
+
+
+def check(image, syms, name):
+    start, end, want = expected(image, syms, name)
+    source = piece_source(image, syms, name)
 
     # Only the symbols this source can name, to fit the RAM disk.
     used = {w.lower() for w in source.split()} | set(OWN)
@@ -265,7 +279,7 @@ def check(image, syms, name):
         # What compiling vars.fs would have left for tfinish.
         cells = user_cells(image, syms)
         symbols += ("get-current thost set-current hex\n"
-                    + "".join(f"{a:x} constant {n}\n"
+                    + "".join(f"{a:x} =: {n}\n"
                               for n, a in cells.items())
                     + "decimal set-current\n")
         wordlist = next(a for a, _, n in syms if n == "forth-wordlist")
@@ -280,19 +294,21 @@ def check(image, syms, name):
     files = {name: text.encode("latin-1") for name, text in {
         **assembler,
         "order": read("kernel-ec", "order.fs"),
+        "tram": read("selfhost", "tram.fs"),
         "meta": read("selfhost", "meta.fs"),
         "syms": symbols,
         "case": case,
         "src": source,
     }.items()}
-    steps = ["include order", "unused .( U0 ) u.", "include meta",
+    steps = ["include order", "unused .( U0 ) u.", "include tram",
+             "include meta",
              "unused .( U1 ) u.", "include syms", "unused .( U2 ) u.",
              "include case", 's" src" compile-file' + {"pass": " tfinish",
                                      # The next header would do this.
                                      "code": " talign", "c64file": " talign"}.get(name, ""),
              "dump"]
     if name in CODE:
-        steps[4:4] = ["include asm", "include metaasm", "unused .( UA ) u."]
+        steps[5:5] = ["include asm", "include metaasm", "unused .( UA ) u."]
     typed = lambda n: "".join(s + "\n" for s in steps[:n])
 
     _, ready = run(files, typed(len(steps) - 2))
@@ -305,7 +321,7 @@ def check(image, syms, name):
     if not count or "error" in text or "<<<" in text:
         at = max(text.find("error"), text.find("<<<"))
         sys.exit(text[max(at - 600, 0):at + 600] if at >= 0 else text[-1500:])
-    differ = compare(syms, start, bytes(want), got)
+    differ = compare(syms, start, want, got)
     patches = [(int(a, 16), int(x, 16)) for a, x in
                re.findall(r"P ([0-9A-Fa-f]+) ([0-9A-Fa-f]+) ", text)]
     missing = stored - {addr for addr, _ in patches}

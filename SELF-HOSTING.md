@@ -342,49 +342,38 @@ Compiler: 9362 bytes; 10170 left in VICE with the whole symbol table
 
 #### Next step
 
-**Stage 5, target memory and disk** (below, VICE only). Not started.
+**Stage 6, the whole kernel** (below). Not started. Stages 4 and 5 are
+done: every byte of the image is built by some piece and compared, and
+the compiler can target the REU and save a `.prg`.
 
-Where the compiler touches the target today, all in RAM (`tbuf`,
-4 KB):
-
-- `meta.fs`: `t>h` turns a target address into a buffer address, and
-  words use it directly (`t!`, `tc,`, headers, strings, loop ends,
-  `>code-address`), not through one `Defer`red pair yet.
-- `metaasm.fs` is different: between `Code` and `end-code` the
-  dictionary pointer points into `tbuf`, so the assembler writes there
-  itself. It cannot write to the REU: code has to be assembled in C64
-  RAM and then copied.
-- The image (`$07FF`-`$5A65`) is about 21 KB, far more than `tbuf`.
-
-Stage 4 is done in pieces: `code2` (`CMOVE` to `(+loop)`, SAME 1402
-bytes), `softuart` (378) and `c64file` (1770). With the earlier
-pieces, every byte of the image from `$07FF` to `$5C5D` is now built
-by some piece and compared (except the cells filled in later, which
-`test.py` lists). The pieces are still compiled one at a time: building
-them all in one session is stage 6. The code pieces are not run in
-VICE.
+**First chunk to try:** all of `arch/6502/prim.fs` in one session, into
+the REU (`vicetest.py`): the pieces `code`, `code2`, `prim`,
+`softuart`, `c64file`, which are adjacent in the image. Today each
+piece gets its own boot, with the earlier pieces' chain heads and
+addresses supplied by `test.case_source` and the host's symbol list.
+One session has to carry those over itself.
 
 What stage 6 has to carry over from the test:
 
 - `prim.fs`'s host definitions stay defined for `softuart.fs` and
   `c64file.fs` (`test.py` repeats them for each piece), and the label
   `"Next"` must be known to them.
+- `zero.fs` is `require`d by `prim.fs`; `test.py` splices it in.
 - `mach.fs` values go in `meta.fs`'s `tflags`.
 - Source lines must be 128 characters or less (`file-line`); a longer
   one is split, even inside a comment.
 - In assembler mode `CC` is the condition code, so the address is
   written `$CC` in `softuart.fs`.
+- After `pass.fs` (`tfinish`), `main.fs` runs `>boot` (`mach.fs`),
+  which stores `boot` and `main-task` into the two cells at `$080D`
+  that `c64-cold` reads. Piece `code` expects zero there.
 
-The two cells at `$080D` (`IP-R`, `MAIN-R`) are zero in piece `code`:
-see `>boot` below.
+Not settled by stage 6's "done when": the symbol list and constant
+values still come from the host. Stage 7 needs the compiler's own
+symbol table and forward references.
 
-After `pass.fs`, `main.fs` also runs `>boot` (`mach.fs`), which stores
-`boot` and `main-task` into two cells that `c64-cold` reads. The C64
-load file (stage 6) has to do that too.
-
-C64 RAM budget for a build, against about 29.5 KB free after boot:
-symbol table 9 KB (14 bytes a word), compiler 9 KB, `asm` 2-3 KB,
-search-order and REU libraries 2-3 KB. If short: symbol table in the
+C64 RAM, measured with `treu.fs` and the whole symbol table: 13316
+bytes free, 9892 with the assembler. If short: symbol table in the
 REU, or the unused RAM at `$D000`-`$FFFF` (needs banking).
 
 ### 4. Primitives (`arch/6502/prim.fs`)
@@ -436,13 +425,35 @@ assembler's list, so nothing is supplied by hand any more. `LABEL`,
 to deal with that too. Assembler and `metaasm.fs` together are 3462
 bytes.
 
-### 5. Target memory and disk (VICE only)
+### 5. Target memory and disk (done 2026-12-26)
 
-- The `Defer`red target words over the REU.
-- Save the image as a `.prg`. `BSAVE` only saves C64 RAM, so this needs
-  a buffered write.
-- **Done when:** the host image goes into the REU, out to disk, and is
-  identical.
+The compiler reaches the target only through a few words (`tc@ tc!
+tcell@ tcell!` and others, listed in `selfhost/tram.fs`). Two files
+define them; one is loaded before `meta.fs`:
+
+| File | Target | Used by |
+|---|---|---|
+| `tram.fs` | 4 KB buffer in C64 RAM, one piece | `test.py` (simulator) |
+| `treu.fs` | REU bank 1, the whole image | `vicetest.py` |
+
+These are two files rather than `Defer`red words, so neither build
+pays for the other's buffer. `treu.fs` has a 512-byte buffer, where
+machine code is assembled (the assembler cannot write to the REU) and
+through which `tsave` writes the image to disk as a `.prg`.
+
+`python3 selfhost/vicetest.py` (VICE, 1581, REU), all identical:
+
+| Run | Bytes | Seconds, disk included |
+|---|---|---|
+| `image`: host image into the REU, out to disk | 21095 | 154 (read and write) |
+| `code`: machine code pieces into the REU | 997 | compile 50 |
+| `prim`: colon words into the REU | 2378 | compile 97 |
+
+- Loading takes 80 s for the compiler and 118 s for the symbol table.
+- With the whole symbol table, 13316 bytes stay free (`prim`). With
+  the assembler loaded too, 9892 (`code`).
+- The simulator's RAM disk overflowed by a few bytes with the extra
+  file. `test.py` now writes `=:` for `constant` in the symbol file.
 
 ### 6. The whole kernel
 

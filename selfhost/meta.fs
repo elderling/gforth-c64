@@ -1,6 +1,7 @@
-\ Metacompiler: compiles kernel source into a buffer that stands
-\ for a piece of the target image. See SELF-HOSTING.md; test with
-\ selfhost/test.py.
+\ Metacompiler: compiles kernel source into target memory, apart
+\ from its own dictionary. Load tram.fs (a RAM buffer) or treu.fs
+\ (the REU) first. See SELF-HOSTING.md; test with
+\ selfhost/test.py and selfhost/vicetest.py.
 \
 \ So far: what kernel/prim.fs, vars.fs, basics.fs, environ.fs,
 \ c64io.fs, int.fs, comp.fs and a few small files need, and
@@ -31,9 +32,6 @@ wordlist constant tflags
 wordlist constant tcond
 wordlist constant timmed
 create theads 16 cells allot
-4096 constant tsize
-create tbuf tsize allot
-variable torg               \ target address of tbuf's first byte
 variable tp                 \ target "here"
 variable thdr               \ newest header's count byte
 variable tself              \ code field of the current colon
@@ -42,10 +40,9 @@ variable uoff               \ bytes of user area given out
 variable udp-at             \ target address of udp's value
 
 : set-origin ( taddr -- ) dup torg ! tp ! ;
-: t>h ( taddr -- addr ) torg @ - tbuf + ;
-: troom ( n -- ) tp @ torg @ - + tsize u> abort" tbuf full" ;
-: tc, ( c -- ) 1 troom  tp @ t>h c!  1 tp +! ;
-: t, ( x -- ) 2 troom  tp @ t>h !  2 tp +! ;
+: troom ( n -- ) tp @ + tfits ;
+: tc, ( c -- ) 1 troom  tp @ tc!  1 tp +! ;
+: t, ( x -- ) 2 troom  tp @ tcell!  2 tp +! ;
 
 \ The address of a word, immediate ones included (['] 2literal).
 : tsym ( c-addr u -- taddr )
@@ -139,11 +136,11 @@ variable name-at            \ >in in front of the name
 : tuser ( "name" -- )
     thead  s" :douser" tcall  uoff @ t,
     ubase @ uoff @ + thost hdef  2 uoff +!
-    udp-at @ ?dup if uoff @ swap t>h ! then ;
-\ A store outside the buffer (IS on an earlier deferred word)
+    udp-at @ ?dup if uoff @ swap tcell! then ;
+\ A store outside the RAM buffer (IS on an earlier deferred word)
 \ is printed: selfhost/test.py checks it against the image.
 : t! ( x taddr -- )
-    dup torg @ - tsize u< if t>h ! exit then
+    dup tin? if tcell! exit then
     base @ >r hex  cr ." P " u. u.  r> base ! ;
 \ As in cross.fs: POSTPONE of one of the image's immediate words
 \ compiles a call to it; of any other word, its address and a
@@ -161,7 +158,8 @@ variable name-at            \ >in in front of the name
 : tdoes> ( -- )
     tp @ 8 + tliteral  s" !does" tcall  s" ;s" tcall
     $20 tc,  s" :dodoes" tsym t,  0 tc, ;
-: trestrict ( -- ) thdr @ t>h dup c@ 32 or swap c! ;
+: tflag ( mask -- ) thdr @ dup tc@ rot or swap tc! ;
+: trestrict ( -- ) 32 tflag ;
 : tis ( taddr "name" -- ) parse-name tsym 2 + t! ;
 : tdefer ( "name" -- )
     thead  s" :dodefer" tcall  s" noop" tcall ;
@@ -193,8 +191,8 @@ variable name-at            \ >in in front of the name
 \ A name with a quote in it cannot be written with S" .
 : [name] parse-name postpone sliteral ; immediate
 : tallot ( n -- )
-    dup troom  tp @ t>h over 0 fill  tp +! ;
-: timmediate ( -- ) thdr @ t>h dup c@ 64 or swap c! ;
+    dup troom  dup 0 ?do 0 tp @ i + tc! loop  tp +! ;
+: timmediate ( -- ) 64 tflag ;
 \ An alias is a deferred word of its own (as in cross.fs), but
 \ compiling its name calls the target directly.
 : talias ( taddr "name" -- )
@@ -203,7 +201,7 @@ variable name-at            \ >in in front of the name
 
 \ Branch offsets are relative to the offset cell.
 : tmark> ( -- orig ) tp @ 0 t, ;
-: tresolve ( orig -- ) tp @ over - swap t>h ! ;
+: tresolve ( orig -- ) tp @ over - swap tcell! ;
 : t<resolve ( dest -- ) tp @ - t, ;
 
 \ The end of a loop. ?DO left an empty offset cell just before
@@ -211,7 +209,7 @@ variable name-at            \ >in in front of the name
 \ here, at the unloop.
 : tloop-end ( start -- )
     dup t<resolve
-    2 - dup t>h @ 0= if tresolve else drop then
+    2 - dup tcell@ 0= if tresolve else drop then
     s" unloop" tcall ;
 
 \ Skip to the matching [else] or [then], nesting included.
@@ -310,7 +308,7 @@ ttop set-current
 : require parse-name 2drop ;
 : ' parse-name tsym ;
 \ getdoers.fs reads a code field back out of the target.
-: >code-address ( taddr -- x ) t>h @ ;
+: >code-address ( taddr -- x ) tcell@ ;
 \ A header whose code field is the DOES> routine itself, so that
 \ getdoers.fs can read that address from it.
 : does>-dummy ( "name" -- ) thead  s" :dodoes" tcall ;

@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Compile kernel/prim.fs on an emulated C64 (headless VICE, 1581,
-REU) and compare with the host's bytes.
+"""Self-hosting on an emulated C64 (headless VICE, 1581, REU).
 
-    ./c64.sh && python3 selfhost/vicetest.py
+    ./c64.sh && python3 selfhost/vicetest.py [image | piece ...]
 
-What it adds to test.py (simulator): the real KERNAL and disk, the
-source with its comments and indentation, and the whole symbol
-table. Times are C64 cycles, disk included. --break spoils one
-expected byte. The compiler does not use the REU yet.
+"image" loads the host's image into the REU and saves it to disk
+again. A piece (a name from test.py) is compiled into the REU
+with the whole symbol table and saved to disk. Either way the
+file c1541 reads back must be the host's bytes. The default is
+image, code (machine code) and prim (colon words).
+
+What it adds to test.py (simulator): the real KERNAL and disk,
+and the REU as target memory (treu.fs). Times are C64 cycles,
+disk included. --break spoils one expected byte.
 """
 import os
 import re
@@ -34,10 +38,29 @@ decimal
 """
 
 
-def make_disk(work, files):
+# Puts the host image ("host" on the disk) into the REU.
+TLOAD = """create lbuf 256 allot
+variable lfile
+: tload ( taddr -- end )
+  s" host" r/o open-file throw lfile !
+  begin lbuf 256 lfile @ read-file throw ?dup while
+    >r  lbuf over >reu r@ reu-stash  r> +
+  repeat
+  lfile @ close-file throw ;
+"""
+
+
+def source(*path):
+    with open(os.path.join(host.ROOT, *path), encoding="latin-1") as f:
+        return f.read()
+
+
+def make_disk(work, files, prg=None):
     disk = os.path.join(work, "self.d81")
     args = ["c1541", "-format", "self,01", "d81", disk,
             "-write", "gforth-c64.prg", "gforth"]
+    if prg:
+        args += ["-write", prg, "host,p"]
     for name, text in files.items():
         path = os.path.join(work, name + ".fs")
         with open(path, "w", encoding="latin-1", newline="") as f:
@@ -70,8 +93,9 @@ def free(out):
 UNUSED = '." u " unused u.'
 
 
-def build_on_c64(work, disk):
-    """Returns the compiled bytes and the measurements."""
+def on_c64(work, disk, steps):
+    """Boot, type the steps (name, command), then return the file
+    "out" from the disk and each step's output by name."""
     sock = os.path.join(work, "vice.sock")
     vice.tmux(sock, "new", "-d", "-s", "v", "-x", "100", "-y", "500",
               f"{vice.X64SC} -config {work}/vicerc +sound -warp "
@@ -81,65 +105,101 @@ def build_on_c64(work, disk):
         boot = vice.wait_screen(sock, lambda t: "warranty" in t, 90)
         if "warranty" not in boot:
             sys.exit("boot failed")
-        command(sock, "include timer")
-        command(sock, "include order")
-        before = free(command(sock, UNUSED))
-        m = {}
-        m["load compiler"] = seconds(command(sock, "t0 include meta t."))
-        loaded = free(command(sock, UNUSED))
-        m["load symbols"] = seconds(command(sock, "t0 include syms t."))
-        left = free(command(sock, UNUSED))
-        command(sock, "include case")
-        m["compile"] = seconds(
-            command(sock, 't0 s" prim" compile-file t.'))
-        out = command(sock, '." n " tcount @ u. tbuf u. tp @ torg @ - u.')
-        count, addr, size = map(int, re.search(
-            r"n (\d+) (\d+) (\d+)", out).groups())
-        saved = os.path.join(work, "built.bin")
-        vice.mon(sock, f'bsave "{saved}" 0 {addr:04x} {addr + size - 1:04x}')
+        said = {name: command(sock, cmd) for name, cmd in steps}
+        vice.mon(sock, "detach 8")  # so that the image is complete
+        saved = os.path.join(work, "out")
+        subprocess.run(["c1541", disk, "-read", "out", saved],
+                       check=True, capture_output=True)
         with open(saved, "rb") as f:
-            got = f.read()
+            return f.read(), said
     finally:
         subprocess.run(["tmux", "-S", sock, "kill-server"])
-    m.update(count=count, compiler=before - loaded, table=loaded - left,
-             left=left)
-    return got, m
+
+
+def common_files():
+    return {"order": source("kernel-ec", "order.fs"),
+            "reu": source("kernel-ec", "reu.fs"),
+            "treu": source("selfhost", "treu.fs"),
+            "timer": TIMER}
+
+
+def round_trip(image, syms):
+    """Host image -> REU -> disk."""
+    files = common_files()
+    files["file"] = source("kernel-ec", "file.fs")
+    files["tload"] = TLOAD
+    steps = [(c, "include " + c)
+             for c in ("timer", "file", "treu", "tload")]
+    steps.append(("save", f't0 {host.BASE} dup tload over - s" out" tsave t.'))
+    with tempfile.TemporaryDirectory() as work:
+        disk = make_disk(work, files, "kernl-6502.fi")
+        got, said = on_c64(work, disk, steps)
+    differ = test.compare(syms, host.BASE, spoil(image), got)
+    print(f"image into the REU and out to disk: "
+          + (differ or f"SAME {len(image)} bytes")
+          + f"; {seconds(said['save']):.0f} s")
+    return bool(differ)
+
+
+def spoil(want):
+    want = bytearray(want)
+    if "--break" in sys.argv:
+        want[len(want) // 2] ^= 1
+    return bytes(want)
+
+
+def build_piece(image, syms, name):
+    start, end, want = test.expected(image, syms, name)
+    table, symbols = test.symbol_source(image, syms, own=(start, end))
+    files = common_files()
+    files["meta"] = source("selfhost", "meta.fs")
+    files["syms"] = symbols
+    files["case"] = test.case_source(image, syms, start)
+    # A piece that is part of a file is cut out as test.py does.
+    files["src"] = (source("kernel", "prim.fs") if name == "prim"
+                    else test.piece_source(image, syms, name))
+    asm = name in test.CODE
+    if asm:
+        files["opcodes"] = source("kernel-ec", "opcodes.fs")
+        files["asm"] = source("kernel-ec", "asm.fs")
+        files["metaasm"] = source("selfhost", "metaasm.fs")
+    steps = [(c, "include " + c) for c in ("timer", "order", "treu")]
+    steps += [("u0", UNUSED), ("compiler", "t0 include meta t."),
+              ("u1", UNUSED)]
+    if asm:
+        steps += [(c, "include " + c) for c in ("asm", "metaasm")]
+    steps += [("symbols", "t0 include syms t."), ("u2", UNUSED),
+              ("case", "include case"),
+              # talign: the next header would do this.
+              ("compile", 't0 s" src" compile-file '
+               + ("talign " if name == "code" else "") + "t."),
+              ("count", '." n " tcount @ u.'),
+              ("save", f't0 torg @ tp @ torg @ - s" out" tsave t.')]
+    with tempfile.TemporaryDirectory() as work:
+        disk = make_disk(work, files)
+        got, said = on_c64(work, disk, steps)
+
+    differ = test.compare(syms, start, want, got)
+    count = re.search(r"n (\d+)", said["count"]).group(1)
+    print(f"{name} ${start:04x}-${end - 1:04x}, {count} colon definitions: "
+          + (differ or f"SAME {len(want)} bytes"))
+    print(f"  dictionary: compiler {free(said['u0']) - free(said['u1'])} "
+          f"bytes, {len(table)} symbols, {free(said['u2'])} left")
+    print("  seconds, disk included: " + ", ".join(
+        f"{label} {seconds(said[k]):.0f}" for label, k in (
+            ("load compiler", "compiler"), ("load symbols", "symbols"),
+            ("compile", "compile"), ("save", "save"))))
+    return bool(differ)
 
 
 def main():
     image, syms = host.build()
-    start, end = test.piece_range(image, syms, "prim")
-    want = bytearray(image[start - host.BASE:end - host.BASE])
-    if "--break" in sys.argv:
-        want[len(want) // 2] ^= 1
-
-    def source(*path):
-        with open(os.path.join(host.ROOT, *path), encoding="latin-1") as f:
-            return f.read()
-
-    table, symbols = test.symbol_source(image, syms)
-    files = {
-        "order": source("kernel-ec", "order.fs"),
-        "meta": source("selfhost", "meta.fs"),
-        "syms": symbols,
-        "case": test.case_source(image, syms, start),
-        "timer": TIMER,
-        "prim": source("kernel", "prim.fs"),
-    }
-    with tempfile.TemporaryDirectory() as work:
-        disk = make_disk(work, files)
-        got, m = build_on_c64(work, disk)
-
-    differ = test.compare(syms, start, bytes(want), got)
-    print(f"kernel/prim.fs ${start:04x}-${end - 1:04x}, "
-          f"{m['count']} colon definitions: "
-          + (differ or f"SAME {len(want)} bytes"))
-    print(f"dictionary: compiler {m['compiler']} bytes, {len(table)} "
-          f"symbols {m['table']} bytes, {m['left']} left")
-    print("seconds, disk included: " + ", ".join(
-        f"{k} {m[k]:.0f}"
-        for k in ("load compiler", "load symbols", "compile")))
-    return 1 if differ else 0
+    names = [a for a in sys.argv[1:] if not a.startswith("-")]
+    failed = 0
+    for name in names or ["image", "code", "prim"]:
+        failed += (round_trip(image, syms) if name == "image"
+                   else build_piece(image, syms, name))
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

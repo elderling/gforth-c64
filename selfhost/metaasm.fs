@@ -2,8 +2,8 @@
 \ only for sources that have machine code, so that others do not
 \ pay for the assembler.
 \
-\ Code is assembled straight into the target buffer: between Code
-\ and end-code "here" points into it, and asm-shift (asm.fs) is
+\ Between Code and end-code "here" points where the target memory
+\ (tram.fs, treu.fs) says to assemble, and asm-shift (asm.fs) is
 \ the distance from there to the target address. So addresses
 \ are right when they are written. Nothing may be added to this
 \ system's dictionary meanwhile, except through label.
@@ -50,7 +50,7 @@ variable #refs
 \ Start of machine code at tp.
 : asm-on ( -- )
     new-labels
-    here real-dp !  tp @ t>h dp !  torg @ tbuf - asm-shift !
+    here real-dp !  tp @ asm-start dp !  tp @ here - asm-shift !
     get-order asm-list swap 1+ tcode swap 1+ set-order ;
 
 \ A name for this place, for use from other Code words too.
@@ -60,8 +60,8 @@ variable #refs
     here real-dp !  r> dp ! ;
 \ End of machine code: tp follows, the order goes back.
 : asm-off ( -- )
-    all-set  asm-here tp !  real-dp @ dp !  0 asm-shift !
-    0 troom
+    all-set  tp @ asm-here  dup tp !  real-dp @ dp !  0 asm-shift !
+    asm-store
     get-order nip nip 2 - set-order ;
 
 get-current tcode set-current
