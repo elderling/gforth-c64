@@ -31,7 +31,8 @@ readme.txt, on the disk as "readme", says the same: to read it
 on the C64, type dos, then t:readme.
 
 The disk holds copies: run it again after editing a source. That
-replaces the disk, and any "out" saved on it.
+replaces the disk; an "out" saved on it is first copied to
+selfhost/out/saved.prg.
 """
 import os
 import re
@@ -83,8 +84,7 @@ def make_disk(work, files, prg=None):
     if prg:
         args += ["-write", prg, "host,p"]
     for name, text in files.items():
-        # A name may hold "/": it is only the name on the C64 disk.
-        path = os.path.join(work, name.replace("/", "_") + ".fs")
+        path = os.path.join(work, name + ".fs")
         with open(path, "w", encoding="latin-1", newline="") as f:
             f.write(text)
         args += ["-write", path, name + ",s"]
@@ -170,31 +170,32 @@ def spoil(want):
     return bytes(want)
 
 
-# The sources "kernel" reads, under the names they are included by.
+# The sources "kernel" reads, under their names on the disk
+# (disk-name in load.fs).
 KERNEL = {"prim.fs": "arch/6502/prim.fs",
-          "./zero.fs": "arch/6502/zero.fs",
-          "kernel/prim.fs": "kernel/prim.fs",
-          "kernel/doers.fs": "kernel/doers.fs",
-          "./softuart.fs": "arch/6502/softuart.fs",
-          "./c64file.fs": "arch/6502/c64file.fs",
-          "./basics.fs": "kernel-ec/basics.fs",
-          "./vars.fs": "kernel-ec/vars.fs",
-          "./io.fs": "kernel-ec/io.fs",
+          "zero.fs": "arch/6502/zero.fs",
+          "kernel-prim.fs": "kernel/prim.fs",
+          "kernel-doers.fs": "kernel/doers.fs",
+          "softuart.fs": "arch/6502/softuart.fs",
+          "c64file.fs": "arch/6502/c64file.fs",
+          "basics.fs": "kernel-ec/basics.fs",
+          "vars.fs": "kernel-ec/vars.fs",
+          "io.fs": "kernel-ec/io.fs",
           "strcomp.fs": "compat/strcomp.fs",
-          "./nio.fs": "kernel-ec/nio.fs",
-          "./errore.fs": "kernel-ec/errore.fs",
+          "nio.fs": "kernel-ec/nio.fs",
+          "errore.fs": "kernel-ec/errore.fs",
           "version.fs": "kernel/version.fs",
-          "./int.fs": "kernel-ec/int.fs",
-          "./comp.fs": "kernel-ec/comp.fs",
-          "./saccept.fs": "kernel-ec/saccept.fs",
-          "./doers.fs": "kernel-ec/doers.fs",
-          "./cbr.fs": "kernel-ec/cbr.fs",
-          "./cloop.fs": "kernel-ec/cloop.fs",
-          "./quotes.fs": "kernel-ec/quotes.fs",
-          "./environ.fs": "kernel-ec/environ.fs",
-          "./getdoers.fs": "kernel-ec/getdoers.fs",
-          "./c64io.fs": "kernel-ec/c64io.fs",
-          "./c64dos.fs": "kernel-ec/c64dos.fs"}
+          "int.fs": "kernel-ec/int.fs",
+          "comp.fs": "kernel-ec/comp.fs",
+          "saccept.fs": "kernel-ec/saccept.fs",
+          "doers.fs": "kernel-ec/doers.fs",
+          "cbr.fs": "kernel-ec/cbr.fs",
+          "cloop.fs": "kernel-ec/cloop.fs",
+          "quotes.fs": "kernel-ec/quotes.fs",
+          "environ.fs": "kernel-ec/environ.fs",
+          "getdoers.fs": "kernel-ec/getdoers.fs",
+          "c64io.fs": "kernel-ec/c64io.fs",
+          "c64dos.fs": "kernel-ec/c64dos.fs"}
 
 
 BUILT = os.path.join(host.OUT, "self.prg")
@@ -253,6 +254,12 @@ def kernel_files(image, syms):
 def write_disk(image, syms):
     """Keep the disk of "kernel", for a build by hand."""
     kept = os.path.join(host.OUT, "self.d81")
+    if os.path.exists(kept):
+        saved = os.path.join(host.OUT, "saved.prg")
+        read = subprocess.run(["c1541", kept, "-read", "out", saved],
+                              capture_output=True)
+        if not read.returncode:
+            print("kept the old disk's \"out\" as selfhost/out/saved.prg")
     with tempfile.TemporaryDirectory() as work:
         shutil.copy(make_disk(work, kernel_files(image, syms)), kept)
     print("wrote " + os.path.relpath(kept, host.ROOT))
