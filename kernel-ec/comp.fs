@@ -26,8 +26,11 @@
 
 [IFUNDEF] allot
 [IFUNDEF] forthstart
+\ Signed compare: a negative n releases memory and must pass.
+\ unused stays below $8000, as the kernel itself fills far more
+\ of the $07FF-$CFFF range than that needs.
 : allot ( n -- ) \ core
-    dup unused u> -8 and throw
+    dup unused > -8 and throw
     dp +! ;
 [THEN]
 [THEN]

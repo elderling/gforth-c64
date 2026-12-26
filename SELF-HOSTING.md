@@ -342,7 +342,23 @@ Compiler: 9362 bytes; 10170 left in VICE with the whole symbol table
 
 #### Next step
 
-**Stage 4, primitives** (below).
+**Stage 4, primitives** (below). `code` words and labels are done; next
+is the start of `prim.fs`, from the top of the file to `;s`. What it
+uses that the metacompiler lacks:
+
+- `start-macros` to `end-macros`: host definitions. `$02 EQU ip` and the
+  like, `dout`, later `next,`. `metaasm.fs` supplies these by hand now.
+- `LABEL` between definitions, also followed by data (`LABEL MAIN-R 0 ,`),
+  `"Next"`, `END-LABEL`. `label` only works inside a `Code` word so far.
+- `Code:`, the headerless doers (`:docol` and so on).
+- The PRG header and BASIC stub: the piece starts at `$07FF`, not at a
+  word's header, so `test.py` needs a way to cut that range.
+- `UNLOCK`, `LOCK`, `also assembler definitions`, `require ./zero.fs`,
+  `has? rom`, `has? ds-top`.
+- Then drop `tnext` and `tnext1` from `test.py` and `metaasm.fs`.
+
+Consider splitting it: the PRG header through `Next` first, then the
+doers.
 
 After `pass.fs`, `main.fs` also runs `>boot` (`mach.fs`), which stores
 `boot` and `main-task` into two cells that `c64-cold` reads. The C64
@@ -355,12 +371,48 @@ REU, or the unused RAM at `$D000`-`$FFFF` (needs banking).
 
 ### 4. Primitives (`arch/6502/prim.fs`)
 
+Three files; `prim.fs` includes the other two at its end.
+
+| File | Lines | `code` words | local labels `N $:` | `label` |
+|---|---|---|---|---|
+| `prim.fs` | 1212 | 64 | 57 | 10 |
+| `softuart.fs` | 175 | 4 | 20 | 4 |
+| `c64file.fs` | 317 | 15 | 10 | 0 |
+
+(Counted by pattern, so treat as close, not exact.)
+
 - Point the assembler (`include asm`) at the target.
-- Supply what `prim.fs` uses and `asm` lacks: **labels** (`1 $`,
-  `label`) and macros. Either add labels as a build-only file, or
-  rewrite `prim.fs` on the host with `IF,`/`UNTIL,`.
+- Supply what these files use and `asm` lacks: **labels** (`1 $`,
+  `label`), `EQU` and macros (`start-macros`). Either add them as a
+  build-only file, or rewrite the sources on the host with
+  `IF,`/`UNTIL,`.
+- `prim.fs` also lays down the PRG header and BASIC stub, and has
+  `UNDEF-WORDS` around `include kernel/prim.fs`.
 - Independent of stage 3 because of the sub-artifacts, so it can be
   taken earlier.
+- **First chunk to try:** a short run of `code` words without labels,
+  as a new piece in `test.py`. That shows what it takes to assemble
+  into the buffer, and how much dictionary `asm` costs, before
+  labels have to be decided.
+
+**First chunk, done:** piece `code`, the nine words `>r` to `C!`, SAME
+180 bytes. `selfhost/metaasm.fs` adds `Code` and `end-code` over the
+unchanged `kernel-ec/asm.fs`: the code is assembled at the C64's own
+`here`, moved to the buffer, and the space given back. The assembler
+costs 2378 bytes, the compiler being 9362. This showed that `allot`
+refused negative counts; fixed in `kernel-ec/comp.fs`.
+
+**Labels, done:** code is now assembled straight into the buffer (the
+dictionary pointer points there between `Code` and `end-code`).
+`asm.fs` has one new variable, `asm-shift`, added where `ELSE,` and
+`AGAIN,` store an address. `metaasm.fs` has local labels (`1 $`,
+`1 $:`), `label`, and the branch mnemonics (`bne,` and so on). Piece
+`code` is now `execute` to `C!`: SAME 506 bytes, assembler and
+`metaasm.fs` together 3240 bytes.
+
+**Next:** the start of `prim.fs`: `start-macros`, `EQU`, `Code:`,
+`label` between definitions, and the `Next` routine, which `test.py`
+still supplies (`tnext`, `tnext1`).
 
 ### 5. Target memory and disk (VICE only)
 

@@ -297,6 +297,15 @@ CASES = {
                "x 10 97 fill x 10 dump\n", "?61 61 aa", None),
     "toolsbase": ("hex\ninclude tools\n1f .s decimal .\n",
                   "<1> 1f 31", None),
+    # A negative ALLOT releases; too big a one still throws.
+    "allotneg": ("here 10 allot -10 allot here swap - .\n"
+                 ": t 32000 allot ; ' t catch .\n", "0 -8", None),
+    # asm-shift moves the addresses that ELSE, and AGAIN, store.
+    "asmshift": ("include asm\n256 asm-shift !\nvariable a\n"
+                 "code x here a ! begin, again, end-code\n"
+                 "a @ 1+ @ a @ - .\n"
+                 "code y here a ! eq if, else, then, end-code\n"
+                 "a @ 3 + @ a @ - .\n", "256 261", None),
     # CODE words: a store that leaves the stack alone,
     # then one that changes the top of the stack.
     "codewords": ("include asm\n"

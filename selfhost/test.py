@@ -21,6 +21,7 @@ import sim  # noqa: E402
 CPU_HZ = 985248  # PAL C64
 # name: (source files, first and last word they add to the image).
 PIECES = {
+    "code": (["arch/6502/prim.fs"], "execute", "c!"),
     "prim": (["kernel/prim.fs"], "perform", '"newline'),
     "vars": (["kernel-ec/vars.fs", "kernel-ec/basics.fs"], "true", "hex"),
     "environ": (["kernel-ec/environ.fs"], "env=", "environment?"),
@@ -41,7 +42,12 @@ PIECES = {
 }
 # Pieces that rely on the number base an earlier file left
 # (vars.fs: hex), as they do when the whole kernel is built.
-STARTS_HEX = {"strio", "comp", "quotes"}
+STARTS_HEX = {"strio", "comp", "quotes", "code"}
+# Pieces that are only part of a file: from the line starting with
+# the first string up to the line starting with the second.
+CUT = {"code": ("code execute", "code CMOVE")}
+# Pieces with CODE words, which need the assembler and metaasm.fs.
+CODE = {"code"}
 # Cells inside a piece whose final value a LATER kernel file stores.
 # User variables: stored by pass.fs, the last; zero until then.
 LATER = {"vars": ["normal-dp", "Last"]}
@@ -195,6 +201,9 @@ def check(image, syms, name):
     if "--break" in sys.argv:
         want[len(want) // 2] ^= 1
     source = "".join(read(path) for path in PIECES[name][0])
+    if name in CUT:
+        first, after = (source.index("\n" + line) + 1 for line in CUT[name])
+        source = source[first:after]
     if name in STARTS_HEX:
         source = "hex\n" + source
 
@@ -216,22 +225,41 @@ def check(image, syms, name):
         wordlist = next(a for a, _, n in syms if n == "forth-wordlist")
         stored = set(cells.values()) | {wordlist + 2 + 2 * i
                                         for i in range(16)}
+    case = case_source(image, syms, start)
+    assembler = {}
+    if name in CODE:
+        # Next, which the target's NOOP jumps to.
+        noop = next(a for a, _, n in syms if n == "noop")
+        jmp = int.from_bytes(image[noop - host.BASE:][:2], "little")
+        assert image[jmp - host.BASE] == 0x4C, "noop is not a JMP"
+        target = int.from_bytes(image[jmp + 1 - host.BASE:][:2], "little")
+        # Next1: the JMP W-1 that ends Next.
+        jump_w = image.index(b"\x4c\x05\x00", target - host.BASE) + host.BASE
+        case += f"hex {target:x} tnext ! {jump_w:x} tnext1 ! decimal\n"
+        assembler = {"opcodes": read("kernel-ec", "opcodes.fs"),
+                     "asm": read("kernel-ec", "asm.fs"),
+                     "metaasm": read("selfhost", "metaasm.fs")}
     files = {name: text.encode("latin-1") for name, text in {
+        **assembler,
         "order": read("kernel-ec", "order.fs"),
         "meta": read("selfhost", "meta.fs"),
         "syms": symbols,
-        "case": case_source(image, syms, start),
+        "case": case,
         "src": source,
     }.items()}
     steps = ["include order", "unused .( U0 ) u.", "include meta",
              "unused .( U1 ) u.", "include syms", "unused .( U2 ) u.",
-             "include case", 's" src" compile-file' + (" tfinish" if name == "pass" else ""),
+             "include case", 's" src" compile-file' + {"pass": " tfinish",
+                                     # The next header would do this.
+                                     "code": " talign"}.get(name, ""),
              "dump"]
+    if name in CODE:
+        steps[4:4] = ["include asm", "include metaasm", "unused .( UA ) u."]
     typed = lambda n: "".join(s + "\n" for s in steps[:n])
 
-    _, ready = run(files, typed(7))
-    _, built = run(files, typed(8))
-    text, _ = run(files, typed(9))
+    _, ready = run(files, typed(len(steps) - 2))
+    _, built = run(files, typed(len(steps) - 1))
+    text, _ = run(files, typed(len(steps)))
 
     lines = re.findall(r"HEX ([0-9A-Fa-f ]+)", text)
     got = bytes(int(b, 16) for line in lines for b in line.split())
@@ -253,9 +281,11 @@ def check(image, syms, name):
           f"{count.group(1)} colon definitions: "
           + (differ or f"SAME {len(want)} bytes")
           + (f", {len(patches)} stores outside it" if patches else ""))
-    free = [int(x) for x in re.findall(r"U[012] (\d+)", text)]
-    print(f"  dictionary: compiler {free[0] - free[1]} bytes, "
-          f"{len(table)} symbols {free[1] - free[2]} bytes; compile "
+    free = [int(x) for x in re.findall(r"U[012A] (\d+)", text)]
+    # U0, U1, (UA after the assembler,) U2
+    asm = f"assembler {free[1] - free[2]} bytes, " if name in CODE else ""
+    print(f"  dictionary: compiler {free[0] - free[1]} bytes, {asm}"
+          f"{len(table)} symbols {free[-2] - free[-1]} bytes; compile "
           f"{(built - ready) / CPU_HZ:.1f} s at 1 MHz, no disk time")
     return bool(differ)
 

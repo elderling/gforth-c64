@@ -73,6 +73,11 @@ require opcodes
 \ your own names win over them inside CODE too.
 variable amode
 
+\ Where the code will run, less where it is being written.
+\ Zero, except in the metacompiler (selfhost/metaasm.fs). It is
+\ added wherever an address inside the code is itself stored.
+variable asm-shift
+
 : bad-mode ( -- )
   0 amode !  true abort" bad addressing mode" ;
 
@@ -174,13 +179,14 @@ $50 constant vs   $70 constant vc
 : if, ( cond -- orig )  c,  here  0 c, ;
 : then, ( orig -- )
   dup 1- c@ $4c =
-  if here swap ! else here over 1+ - offset, then ;
+  if here asm-shift @ + swap !
+  else here over 1+ - offset, then ;
 : else, ( orig1 -- orig2 )
   $4c c,  here  0 ,  swap then, ;
 : begin, ( -- dest )  here ;
 : until, ( dest cond -- )
   c,  here  0 c,  tuck 1+ - offset, ;
-: again, ( dest -- )  $4c c, , ;
+: again, ( dest -- )  $4c c,  asm-shift @ + , ;
 : while, ( dest cond -- orig dest )  if, swap ;
 : repeat, ( orig dest -- )  again, then, ;
 

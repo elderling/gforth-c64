@@ -76,7 +76,7 @@ AHEAD	TOOLS-EXT	Medium	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	di
 ALIGN	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs cross.fs	differs (interface not checked)		
 ALIGNED	CORE	High	yes	kernel/prim.fs cross.fs			
 ALLOCATE	MEMORY	Low	no				
-ALLOT	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs cross.fs			
+ALLOT	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs cross.fs			Negative n threw -8 (unsigned compare) until 2026-12-25; now releases
 ALSO	SEARCH-EXT	Low	no	kernel-ec/order.fs search.fs		100	Loaded from disk: include order.
 AND	CORE	High	yes	arch/6502/prim.fs cross.fs			
 ASSEMBLER	TOOLS-EXT	Medium	no	kernel-ec/asm.fs		100	Loaded from disk: include asm (which loads order). Replaces the first list with the assembler's, as the standard says: use ALSO ASSEMBLER by hand, or Forth drops out of the order. CODE and ;CODE add the list, END-CODE removes it (2026-12-25).
