@@ -173,22 +173,24 @@ KERNEL = {"prim.fs": "arch/6502/prim.fs",
           "./cloop.fs": "kernel-ec/cloop.fs",
           "./quotes.fs": "kernel-ec/quotes.fs",
           "./environ.fs": "kernel-ec/environ.fs",
-          "./getdoers.fs": "kernel-ec/getdoers.fs"}
+          "./getdoers.fs": "kernel-ec/getdoers.fs",
+          "./c64io.fs": "kernel-ec/c64io.fs"}
 
 
 def build_kernel(image, syms):
     """The kernel in one session (load.fs): so far the pieces code,
     code2, prim, softuart, c64file, vars, strio, int, comp,
-    saccept, cond, quotes, environ and getdoers of test.py, with
+    saccept, cond, quotes, environ, getdoers and c64io of
+    test.py, with
     nothing carried over by hand."""
-    start, end = host.BASE, test.piece_range(image, syms, "getdoers")[1]
+    start, end = host.BASE, test.piece_range(image, syms, "c64io")[1]
     want = bytearray(image[:end - start])
     a, b = (at - start for at in test.BOOT_CELLS)
     want[a:b] = bytes(b - a)
     # User variables that only tfinish stores, after the last file.
     for at in test.user_cells(image, syms).values():
         want[at - start:at - start + 2] = bytes(2)
-    test.unfinished_int(syms, start, want)
+    test.no_chain_heads(syms, start, want)
     table, symbols = test.symbol_source(image, syms, own=(start, end))
     files = common_files()
     for disk_name, path in KERNEL.items():

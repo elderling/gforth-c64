@@ -225,6 +225,11 @@ def unfinished_int(syms, start, want):
         word, xt = (next(a for a, _, n in syms if n == w)
                     for w in (name, action))
         want[word + 2 - start:word + 4 - start] = xt.to_bytes(2, "little")
+    no_chain_heads(syms, start, want)
+
+
+def no_chain_heads(syms, start, want):
+    """Zero in want what only the end of a build can fill in."""
     # The 16 chain heads of forth-wordlist describe the finished
     # dictionary; cross.fs fills them in when the build is done.
     at = next(a for a, _, n in syms if n == "forth-wordlist") + 2 - start
