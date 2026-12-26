@@ -367,6 +367,30 @@ RAM runs out: no name list, search the image's headers in the REU
    references).
 3. Drop the host list from the full build.
 
+**Starting step 2** (`selfhost/meta.fs`):
+
+- An unknown name reaches `compile-one` -> `tnumber` (aborts
+  "unknown word"). `tsym` aborts "not a target word"; it serves
+  `[']`, `'`, `is`, `postpone` and `tcall`.
+- A fixup needs an offset as well as cell and name if the forward
+  name is used by `is` (address + 2).
+- `'` between definitions puts the address on the stack, where it
+  cannot be patched later. The measurement found no forward use in
+  data or deferred bodies, so keep `tsym` strict unless a build shows
+  otherwise. Forward references from assembler code are not measured.
+- A forward name that turns out to be immediate must stop the build.
+- The words, user > target: `(+loop)`>`pick`, `unloop`>`rdrop`,
+  `j`>`itmp`, `move`>`cmove>`, `compare`>`min`/`-text`/`sgn`, and more
+  through `kernel/prim.fs` (`/`, `mod`, `*/`... > `/mod`, `m*`,
+  `fm/mod`), `name?int`>`sfind`, `quit`>`boot`, `marker`>`(leave)`.
+  Some of the measured matches may be chance.
+- Test: add `"prim"` to `RECORDS` in `test.py`, which leaves its words
+  out of the list, so its forward references must be fixed up. Then
+  `vars`, `int`, `comp`. The full build does not exercise fixups
+  until step 3 (the host list still names every word).
+- The sim RAM disk is nearly full for `prim`: keep `meta.fs`
+  additions small, or watch for that.
+
 What the host list supplies (before step 1; `symbol_source` in
 `test.py`), and where `meta.fs` stood (`symbol_source` in `test.py`), and where
 `meta.fs` stands:
