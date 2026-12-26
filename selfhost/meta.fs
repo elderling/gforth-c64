@@ -267,9 +267,13 @@ ttop set-current
 : : tcolon ;
 : :noname ( -- taddr )
     talign  tp @ dup tself !  s" :docol" tcall  1 tcount +!  t] ;
-\ A doer the image has as code by now. One that only a later
-\ DOES> supplies (:dovalue) does not count.
-: doer? parse-name tdefined? ;
+\ A doer the image has as code by now. :dovalue and :dofield are
+\ DOES> parts in comp.fs, not code, and cross.fs's doer? is false
+\ for them even afterwards, so getdoers.fs skips them.
+: doer? ( "name" -- flag )
+    parse-name  2dup s" :dovalue" compare 0=
+    >r  2dup s" :dofield" compare 0=  r> or
+    if 2drop false else tdefined? then ;
 : restrict trestrict ;
 : compile-only trestrict ;
 : ] t] ;
@@ -285,6 +289,11 @@ ttop set-current
 : group parse-name 2drop ;
 : require parse-name 2drop ;
 : ' parse-name tsym ;
+\ getdoers.fs reads a code field back out of the target.
+: >code-address ( taddr -- x ) t>h @ ;
+\ A header whose code field is the DOES> routine itself, so that
+\ getdoers.fs can read that address from it.
+: does>-dummy ( "name" -- ) thead  s" :dodoes" tcall ;
 : constant s" :docon" tconstant ;
 : aconstant s" :doacon" tconstant ;
 : variable

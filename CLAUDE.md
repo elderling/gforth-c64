@@ -83,9 +83,9 @@ BASIC's other zero page use is ignored.
 ## Status
 
 **Current work (2026-12-25): self-hosting, on branch `self-hosting`.** Start
-at "Next step" in `SELF-HOSTING.md` (`getdoers.fs`).
+at "Next step" in `SELF-HOSTING.md` (`c64dos.fs`).
 `python3 selfhost/test.py` (simulator, a few minutes) must report SAME for
-every piece; name pieces to run fewer (`prim vars environ strio c64io int comp cond saccept quotes`).
+every piece; name pieces to run fewer (`prim vars environ strio c64io int comp cond saccept quotes getdoers`).
 An unknown word between definitions stops the build: the C64 words allowed
 there are listed at the end of `ttop` in `meta.fs`; add only as sources need. After changing `meta.fs`, also run
 `vicetest.py`. New piece: add to `PIECES` in `test.py`. On DIFFER, decode that

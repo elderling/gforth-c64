@@ -296,17 +296,32 @@ rerun there gives the same bytes). `quotes` relies on the base being hex, like `
 `comp`. Its own `S" ." abort"` are compiled like any other definition
 and do not replace the compiler's.
 
+#### `getdoers.fs` (done 2026-12-25)
+
+New piece `getdoers` (`docon:` to `dodoes:`): 5 colon definitions,
+`$4C58`-`$4CDD`, 134 bytes, identical. All other pieces still
+identical, and `vicetest.py` (`prim`) too.
+
+- Added to `meta.fs`, both for use between definitions:
+  `>code-address` (reads a code field back from the buffer) and
+  `does>-dummy` (a header whose code field is `:dodoes`; that address
+  becomes `dodoes:`).
+- `doer?` was wrong for `:dovalue` and `:dofield`. They have addresses,
+  but are `DOES>` parts in `comp.fs`, and `cross.fs` answers false for
+  them. `meta.fs` now names these two and does the same.
+- Compiler: 9162 bytes; 10370 left in VICE with the whole symbol
+  table.
+
 #### Next step
 
-**`getdoers.fs`** (`docon:` to `dodoes:`), then `c64dos.fs` and
-`pass.fs`; then stage 4. For each: add it to `PIECES` in `test.py`
+**`c64dos.fs`**, then `pass.fs`; then stage 4. For each: add it to `PIECES` in `test.py`
 (range from `selfhost/out/symbols.txt`) and run that piece. From a
 look at the sources, not yet tried:
 
-- `getdoers.fs` runs target words between definitions:
-  `does>-dummy (does-dummy)` makes a word with a `DOES>` part, and
-  `' (does-dummy) >code-address AConstant dodoes:` reads its code
-  field. The compiler has to supply both.
+- `c64dos.fs` runs from `create dos-buf` (its first definition) to
+  `: dos` (its last). A word scan found nothing `meta.fs` obviously
+  lacks, so it may need only the `PIECES` line. It starts with
+  `decimal`, so it is not a `STARTS_HEX` piece.
 - `pass.fs` runs host code (`UNLOCK`, `split-threads`) that stores
   into the finished image: the chain heads, `normal-dp`, `Last`. The
   compiler has to do that work itself rather than compile the file as
