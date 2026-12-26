@@ -272,14 +272,31 @@ definitions, `$3974`-`$42BB`, 2376 bytes, identical. Not run in VICE.
   dictionary reaches up to where it begins. The next growth of the
   compiler may need another saving.
 
+#### `cond.fs` (done 2026-12-25)
+
+New piece `cond` (`cbr.fs`, `cloop.fs`; `cond.fs` itself only includes
+them): 32 colon definitions, `?struc` to `?EXIT`, `$439C`-`$46A5`,
+778 bytes, identical. Not run in VICE. Compile time 7.3 s.
+
+`meta.fs` needed no change: `POSTPONE`, `' ... Alias` of an immediate
+word (a deferred word holding its address, as in the image) and
+`[ ... [IF] ... ]` inside a definition already worked. These files
+define `LEAVE` but do not use it, so the compiler still has no `LEAVE`.
+
 #### Next step
 
-**`cond.fs`** (with `cbr.fs`, `cloop.fs`), the next words in the
-image. They are immediate words that build branches, so expect uses of
-`POSTPONE` and `[COMPILE]`, and `LEAVE`.
+**`saccept.fs`** (`echo`, `accept`), which is before `cond.fs` in the
+image, then `quotes.fs`. For each: add it to `PIECES` in `test.py`
+(range from `selfhost/out/symbols.txt`) and run that piece. From a
+look at the sources, not yet tried:
 
-Still to come after those: `saccept.fs`, `quotes.fs`, `getdoers.fs`,
-`c64dos.fs`, `pass.fs`; then stage 4.
+- `saccept.fs` starts with `require ./io.fs` and `Variable echo`.
+- `quotes.fs` has hex numbers, so it likely needs `STARTS_HEX`. It
+  redefines `abort" S" ." [compile]`, which `meta.fs` also handles
+  itself while compiling, and uses `comp'` and `c,` tables.
+
+Still to come after those: `getdoers.fs`, `c64dos.fs`, `pass.fs`;
+then stage 4.
 
 C64 RAM budget for a build, against about 29.5 KB free after boot:
 symbol table 9 KB (14 bytes a word), compiler 9 KB, `asm` 2-3 KB,

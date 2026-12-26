@@ -30,6 +30,8 @@ PIECES = {
     "c64io": (["kernel-ec/c64io.fs"], "ascii>petscii", "require"),
     "int": (["kernel-ec/int.fs"], "tib", "boot"),
     "comp": (["kernel-ec/comp.fs"], "allot", "marker"),
+    # cond.fs only includes these two.
+    "cond": (["kernel-ec/cbr.fs", "kernel-ec/cloop.fs"], "?struc", "?exit"),
 }
 # Pieces that rely on the number base an earlier file left
 # (vars.fs: hex), as they do when the whole kernel is built.
@@ -109,7 +111,7 @@ def compare(syms, start, want, got):
     at = next((i for i, (a, b) in enumerate(zip(want, got)) if a != b),
               min(len(want), len(got)))
     addr = start + at
-    near = max((a, n) for a, k, n in syms if k == "word" and a <= addr)[1]
+    near = max((a, n) for a, k, n in syms if k != "doer" and a <= addr)[1]
     return (f"DIFFER at ${addr:04x} (in or after {near}): "
             f"want {want[at:at + 8].hex(' ')}, got {got[at:at + 8].hex(' ')};"
             f" {len(want)} bytes wanted, {len(got)} built")
