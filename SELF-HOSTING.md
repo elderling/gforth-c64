@@ -1,0 +1,181 @@
+# Self-hosting plan (started 2026-12-25, branch `self-hosting`)
+
+**Self-hosting** here means: the C64 builds `kernl-6502.fi` from the
+kernel sources, and the result can boot and do it again.
+
+The host does this with a **metacompiler** (`cross.fs`): a Forth that
+compiles into a separate memory image (the **target**) instead of its
+own dictionary. We need a small one that runs on the C64.
+
+The finished build assumes an REU and a second disk or larger drive.
+The kernel itself must still boot on a stock C64 + 1541.
+
+## Approach: test one piece at a time
+
+The host build supplies both the inputs and the expected output of each
+piece (**sub-artifacts**). The C64 code for a piece can then be tested in
+the simulator without the pieces before it being finished.
+
+```
+host build (cross.fs)
+   |-- symbol list: name, address, kind ----> input  --+
+   |                                                   |
+   |                        piece of source ---------> C64 compiler
+   |                                                   (in mos-sim)
+   |                                                   |
+   +-- bytes for one range -----------------> compare <+
+                                              (first differing address)
+```
+
+```mermaid
+flowchart LR
+  H[Host build] -->|symbol list| C[C64 compiler in mos-sim]
+  S[Piece of source] --> C
+  H -->|expected bytes| X{Compare}
+  C -->|compiled bytes| X
+  X --> R[First differing address]
+```
+
+**The yardstick is byte identity** with the host image. It holds the
+compiler to account, not the kernel: to improve the kernel, change it
+on the host and the expected bytes change with it. The C64 compiler may
+be much simpler inside than `cross.fs`. Where `cross.fs` does something
+odd, fix it on the host; do not copy it, and never fake bytes.
+
+## What has to be processed (measured 2026-12-25)
+
+| Item | Size |
+|---|---|
+| Target sources (`cross.fs` not counted) | 24 files, 6000 lines, 156 KB |
+| Same, without comments and blank lines | about 100 KB |
+| Definitions in them (rough count) | about 630 |
+| Built image | 21599 bytes |
+| `cross.fs` itself (not to be ported whole) | 4667 lines, 120 KB |
+
+- The sources need about 620 of a 1541 disk's 664 blocks, so they fit
+  on a disk of their own, comments included.
+- `include` compiles about 1.8 KB in 6.5 s, so just compiling 156 KB is
+  about 9 minutes. A metacompiler does more per word, so expect longer.
+  This is an extrapolation.
+
+## Simulator limits
+
+- No REU and no file writing: a piece is compiled into ordinary RAM and
+  compared there.
+- Its RAM disk holds about 26 KB for the source, symbol list and
+  expected bytes together, so pieces stay small.
+- So words that read and write the target must be `Defer`red: a RAM
+  buffer in the simulator, the REU in the real build.
+
+## Stages
+
+Each stage ends in something tested. Stop or change course after any.
+
+### 1. Host outputs (done 2026-12-25)
+
+- Two builds give identical images (21599 bytes).
+- `python3 selfhost/host.py` writes `selfhost/out/symbols.txt`
+  ("address kind name", 615 symbols: 548 words, 56 immediate words, 11
+  doer routines). It rebuilds and stops if the image differs from
+  `kernl-6502.fi`.
+- `python3 selfhost/host.py range FIRST LAST` also writes the bytes of
+  those definitions, header to header (`range.bin`, `range.txt`).
+- Neither `cross.fs` nor `main.fs` changed: `selfhost/symbols.fs` reads
+  the symbol list after the build, and ranges are cut from the image by
+  address.
+- Not in the list: host-only words such as `[IF]`, and *how* an
+  immediate word behaves while compiling. The C64 compiler has to
+  supply that itself.
+- Some names share an address (second names, such as `ENDIF`).
+
+### 2. MVP: ten colon definitions
+
+Compile about ten consecutive colon definitions from `kernel/prim.fs`
+in the simulator and match the host bytes. It needs headers
+(`word-threads` chains), symbol lookup, `:` and `;`, literals and some
+control flow. The symbol list comes from a finished build, so forward
+references can wait. It needs no REU, assembler or disk writing.
+
+It is not useful by itself. It measures the two big risks: **compiler
+size** and **time per definition**. Write both down, and decide from
+them whether to continue.
+
+### 3. The rest of the compiler
+
+One feature group at a time, each tested on a piece that uses it:
+
+- all of `kernel/prim.fs`: strings, control structures and other
+  immediate words (each needs a version that runs while building)
+- defining words: `Variable Constant Value Defer User Alias Create`,
+  the `A...` forms, `field`, `DOES>`, `interpret/compile:`
+- `[IF]` and `has?` with the flags from `mach.fs`
+- forward references, with our own symbol table instead of the host's
+  list
+
+Known traps: `Alias` means a deferred word in `cross.fs` (`GOALS.md`),
+and cross cannot run its own `Create ... DOES>` words at build time.
+
+### 4. Primitives (`arch/6502/prim.fs`)
+
+- Point the assembler (`include asm`) at the target.
+- Supply what `prim.fs` uses and `asm` lacks: **labels** (`1 $`,
+  `label`) and macros. Either add labels as a build-only file, or
+  rewrite `prim.fs` on the host with `IF,`/`UNTIL,`.
+- Independent of stage 3 because of the sub-artifacts, so it can be
+  taken earlier.
+
+### 5. Target memory and disk (VICE only)
+
+- The `Defer`red target words over the REU.
+- Save the image as a `.prg`. `BSAVE` only saves C64 RAM, so this needs
+  a buffered write.
+- **Done when:** the host image goes into the REU, out to disk, and is
+  identical.
+
+### 6. The whole kernel
+
+- A C64 load file replaces `main.fs`. It is a flat list, because
+  `include` nests only 3 deep.
+- File by file in include order: `vars`, `basics`, `int`, `comp`, and
+  so on.
+- **Done when:** the whole image is identical.
+
+### 7. Fixed point
+
+- Boot the C64-built image, rebuild from it, and get the same bytes.
+- Change a kernel source on the C64 (edit with Fed), rebuild and boot.
+
+### 8. Speed (only as measured)
+
+Saved compiler dictionary (`GOALS.md`), code versions of the hottest
+words, then fast IEC, which needs real hardware.
+
+## Main risks
+
+| Risk | Found in | If it happens |
+|---|---|---|
+| Compiler and symbol table do not fit | 2, 3 | symbol table in the REU (slower), or overlays |
+| Build takes too long | 2 | speed work moves earlier |
+| `prim.fs` assembly syntax is costly to support | 4 | simplify `prim.fs` on the host |
+| Image depends on host behaviour that is hard to copy | 2-6 | change the source or `cross.fs` so both agree |
+
+The symbol table is likely the largest RAM cost: perhaps 8 KB for 630
+names (an estimate).
+
+## Open question
+
+May the kernel sources be simplified for the C64's sake, for example by
+removing `[IF]` branches this build never takes (about 150 `[IF]`
+uses)? The host image must not change, so each change is easy to check.
+It shrinks the compiler and the source disk, but moves further from
+upstream.
+
+## Not being pursued: `savesystem`
+
+`savesystem` is Gforth's word for saving the running system as a new
+bootable image. It would let words added on the C64 become part of the
+kernel, for far less work than a metacompiler, but it cannot change
+words that are already there, so it is not self-hosting.
+
+**Do not explore it further unless it becomes a definite need**
+(user, 2026-12-25).

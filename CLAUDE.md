@@ -151,9 +151,12 @@ the image. Test a KERNAL primitive's effect, not only its `ior`
 it whole**; search it. Its closing summary (error -14, zero page at `$58` and
 up, stack at `$BC`) is out of date.
 - `GOALS.md`: long-term goals (self-hosting, REU, fast IEC, overlays)
+- `SELF-HOSTING.md`: staged self-hosting plan; work is on branch `self-hosting`
+- `selfhost/`: `host.py` (symbol list and byte ranges from the host build, into `selfhost/out/`), `symbols.fs` (reads `cross.fs`'s list)
+- Never `make -n -B` (or `-n -W`) in the tree: make still remakes its Makefile, rewriting `configure` and `aclocal.m4`, and the build then fails
 - `arch/6502/asm.fs`: 17 KB host-style 6502 assembler (disassembler tables only, no disassembler code) (uses `asm/numref.fs`, `require`, `X c@`); included via `asm-include` in `mach.fs`; not yet C64-loadable
 - `kernel-ec/asm.fs` (`code end-code next,`, `include asm`), `disasm.fs` (`include disasm`); both `require opcodes`, the shared mnemonic words, which are in their own word list `asm-list`
-- Trying a `cross.fs` change on a copy: it also needs `kernl64l.fi`, the untracked build files and an empty `doc/`; run the `./preforth` line from `make -n -W kernel-ec/vars.fs kernl-6502.fi`
+- Trying a `cross.fs` change on a copy: it also needs `kernl64l.fi`, the untracked build files and an empty `doc/`; run the `./preforth` line shown in `selfhost/host.py`
 - `kernel-ec/file.fs` (disk File words, `include file`); kernel file words are in `c64io.fs`
 - `kernel-ec/facility.fs` (`AT-XY KEY? MS`, `include facility`; VICE-only tests)
 - `kernel-ec/reu.fs` (`reu-stash reu-fetch reu-swap reu-banks`, `include reu`); `REU` in `loadtest.py` gives a case its VICE REU size
