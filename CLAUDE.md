@@ -90,9 +90,9 @@ without a written review. Stack checks, `1 0 /` and `LEAVE` outside a
 loop are **intentional tradeoffs**, commented at the code; do not reopen
 them. A library that points a built-in deferred word at itself must
 undo it in `(forget)` (see the end of `ramfs.fs`).
-**Next**: area 6 (end of `KERNEL-MAP.md`), base image or disk. `environ`
-was discussed: about 580 bytes, keeping it built in was recommended, the
-user has not said. `c64dos` is not yet discussed. A written review is
+Area 6 is closed: `environ` stays built in, `c64dos` needs no further
+discussion now. The kernel review is finished.
+A written review is
 `kernel-review/NN-<area>.md` in the shape of
 `01-startup-interpreter.md` (the five steps in `GOALS.md`, ASCII plus
 Mermaid). No Mermaid renderer: syntax is unchecked. Blocks are backlog.

@@ -143,4 +143,5 @@ places where a lower file calls a higher one without naming it.
 5. C64 layer (`c64io`, `c64dos`, `softuart`, `c64file`): checked off
    2026-12-25 without a written review; the user learned it while we
    built it
-6. The leaves (`c64dos`, `environ`): base image or disk
+6. The leaves (`c64dos`, `environ`): base image or disk. Closed
+   2026-12-25: `environ` stays built in; `c64dos` not revisited

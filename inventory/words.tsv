@@ -153,7 +153,7 @@ DROP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs ans-report.fs
 DU<	DOUBLE-EXT	Medium	no	kernel-ec/double.fs		100	Loaded from disk: include double.
 DUMP	TOOLS	Medium	no	kernel-ec/tools.fs	differs (interface not checked)	100	Loaded from disk: include tools. 8 bytes a line for 40 columns; non-ASCII bytes print as dots.
 DUP	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
-EDITOR	TOOLS-EXT	Medium	no				
+EDITOR	TOOLS-EXT	NA	no				Left out on purpose (2026-12-25): only selects a word list of editor commands; editing is done by Fed, a program
 EKEY	FACILITY-EXT	Low	no	ekey.fs			
 EKEY>CHAR	FACILITY-EXT	Low	no	ekey.fs			
 EKEY>FKEY	FACILITY-EXT	Low	no	ekey.fs			
@@ -207,8 +207,8 @@ FEXP	FLOAT-EXT	Low	no
 FEXPM1	FLOAT-EXT	Low	no				
 FFIELD:	FLOAT-EXT	Low	no	struct0x.fs			
 FIELD:	FACILITY-EXT	Medium	no	kernel-ec/structure.fs		100	Loaded from disk: include structure. Starts at an even offset (ALIGNED rounds up).
-FILE-POSITION	FILE	Medium	no				Not yet: needs more than sequential files (no read-only version wanted). REL files might do it (untested).
-FILE-SIZE	FILE	Medium	no				Not yet: needs more than sequential files (no read-only version wanted). REL files might do it (untested).
+FILE-POSITION	FILE	Low	no				Not yet: needs more than sequential files (no read-only version wanted). REL files might do it (untested). Someday-maybe (2026-12-25): inconvenient on Commodore drives
+FILE-SIZE	FILE	Low	no				Not yet: needs more than sequential files (no read-only version wanted). REL files might do it (untested). Someday-maybe (2026-12-25): inconvenient on Commodore drives
 FILE-STATUS	FILE-EXT	Medium	no	kernel-ec/file.fs kernel-ec/ramfs.fs		100	Loaded from disk: include file. x is always 0. With include ramdisk, also works on r: names (RAM disk in the REU).
 FILL	CORE	High	yes	kernel/prim.fs			
 FIND	CORE SEARCH	High	yes	kernel-ec/int.fs unused.fs			Searches one of 16 hashed threads (2026-12-24). Follows the search order after include order.
@@ -220,12 +220,12 @@ FLOATS	FLOAT	Low	no	cross.fs
 FLOG	FLOAT-EXT	Low	no				
 FLOOR	FLOAT	Low	no				
 FLUSH	BLOCK	Low	no	blocks.fs			
-FLUSH-FILE	FILE-EXT	Medium	no				Not yet: not possible with sequential files. REL files unexamined.
+FLUSH-FILE	FILE-EXT	Low	no				Not yet: not possible with sequential files. REL files unexamined. Someday-maybe (2026-12-25): inconvenient on Commodore drives
 FM/MOD	CORE	High	yes	kernel/prim.fs			
 FMAX	FLOAT	Low	no				
 FMIN	FLOAT	Low	no				
 FNEGATE	FLOAT	Low	no				
-FORGET	TOOLS-EXT	Medium	no				
+FORGET	TOOLS-EXT	NA	no				Left out on purpose (2026-12-25): obsolescent in Forth 2012; MARKER does the job; self-hosting does not need it
 FORTH	SEARCH-EXT	Low	no	kernel-ec/order.fs search.fs		100	Loaded from disk: include order.
 FORTH-WORDLIST	SEARCH	Medium	yes	kernel-ec/int.fs search.fs			
 FOVER	FLOAT	Low	no				
@@ -325,7 +325,7 @@ PRECISION	FLOAT-EXT	Low	no	float.fs
 PREVIOUS	SEARCH-EXT	Low	no	kernel-ec/order.fs search.fs		100	Loaded from disk: include order.
 QUIT	CORE	High	yes	kernel-ec/int.fs kernel/int.fs		90	Inside EVALUATE/INCLUDE it is -56 THROW: a user CATCH can stop it and the data stack is not kept. loadtest quit*
 R/O	FILE	Medium	yes	arch/6502/c64file.fs kernel/files.fs			
-R/W	FILE	Medium	no	kernel/files.fs			Not yet: sequential files cannot read and write at once. 1541 relative (REL) files might (untested); so could an REU file system.
+R/W	FILE	Low	no	kernel/files.fs			Not yet: sequential files cannot read and write at once. 1541 relative (REL) files might (untested); so could an REU file system. Someday-maybe (2026-12-25): inconvenient on Commodore drives
 R>	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs gray.fs			
 R@	CORE	High	yes	arch/6502/prim.fs			code, jumps to i
 READ-FILE	FILE	Medium	no	kernel-ec/file.fs kernel-ec/ramfs.fs		100	Loaded from disk: include file. With include ramdisk, also works on r: names (RAM disk in the REU).
@@ -335,12 +335,12 @@ REFILL	BLOCK-EXT CORE-EXT FILE-EXT	High	yes	kernel-ec/int.fs kernel-ec/c64io.fs	
 RENAME-FILE	FILE-EXT	Medium	no	kernel-ec/file.fs kernel-ec/ramfs.fs		100	Loaded from disk: include file. Fails if the new name exists. Same name limits as DELETE-FILE. With include ramdisk, also works on r: names (RAM disk in the REU).
 REPEAT	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
 REPLACES	STRING-EXT	Medium	no	kernel-ec/substitute.fs substitute.fs		100	Loaded from disk: include substitute. Makes a word %%name; names 1-29 chars, no spaces or %; text to 255 chars; -79 THROW otherwise. A longer replacement text leaves the old space used.
-REPOSITION-FILE	FILE	Medium	no				Not yet: needs more than sequential files (no read-only version wanted). REL files might do it (untested).
+REPOSITION-FILE	FILE	Low	no				Not yet: needs more than sequential files (no read-only version wanted). REL files might do it (untested). Someday-maybe (2026-12-25): inconvenient on Commodore drives
 REPRESENT	FLOAT	Low	no				
 REQUIRE	FILE-EXT	Low	yes	kernel-ec/c64io.fs		100	Built in 2026-12-25. INCLUDED records each name in the dictionary (kernel-ec/comp.fs); MARKER forgets them. Names match exactly. Sim passed.
 REQUIRED	FILE-EXT	Low	yes	kernel-ec/c64io.fs		100	Built in 2026-12-25. INCLUDED records each name in the dictionary (kernel-ec/comp.fs); MARKER forgets them. Names match exactly. Sim passed.
 RESIZE	MEMORY	Low	no				
-RESIZE-FILE	FILE	Medium	no				Not yet: not possible with sequential files. REL files unexamined.
+RESIZE-FILE	FILE	Low	no				Not yet: not possible with sequential files. REL files unexamined. Someday-maybe (2026-12-25): inconvenient on Commodore drives
 RESTORE-INPUT	CORE-EXT	Low	no	kernel/input.fs cross.fs		0	Needs saved file positions (REPOSITION-FILE) to work across lines; a one-line version was rejected as not useful.
 ROLL	CORE-EXT	High	yes	kernel-ec/basics.fs kernel/basics.fs			
 ROT	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
@@ -379,7 +379,7 @@ S\"	CORE-EXT FILE-EXT	High	yes	kernel-ec/quotes.fs		100	Own version. Two 128-byt
 THEN	CORE	High	yes	kernel-ec/cbr.fs kernel-ec/cbrpi.fs kernel/cond.fs	differs (interface not checked)		
 THROW	EXCEPTION	Medium	yes	kernel-ec/basics.fs kernel/basics.fs		100	Fixed 2026-12-23: THROW left an extra cell (the xt slot) on the data stack.
 THRU	BLOCK-EXT	Low	no	blocks.fs			
-TIME&DATE	FACILITY-EXT	Medium	no	stuff.fs			
+TIME&DATE	FACILITY-EXT	NA	no	stuff.fs			Left out on purpose (2026-12-25): a stock C64 clock keeps no date and is lost at power-off
 TO	CORE-EXT	High	yes	kernel-ec/comp.fs kernel-ec/int.fs locals.fs			
 TRAVERSE-WORDLIST	TOOLS-EXT	Medium	no	kernel-ec/nametools.fs	differs (interface not checked)	100	Loaded from disk: include nametools. Visits thread by thread; same-named words newest first. Sim tested 2026-12-24.
 TRUE	CORE-EXT	High	yes	kernel-ec/vars.fs gray.fs kernel/vars.fs			

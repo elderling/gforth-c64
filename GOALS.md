@@ -88,6 +88,13 @@ Still unused: the RAM under I/O and the KERNAL (`$D000`-`$FFFF`).
 
 Not scheduled. Re-assess before doing or dropping.
 
+### File positioning (moved here 2026-12-25)
+
+`FILE-POSITION FILE-SIZE REPOSITION-FILE RESIZE-FILE FLUSH-FILE R/W`
+are really inconvenient on Commodore drives. Sequential files cannot
+do them; what was considered (`REL` files, an REU file system) is in
+"File: state at 2026-12-22" below.
+
 ### More than 3 nested or open files (added 2026-12-25)
 
 A 1541 holds 3 sequential files open. That limits `include` nesting
@@ -137,8 +144,8 @@ unordered.
 1. **Kernel review** (section at the end). Done: the map
    (`KERNEL-MAP.md`) and area 1, start-up and the interpreter
    (`kernel-review/`); areas 3 (errors), 2 (compiler) and 4 (colon words).
-   Area 4's oddities are settled (2026-12-25). Area 5 (C64
-   layer) is checked off without a review. Left: area 6.
+   Area 4's oddities are settled (2026-12-25). Areas 5 and 6
+   closed without a review (2026-12-25): the review is finished.
 
 `ASSEMBLER` is done (2026-12-25): the mnemonics have their own
 word list (`asm-list`, `opcodes.fs`), `include asm` loads
@@ -176,8 +183,15 @@ steps 1 to 4 are done, including `;CODE` ("Assembler words"
 below). Also open, unordered: the saved dictionary (section above;
 proposed, sketch first) and overlays.
 
-Also waiting, not yet ordered: file positioning,
-`FORGET`, `TIME&DATE`. Backburner until text editing is optimized:
+File positioning is someday-maybe.
+
+Left out on purpose (2026-12-25), not waiting:
+- `FORGET`: obsolescent in Forth 2012; `MARKER` does the job, and
+  self-hosting does not need it.
+- `TIME&DATE`: a stock C64's clock keeps no date and loses the time
+  at power-off.
+- `EDITOR`: only selects a word list of editor commands. Editing is
+  done by Fed (`../Fed/fed64.fs`), which is a program. Backburner until text editing is optimized:
 `EKEY` and the `K-` constants, `EMIT?` (now Low).
 
 Speed candidates: see "Potential 6502 machine code optimizations".
