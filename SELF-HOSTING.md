@@ -391,6 +391,13 @@ needed nothing of their own either.
 
 For `getdoers.fs`: it has a `test.py` piece (ends at `dodoes:`). In
 `build_kernel` the piece that gives `end` becomes `"getdoers"`.
+`meta.fs` already has its host-only words (`doer?`, false, and
+`does>-dummy`), and it `require`s nothing.
+
+After it, `c64io.fs`: the piece is `"c64io"`, and the `RESET` part of
+`unfinished_int` goes. It defines its own `require` and `required`,
+the names `load.fs` uses between definitions; not yet tried in one
+session. No line in the remaining files is over 128 characters.
 
 Still to settle for the later files:
 
