@@ -218,6 +218,19 @@ def user_cells(image, syms):
         for n in ("normal-dp", "Last")}
 
 
+def unfinished_int(syms, start, want):
+    """Change want (bytes from start, int.fs included) to what a
+    build holds before the files after int.fs."""
+    for name, action in RESET["int"].items():
+        word, xt = (next(a for a, _, n in syms if n == w)
+                    for w in (name, action))
+        want[word + 2 - start:word + 4 - start] = xt.to_bytes(2, "little")
+    # The 16 chain heads of forth-wordlist describe the finished
+    # dictionary; cross.fs fills them in when the build is done.
+    at = next(a for a, _, n in syms if n == "forth-wordlist") + 2 - start
+    want[at:at + 32] = bytes(32)
+
+
 def expected(image, syms, name):
     """(start, end, bytes) a piece should compile to."""
     start, end = piece_range(image, syms, name)
@@ -232,15 +245,8 @@ def expected(image, syms, name):
     if name == "code":
         a, b = (at - start for at in BOOT_CELLS)
         want[a:b] = bytes(b - a)
-    for name_, action in RESET.get(name, {}).items():
-        word, xt = (next(a for a, _, n in syms if n == w)
-                    for w in (name_, action))
-        want[word + 2 - start:word + 4 - start] = xt.to_bytes(2, "little")
     if name == "int":
-        # The 16 chain heads of forth-wordlist describe the finished
-        # dictionary; cross.fs fills them in when the build is done.
-        at = next(a for a, _, n in syms if n == "forth-wordlist") + 2 - start
-        want[at:at + 32] = bytes(32)
+        unfinished_int(syms, start, want)
     if "--break" in sys.argv:
         want[len(want) // 2] ^= 1
     return start, end, bytes(want)

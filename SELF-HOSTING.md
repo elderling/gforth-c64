@@ -342,14 +342,14 @@ Compiler: 9362 bytes; 10170 left in VICE with the whole symbol table
 
 #### Next step
 
-**Stage 6, the whole kernel** (below). Three chunks are done; next is
-to add `int.fs` to `selfhost/load.fs`.
+**Stage 6, the whole kernel** (below). Four chunks are done; next is
+to add `comp.fs` to `selfhost/load.fs`.
 
 **Done (2026-12-26):** `python3 selfhost/vicetest.py kernel` (the
 test formerly named `primfs`) compiles `arch/6502/prim.fs` with all
-it includes, then `vars`, `basics`, `strcomp`, `io`, `nio`, `errore`
-and `version`, in one VICE session, into the REU: `$07FF`-`$2AB1`,
-168 colon definitions, 8883 bytes, identical.
+it includes, then `vars`, `basics`, `strcomp`, `io`, `nio`, `errore`,
+`version` and `int`, in one VICE session, into the REU:
+`$07FF`-`$377B`, 233 colon definitions, 12157 bytes, identical.
 
 - `load.fs` adds `include`, `require`, `undef-words` and `all-words`
   for use between definitions. The sources are read unchanged, so
@@ -363,23 +363,22 @@ and `version`, in one VICE session, into the REU: `$07FF`-`$2AB1`,
   `[THEN]` was added (same host image).
 - `require` in `load.fs` shortens the two names too long for the disk
   (`disk-name`): `../compat/strcomp.fs` and `kernel/version.fs`.
-- 9682 bytes free before compiling, 6272 after. The image is 21095
-  bytes; if the rest costs dictionary at the same rate, about 1600
-  bytes would be left at the end (an extrapolation, and a small
-  margin).
-- Compile 443 s, disk included; symbol table 114 s.
+- 9774 bytes free before compiling, 5574 after. The image is 21095
+  bytes; if the rest costs dictionary at the same rate as so far,
+  about 2500 bytes would be left at the end (an extrapolation).
+- Compile 537 s, disk included; symbol table 112 s.
 
 The rest of the image, in order (from the `require`s; `kernel.fs`,
-`cond.fs` and `main.fs` themselves are not compiled): `int`, `comp`,
+`cond.fs` and `main.fs` themselves are not compiled): `comp`,
 `saccept`, `cbr`, `cloop`, `doers`, `quotes`, `environ`, `getdoers`,
-`c64io`, `c64dos`, then `tfinish`. `int.fs` loads the earlier ones
-with `require`, which skips a file only if it was loaded under that
-same name. `kernel-ec/doers.fs` is in no `test.py` piece; it may add
-no bytes.
+`c64io`, `c64dos`, then `tfinish`. `require` skips a file only if it
+was loaded under that same name. `kernel-ec/doers.fs` is in no
+`test.py` piece; it may add no bytes.
 
-For `int.fs`, the expected bytes in `vicetest.py` need what `test.py`
-does for piece `int` until the later files are in: zero chain heads
-in `forth-wordlist`, and the `RESET` actions of two deferred words.
+Until the later files are in, the expected bytes in `vicetest.py`
+have zeros for the chain heads of `forth-wordlist` and the values
+`int.fs` gave two deferred words (`unfinished_int` in `test.py`).
+`comp.fs` may need the same kind of thing.
 
 Still to settle for the later files:
 
