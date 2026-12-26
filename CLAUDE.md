@@ -83,13 +83,13 @@ BASIC's other zero page use is ignored.
 ## Status
 
 **Current work (2026-12-26): self-hosting, on branch `self-hosting`.** Start
-at "Next step" in `SELF-HOSTING.md` (stage 6 started: `selfhost/load.fs` builds `prim.fs` in one session, `vicetest.py primfs`, SAME; `vars.fs` onwards next).
+at "Next step" in `SELF-HOSTING.md` (stage 6: `selfhost/load.fs` builds `prim.fs`, `vars.fs`, `basics.fs` in one session, `vicetest.py kernel` (about 1 minute), SAME; `strcomp.fs`, `io.fs` onwards next).
 `selfhost/metaasm.fs` is the `Code` layer; load `tram.fs` (sim) or `treu.fs` (REU) before `meta.fs`.
 `python3 selfhost/test.py` (simulator, a few minutes) must report SAME for
 every piece; name pieces to run fewer (`code code2 softuart c64file prim vars environ strio c64io int comp cond saccept quotes getdoers c64dos pass`).
 An unknown word between definitions stops the build: the C64 words allowed
 there are listed at the end of `ttop` in `meta.fs`; add only as sources need. After changing `meta.fs`, also run
-`vicetest.py` (VICE, about 25 minutes; name `image primfs code prim` to run fewer). New piece: add to `PIECES` in `test.py`. On DIFFER, decode that
+`vicetest.py` (VICE, about 25 minutes; name `image kernel code prim` to run fewer). New piece: add to `PIECES` in `test.py`. On DIFFER, decode that
 word's cells in `selfhost/out/kernl.fi` (offset address - `$7FF`) against
 `selfhost/out/symbols.txt` to see what `cross.fs` compiled, before reading `cross.fs`.
 The sim RAM disk is nearly full for `prim` (the dictionary reaches up to it).

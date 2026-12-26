@@ -342,43 +342,51 @@ Compiler: 9362 bytes; 10170 left in VICE with the whole symbol table
 
 #### Next step
 
-**Stage 6, the whole kernel** (below). The first chunk is done; next
-is to add the files that follow to `selfhost/load.fs`, starting with
-`vars.fs` and `basics.fs`.
+**Stage 6, the whole kernel** (below). Two chunks are done; next is
+to add `compat/strcomp.fs`, `io`, `nio`, `errore` and
+`kernel/version.fs` to `selfhost/load.fs`.
 
-**First chunk, done (2026-12-26):** `python3 selfhost/vicetest.py
-primfs` compiles `arch/6502/prim.fs` and all it includes in one VICE
-session, into the REU: `$07FF`-`$2113`, 104 colon definitions, 6421
-bytes, identical.
+**Done (2026-12-26):** `python3 selfhost/vicetest.py kernel` (the
+test formerly named `primfs`) compiles `arch/6502/prim.fs` with all
+it includes, then `vars.fs` and `basics.fs`, in one VICE session, into
+the REU: `$07FF`-`$271B`, 136 colon definitions, 7965 bytes, identical.
 
 - `load.fs` adds `include`, `require`, `undef-words` and `all-words`
   for use between definitions. The sources are read unchanged, so
   nothing is spliced or carried over by hand.
+- `load.fs` runs the file list itself, not `compile-file` per file, so
+  the number base carries from file to file.
+- `load.fs` also defines `cell`: `kernel/prim.fs` uses `[ cell ]`
+  before `vars.fs` defines it.
 - `kernel/doers.fs` never closed its `has? compiler 0=` block. The
   host stops quietly at the end of the file; `meta.fs` does not. The
   `[THEN]` was added (same host image).
-- 9838 bytes free before compiling, 7710 after. At that rate the whole
-  kernel fits (an extrapolation).
-- Compile 334 s, disk included; symbol table 116 s. At that rate the
-  whole image is about 18 minutes (an extrapolation).
+- 9874 bytes free before compiling, 6718 after. The image is 21095
+  bytes, so at that rate about 1500 bytes would be left at the end (an
+  extrapolation, and a small margin).
+- Compile 401 s, disk included; symbol table 115 s.
 
 The rest of the image, in order (from the `require`s; `kernel.fs`,
-`cond.fs` and `main.fs` themselves are not compiled): `vars`,
-`basics`, `compat/strcomp.fs`, `io`, `nio`, `errore`,
-`kernel/version.fs`, `int`, `comp`, `saccept`, `cbr`, `cloop`,
-`doers`, `quotes`, `environ`, `getdoers`, `c64io`, `c64dos`, then
-`tfinish`. `int.fs` and `io.fs` load the earlier ones with `require`,
-which skips a file only if it was loaded under that same name.
-`kernel-ec/doers.fs` is in no `test.py` piece; it may add no bytes.
+`cond.fs` and `main.fs` themselves are not compiled):
+`compat/strcomp.fs`, `io`, `nio`, `errore`, `kernel/version.fs`, `int`,
+`comp`, `saccept`, `cbr`, `cloop`, `doers`, `quotes`, `environ`,
+`getdoers`, `c64io`, `c64dos`, then `tfinish`. `int.fs` and `io.fs`
+load the earlier ones with `require`, which skips a file only if it was
+loaded under that same name. `kernel-ec/doers.fs` is in no `test.py`
+piece; it may add no bytes.
 
 Still to settle for the later files:
 
-- `compile-file` restores the number base, and some files rely on the
-  one an earlier file left (`strio`, `comp`, `quotes`). The list has
-  to keep the base from file to file.
 - A file name on disk is at most 16 characters, so `kernel-ec/...`
   names need shorter ones in the list. So does
   `require ../compat/strcomp.fs` in `io.fs` (20 characters).
+- Only 3 source files can be open at once.
+- A constant defined inside the range being built is left out of the
+  host's symbol list. A source that uses one inside `[ ]` before
+  defining it fails with error -13; give it a stand-in in `load.fs`,
+  as for `cell`.
+- On DIFFER, or to read an error: `vicetest.py kernel` prints the
+  failing line of each open file. It takes about a minute.
 
 What stage 6 has to carry over from the test:
 

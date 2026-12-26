@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Self-hosting on an emulated C64 (headless VICE, 1581, REU).
 
-    ./c64.sh && python3 selfhost/vicetest.py [image | piece ...]
+    ./c64.sh && python3 selfhost/vicetest.py [image | kernel | piece ...]
 
-"primfs" compiles all of prim.fs and what it includes in one
-session, from the sources as they are, with load.fs.
+"kernel" compiles the kernel in one session, from the sources as
+they are, with load.fs: as far as that file's list goes.
 "image" loads the host's image into the REU and saves it to disk
 again. A piece (a name from test.py) is compiled into the REU
 with the whole symbol table and saved to disk. Either way the
 file c1541 reads back must be the host's bytes. The default is
-image, primfs, code (machine code) and prim (colon words).
+image, kernel, code (machine code) and prim (colon words).
 
 What it adds to test.py (simulator): the real KERNAL and disk,
 and the REU as target memory (treu.fs). Times are C64 cycles,
@@ -151,26 +151,31 @@ def spoil(want):
     return bytes(want)
 
 
-# The sources "primfs" reads, under the names they are included by.
-PRIMFS = {"prim.fs": "arch/6502/prim.fs",
+# The sources "kernel" reads, under the names they are included by.
+KERNEL = {"prim.fs": "arch/6502/prim.fs",
           "./zero.fs": "arch/6502/zero.fs",
           "kernel/prim.fs": "kernel/prim.fs",
           "kernel/doers.fs": "kernel/doers.fs",
           "./softuart.fs": "arch/6502/softuart.fs",
-          "./c64file.fs": "arch/6502/c64file.fs"}
+          "./c64file.fs": "arch/6502/c64file.fs",
+          "./basics.fs": "kernel-ec/basics.fs",
+          "./vars.fs": "kernel-ec/vars.fs"}
 
 
-def build_primfs(image, syms):
-    """arch/6502/prim.fs and its includes in one session (load.fs):
-    the pieces code, code2, prim, softuart and c64file of test.py,
-    with nothing carried over by hand."""
-    start, end = host.BASE, test.piece_range(image, syms, "c64file")[1]
+def build_kernel(image, syms):
+    """The kernel in one session (load.fs): so far the pieces code,
+    code2, prim, softuart, c64file and vars of test.py, with nothing
+    carried over by hand."""
+    start, end = host.BASE, test.piece_range(image, syms, "vars")[1]
     want = bytearray(image[:end - start])
     a, b = (at - start for at in test.BOOT_CELLS)
     want[a:b] = bytes(b - a)
+    # User variables that only tfinish stores, after the last file.
+    for at in test.user_cells(image, syms).values():
+        want[at - start:at - start + 2] = bytes(2)
     table, symbols = test.symbol_source(image, syms, own=(start, end))
     files = common_files()
-    for disk_name, path in PRIMFS.items():
+    for disk_name, path in KERNEL.items():
         files[disk_name] = source(*path.split("/"))
     for name, path in (("meta", "selfhost"), ("opcodes", "kernel-ec"),
                        ("asm", "kernel-ec"), ("metaasm", "selfhost"),
@@ -189,7 +194,7 @@ def build_primfs(image, syms):
 
     differ = test.compare(syms, start, spoil(want), got)
     count = re.search(r"n (\d+)", said["count"]).group(1)
-    print(f"primfs ${start:04x}-${end - 1:04x}, {count} colon definitions: "
+    print(f"kernel ${start:04x}-${end - 1:04x}, {count} colon definitions: "
           + (differ or f"SAME {len(want)} bytes"))
     print(f"  dictionary: {len(table)} symbols, {free(said['u2'])} free "
           f"before compiling, {free(said['u3'])} after")
@@ -248,8 +253,8 @@ def main():
     image, syms = host.build()
     names = [a for a in sys.argv[1:] if not a.startswith("-")]
     failed = 0
-    whole = {"image": round_trip, "primfs": build_primfs}
-    for name in names or ["image", "primfs", "code", "prim"]:
+    whole = {"image": round_trip, "kernel": build_kernel}
+    for name in names or ["image", "kernel", "code", "prim"]:
         failed += (whole[name](image, syms) if name in whole
                    else build_piece(image, syms, name))
     return 1 if failed else 0

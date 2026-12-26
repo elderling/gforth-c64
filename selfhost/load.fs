@@ -1,7 +1,8 @@
 \ The C64 load file for the self-hosted build, in place of
 \ kernel-ec/main.fs (SELF-HOSTING.md, stage 6). Load it after
 \ meta.fs and metaasm.fs. So far it builds arch/6502/prim.fs and
-\ the files that one includes, from the start of the image.
+\ the files that one includes, then vars.fs and basics.fs, from
+\ the start of the image.
 \ Sources are unchanged, on disk under the names they are
 \ included by; prim.fs itself is "prim.fs".
 
@@ -14,10 +15,24 @@ get-current ttop set-current
 \ between these two. tcolon does that all the time.
 : undef-words ;
 : all-words ;
+\ kernel/prim.fs computes with cell inside [ ] before vars.fs
+\ defines it; cross.fs knows the target's cell size already.
+2 constant cell
 set-current
 
+\ The files in image order. require compares names, so a file is
+\ listed under the name the other sources require it by.
+: kernel-files ( -- )
+    s" prim.fs" included
+    s" ./basics.fs" included ;    \ it requires ./vars.fs first
+
+\ Not compile-file, which puts the number base back after each
+\ file: some files rely on the base an earlier one left.
 : build ( -- )
     theads 16 cells 0 fill
     $7ff set-origin
-    s" prim.fs" compile-file
+    base @ >r
+    tconsts thost ttop 3 set-order
+    ['] kernel-files catch
+    only  r> base !  throw
     talign ;                \ the next header would do this
