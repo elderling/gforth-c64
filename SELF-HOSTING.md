@@ -127,8 +127,8 @@ One feature group at a time, each tested on a piece that uses it:
 - ~~all of `kernel/prim.fs`~~ (done 2026-12-25, below)
 - ~~strings~~ (`s" ." abort"` done 2026-12-25; `C"` not yet) and the
   other immediate words
-- defining words (below; still to do: `Value`, `field`, `DOES>`,
-  `interpret/compile:`). The list: `Variable Constant Value Defer User Alias Create`,
+- defining words (below; `DOES>` done with `comp.fs`; `Value` and
+  `field` only if a later file needs them). The list: `Variable Constant Value Defer User Alias Create`,
   the `A...` forms, `field`, `DOES>`, `interpret/compile:`
 - `[IF]` and `has?` with the flags from `mach.fs`
 - forward references, with our own symbol table instead of the host's
@@ -250,22 +250,41 @@ New piece `int` (`int.fs`, `tib` to `boot`): 65 colon definitions,
 - Compile time 35 s (0.53 s a definition). Compiler: 8548 bytes;
   10984 left in VICE with the whole symbol table.
 
+#### `comp.fs` (done 2026-12-25)
+
+New piece `comp` (`comp.fs`, `allot` to `marker`): 71 colon
+definitions, `$3974`-`$42BB`, 2376 bytes, identical. Not run in VICE.
+
+- Added: `DOES>`, `:noname`, `POSTPONE` of ordinary words, `restrict`
+  and `compile-only`, compiled `IS`, `doer?`, `[ELSE] [THEN] [ENDIF]`
+  inside a definition, and `[']` of an immediate word.
+- `DOES>` compiles `lit <stub> !does ;s`, then the stub
+  (`JSR :dodoes`, a pad byte); the words for the defined word follow.
+- `doer? :dovalue` is false when asked: that routine is made later, by
+  a `DOES>`. `dovar:`, `dodoes:` and the like need nothing special:
+  they are kernel words from `getdoers.fs`.
+- Not needed after all: `Value`, `2Variable`, `interpret/compile:`
+  (their branches are off or gone in this build).
+- Compiler: 8992 bytes; 10540 left in VICE with the whole symbol
+  table (`prim`, rerun: same bytes).
+- `prim` no longer fitted the simulator's RAM disk, so `test.py` now
+  strips end-of-line comments too. The disk cannot grow: the
+  dictionary reaches up to where it begins. The next growth of the
+  compiler may need another saving.
+
 #### Next step
 
-**`comp.fs`** (`allot` to `marker`): `DOES>`, `Value`, `2Variable`,
-`:noname`, `POSTPONE` of ordinary words, `compile-only`/`restrict`,
-`interpret/compile:`, compiled `IS`/`TO`. It is 20 KB (8 KB
-stripped), about `int.fs`'s size, which still fitted the simulator's
-26 KB RAM disk.
+**`cond.fs`** (with `cbr.fs`, `cloop.fs`), the next words in the
+image. They are immediate words that build branches, so expect uses of
+`POSTPONE` and `[COMPILE]`, and `LEAVE`.
 
-Still to come after those: `cond.fs` (with `cbr.fs`, `cloop.fs`),
-`saccept.fs`, `quotes.fs`, `getdoers.fs`, `c64dos.fs`, `pass.fs`; then
-stage 4.
+Still to come after those: `saccept.fs`, `quotes.fs`, `getdoers.fs`,
+`c64dos.fs`, `pass.fs`; then stage 4.
 
 C64 RAM budget for a build, against about 29.5 KB free after boot:
-symbol table 9 KB (14 bytes a word), compiler up to 8 KB (a guess),
-`asm` 2-3 KB, search-order and REU libraries 2-3 KB. If short: symbol
-table in the REU, or the unused RAM at `$D000`-`$FFFF` (needs banking).
+symbol table 9 KB (14 bytes a word), compiler 9 KB, `asm` 2-3 KB,
+search-order and REU libraries 2-3 KB. If short: symbol table in the
+REU, or the unused RAM at `$D000`-`$FFFF` (needs banking).
 
 ### 4. Primitives (`arch/6502/prim.fs`)
 

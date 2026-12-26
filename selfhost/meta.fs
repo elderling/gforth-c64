@@ -2,11 +2,10 @@
 \ for a piece of the target image. See SELF-HOSTING.md; test with
 \ selfhost/test.py.
 \
-\ So far: what kernel/prim.fs, vars.fs, basics.fs, environ.fs
-\ and c64io.fs need.
+\ So far: what kernel/prim.fs, vars.fs, basics.fs, environ.fs,
+\ c64io.fs, int.fs, comp.fs and a few small files need.
 \ Anything else stops the build, except that an unknown word
-\ BETWEEN definitions runs as the C64's own. No DOES>, LEAVE,
-\ Value, C" or compiled IS.
+\ BETWEEN definitions stops it too. No LEAVE, Value or C".
 \
 \ Word lists:
 \   tsyms   target words, as constants holding their address
@@ -47,8 +46,10 @@ variable udp-at             \ target address of udp's value
 : tc, ( c -- ) 1 troom  tp @ t>h c!  1 tp +! ;
 : t, ( x -- ) 2 troom  tp @ t>h !  2 tp +! ;
 
+\ The address of a word, immediate ones included (['] 2literal).
 : tsym ( c-addr u -- taddr )
-    tsyms search-wordlist 0= abort" not a target word" execute ;
+    2dup tsyms search-wordlist if nip nip execute exit then
+    timmed search-wordlist 0= abort" not a target word" execute ;
 : tcall ( c-addr u -- ) tsym t, ;
 
 \ Is name in the image below "here"? The symbol list comes from
@@ -143,9 +144,23 @@ variable name-at            \ >in in front of the name
 : t! ( x taddr -- )
     dup torg @ - tsize u< if t>h ! exit then
     base @ >r hex  cr ." P " u. u.  r> base ! ;
-: timm-call ( "name" -- )
-    parse-name timmed search-wordlist 0= abort" not immediate"
-    execute t, ;
+\ As in cross.fs: POSTPONE of one of the image's immediate words
+\ compiles a call to it; of any other word, its address and a
+\ call to compile, . [COMPILE] takes immediate words only.
+: timmed? ( c-addr u -- flag )
+    timmed search-wordlist if execute t, true else false then ;
+: tpostpone ( "name" -- )
+    parse-name 2dup timmed? if 2drop exit then
+    tsym tliteral  s" compile," tcall ;
+: tbcompile ( "name" -- ) parse-name timmed? 0= abort" not immediate" ;
+\ The code a defining word compiles for DOES>: give the newest
+\ word the stub that follows, and return. The stub is JSR
+\ :dodoes and a pad byte (arch/6502/prim.fs); the words that run
+\ for the defined word come after it, with no :docol.
+: tdoes> ( -- )
+    tp @ 8 + tliteral  s" !does" tcall  s" ;s" tcall
+    $20 tc,  s" :dodoes" tsym t,  0 tc, ;
+: trestrict ( -- ) thdr @ t>h dup c@ 32 or swap c! ;
 : tis ( taddr "name" -- ) parse-name tsym 2 + t! ;
 : tdefer ( "name" -- )
     thead  s" :dodefer" tcall  s" noop" tcall ;
@@ -217,9 +232,15 @@ timm set-current
 : if ( -- orig ) s" ?branch" tcall tmark> ;
 : then ( orig -- ) tresolve ;
 : endif ( orig -- ) tresolve ;
-\ Only of immediate words so far: anything else stops.
-: postpone timm-call ;
-: [compile] timm-call ;
+: postpone tpostpone ;
+: [compile] tbcompile ;
+: does> tdoes> ;
+\ A conditional may also open or close inside a definition.
+: [else] tskip ;
+: [then] ;
+: [endif] ;
+\ Compiled IS stores into the deferred word's body.
+: is parse-name tsym 2 + tliteral  s" !" tcall ;
 : else ( orig1 -- orig2 ) s" branch" tcall tmark> swap tresolve ;
 : begin ( -- dest ) tp @ ;
 : while ( dest -- orig dest ) s" ?branch" tcall tmark> swap ;
@@ -243,6 +264,13 @@ ttop set-current
 : \- parse-name tdefined? if postpone \ then ;
 : ( postpone ( ;
 : : tcolon ;
+: :noname ( -- taddr )
+    talign  tp @ dup tself !  s" :docol" tcall  1 tcount +!  t] ;
+\ A doer the image has as code by now. One that only a later
+\ DOES> supplies (:dovalue) does not count.
+: doer? parse-name tdefined? ;
+: restrict trestrict ;
+: compile-only trestrict ;
 : ] t] ;
 : [if] 0= if tskip then ;
 : [ifundef] parse-name tdefined? if tskip then ;

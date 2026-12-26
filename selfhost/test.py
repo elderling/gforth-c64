@@ -29,10 +29,11 @@ PIECES = {
               "str=", "version-string"),
     "c64io": (["kernel-ec/c64io.fs"], "ascii>petscii", "require"),
     "int": (["kernel-ec/int.fs"], "tib", "boot"),
+    "comp": (["kernel-ec/comp.fs"], "allot", "marker"),
 }
 # Pieces that rely on the number base an earlier file left
 # (vars.fs: hex), as they do when the whole kernel is built.
-STARTS_HEX = {"strio"}
+STARTS_HEX = {"strio", "comp"}
 # Cells inside a piece whose final value a LATER kernel file stores.
 # User variables: stored by pass.fs, the last; zero until then.
 LATER = {"vars": ["normal-dp", "Last"]}
@@ -42,15 +43,18 @@ RESET = {"int": {"(unclosed)": "(paren-eol)", "(refill-file)": "noop"}}
 # Target words meta.fs itself compiles.
 OWN = [":docol", ":dovar", ":docon", ":doacon", ":douser", ":dodefer",
        "noop", '(s")', '(.")', '(abort")', "lit", ";s", "branch", "?branch", "(do)",
-       "(?do)", "(loop)", "(+loop)", "unloop"]
+       "(?do)", "(loop)", "(+loop)", "unloop",
+       ":dodoes", "!does", "compile,", "!"]
 
 
 def read(*path):
     """A source file for the RAM disk, which is small: without its
-    full-line comments, indentation and stack comments. Blank lines
-    stay: they matter."""
+    full-line comments, indentation, stack comments and most
+    end-of-line ones (a backslash, a space and a letter). Blank
+    lines stay: they matter."""
     with open(os.path.join(host.ROOT, *path), encoding="latin-1") as f:
-        return "".join(re.sub(r"(?<!:)\s\( [^)]*\)", "", line.lstrip(" \t") or "\n")
+        return "".join(re.sub(r"(?<!:)\s\( [^)]*\)|(?<![: \t])(?<!postpone)[ \t]+\\ [A-Za-z].*", "",
+                              line.lstrip(" \t") or "\n")
                        for line in f
                        if not re.match(r"\s*\\([gG]?\s|$)", line))
 
@@ -201,7 +205,8 @@ def check(image, syms, name):
     got = bytes(int(b, 16) for line in lines for b in line.split())
     count = re.search(r"COUNT (\d+)", text)
     if not count or "error" in text or "<<<" in text:
-        sys.exit(text[-1500:])
+        at = max(text.find("error"), text.find("<<<"))
+        sys.exit(text[max(at - 600, 0):at + 600] if at >= 0 else text[-1500:])
     differ = compare(syms, start, bytes(want), got)
     patches = [(int(a, 16), int(x, 16)) for a, x in
                re.findall(r"P ([0-9A-Fa-f]+) ([0-9A-Fa-f]+) ", text)]
