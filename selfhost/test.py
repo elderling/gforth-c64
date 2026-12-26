@@ -35,6 +35,7 @@ PIECES = {
     "saccept": (["kernel-ec/saccept.fs"], "echo", "accept"),
     "quotes": (["kernel-ec/quotes.fs"], "cliteral", 's\\"'),
     "getdoers": (["kernel-ec/getdoers.fs"], "docon:", "dodoes:"),
+    "c64dos": (["kernel-ec/c64dos.fs"], "dos-buf", "dos"),
 }
 # Pieces that rely on the number base an earlier file left
 # (vars.fs: hex), as they do when the whole kernel is built.

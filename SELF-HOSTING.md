@@ -312,20 +312,18 @@ identical, and `vicetest.py` (`prim`) too.
 - Compiler: 9162 bytes; 10370 left in VICE with the whole symbol
   table.
 
+#### `c64dos.fs` (done 2026-12-25)
+
+New piece `c64dos` (`dos-buf` to `dos`): 16 colon definitions,
+`$5774`-`$5C5D`, 1258 bytes, identical. Not run in VICE. Compile time
+10.8 s. `meta.fs` needed no change.
+
 #### Next step
 
-**`c64dos.fs`**, then `pass.fs`; then stage 4. For each: add it to `PIECES` in `test.py`
-(range from `selfhost/out/symbols.txt`) and run that piece. From a
-look at the sources, not yet tried:
-
-- `c64dos.fs` runs from `create dos-buf` (its first definition) to
-  `: dos` (its last). A word scan found nothing `meta.fs` obviously
-  lacks, so it may need only the `PIECES` line. It starts with
-  `decimal`, so it is not a `STARTS_HEX` piece.
-- `pass.fs` runs host code (`UNLOCK`, `split-threads`) that stores
-  into the finished image: the chain heads, `normal-dp`, `Last`. The
-  compiler has to do that work itself rather than compile the file as
-  it stands.
+**`pass.fs`**, then stage 4. From a look at the sources, not yet tried:
+`pass.fs` runs host code (`UNLOCK`, `split-threads`) that stores into
+the finished image: the chain heads, `normal-dp`, `Last`. The compiler
+has to do that work itself rather than compile the file as it stands.
 
 C64 RAM budget for a build, against about 29.5 KB free after boot:
 symbol table 9 KB (14 bytes a word), compiler 9 KB, `asm` 2-3 KB,
