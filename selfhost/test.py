@@ -36,6 +36,8 @@ PIECES = {
     "quotes": (["kernel-ec/quotes.fs"], "cliteral", 's\\"'),
     "getdoers": (["kernel-ec/getdoers.fs"], "docon:", "dodoes:"),
     "c64dos": (["kernel-ec/c64dos.fs"], "dos-buf", "dos"),
+    # The last file before pass.fs, then tfinish in place of pass.fs.
+    "pass": (["kernel-ec/c64dos.fs"], "dos-buf", "dos"),
 }
 # Pieces that rely on the number base an earlier file left
 # (vars.fs: hex), as they do when the whole kernel is built.
@@ -162,6 +164,15 @@ def piece_range(image, syms, name):
     return start, end
 
 
+def user_cells(image, syms):
+    """Where the two user variables pass.fs stores keep their values:
+    in main-task's area, at the offset each one holds."""
+    find = {n: a for a, _, n in syms}
+    return {n: find["main-task"] + 2 + int.from_bytes(
+        image[find[n] + 2 - host.BASE:][:2], "little")
+        for n in ("normal-dp", "Last")}
+
+
 def check(image, syms, name):
     start, end = piece_range(image, syms, name)
     want = bytearray(image[start - host.BASE:end - host.BASE])
@@ -190,7 +201,21 @@ def check(image, syms, name):
     # Only the symbols this source can name, to fit the RAM disk.
     used = {w.lower() for w in source.split()} | set(OWN)
     used |= {w.lower() for w in RESET.get(name, {}).values()}
+    stored = set()              # cells tfinish has to store
+    if name == "pass":
+        assert end == host.BASE + len(image), "c64dos.fs is no longer last"
+        used.add("forth-wordlist")
     table, symbols = symbol_source(image, syms, used, (start, end))
+    if name == "pass":
+        # What compiling vars.fs would have left for tfinish.
+        cells = user_cells(image, syms)
+        symbols += ("get-current thost set-current hex\n"
+                    + "".join(f"{a:x} constant {n}\n"
+                              for n, a in cells.items())
+                    + "decimal set-current\n")
+        wordlist = next(a for a, _, n in syms if n == "forth-wordlist")
+        stored = set(cells.values()) | {wordlist + 2 + 2 * i
+                                        for i in range(16)}
     files = {name: text.encode("latin-1") for name, text in {
         "order": read("kernel-ec", "order.fs"),
         "meta": read("selfhost", "meta.fs"),
@@ -200,7 +225,8 @@ def check(image, syms, name):
     }.items()}
     steps = ["include order", "unused .( U0 ) u.", "include meta",
              "unused .( U1 ) u.", "include syms", "unused .( U2 ) u.",
-             "include case", 's" src" compile-file', "dump"]
+             "include case", 's" src" compile-file' + (" tfinish" if name == "pass" else ""),
+             "dump"]
     typed = lambda n: "".join(s + "\n" for s in steps[:n])
 
     _, ready = run(files, typed(7))
@@ -216,6 +242,9 @@ def check(image, syms, name):
     differ = compare(syms, start, bytes(want), got)
     patches = [(int(a, 16), int(x, 16)) for a, x in
                re.findall(r"P ([0-9A-Fa-f]+) ([0-9A-Fa-f]+) ", text)]
+    missing = stored - {addr for addr, _ in patches}
+    if missing:
+        differ = differ or f"DIFFER: no store at ${min(missing):04x}"
     for addr, x in patches:
         cell = image[addr - host.BASE:addr - host.BASE + 2]
         if int.from_bytes(cell, "little") != x:

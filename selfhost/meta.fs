@@ -3,7 +3,8 @@
 \ selfhost/test.py.
 \
 \ So far: what kernel/prim.fs, vars.fs, basics.fs, environ.fs,
-\ c64io.fs, int.fs, comp.fs and a few small files need.
+\ c64io.fs, int.fs, comp.fs and a few small files need, and
+\ tfinish, which stands in for pass.fs.
 \ Anything else stops the build, except that an unknown word
 \ BETWEEN definitions stops it too. No LEAVE, Value or C".
 \
@@ -164,6 +165,25 @@ variable name-at            \ >in in front of the name
 : tis ( taddr "name" -- ) parse-name tsym 2 + t! ;
 : tdefer ( "name" -- )
     thead  s" :dodefer" tcall  s" noop" tcall ;
+
+\ In place of pass.fs, which is not compiled: it runs host code
+\ (UNLOCK, split-threads) that fills in what is only known once
+\ everything else is compiled. It stores
+\   normal-dp  the end of the image: "here" for the new system
+\   Last       the link field of the newest header
+\   the chain heads of forth-wordlist: the newest header in each.
+\              pass.fs splits one long list into these; theader
+\              has kept them apart from the start.
+\ pass.fs's fourth store, udp, is already kept up by tuser.
+\ Call it after the last file and before anything else.
+: tuser-cell ( c-addr u -- taddr ) \ where a user variable's value is
+    thost search-wordlist 0= abort" no such user variable" execute ;
+: tfinish ( -- )
+    tp @  s" normal-dp" tuser-cell t!
+    thdr @ 2 -  s" Last" tuser-cell t!
+    16 0 do
+        theads i cells + @  s" forth-wordlist" tsym  i 1+ 2* +  t!
+    loop ;
 
 \ A string is a call, then a count, the characters and a space
 \ if needed for alignment.

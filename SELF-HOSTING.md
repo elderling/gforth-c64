@@ -318,12 +318,35 @@ New piece `c64dos` (`dos-buf` to `dos`): 16 colon definitions,
 `$5774`-`$5C5D`, 1258 bytes, identical. Not run in VICE. Compile time
 10.8 s. `meta.fs` needed no change.
 
+#### `pass.fs` (done 2026-12-25)
+
+`pass.fs` is not compiled: it runs host code (`UNLOCK`,
+`split-threads`) that stores into the finished image. The word
+`tfinish` in `meta.fs` makes the same stores, from what the compiler
+already knows.
+
+| Cell | Value | From |
+|---|---|---|
+| `normal-dp` | end of the image | "here" |
+| `Last` | link field of the newest header | newest header |
+| 16 chain heads of `forth-wordlist` | newest word in each chain | `theads`, kept by `theader` |
+| `udp` | bytes of user area | already kept by `tuser` |
+
+Test piece `pass`: compile `c64dos.fs`, the last file before
+`pass.fs`, then `tfinish`. All 18 stores match the host image. The
+test gives it what the earlier files would have left: the older chain
+heads and the addresses of the two user variables. Not run in VICE.
+
+Compiler: 9362 bytes; 10170 left in VICE with the whole symbol table
+(`prim`, rerun: same bytes).
+
 #### Next step
 
-**`pass.fs`**, then stage 4. From a look at the sources, not yet tried:
-`pass.fs` runs host code (`UNLOCK`, `split-threads`) that stores into
-the finished image: the chain heads, `normal-dp`, `Last`. The compiler
-has to do that work itself rather than compile the file as it stands.
+**Stage 4, primitives** (below).
+
+After `pass.fs`, `main.fs` also runs `>boot` (`mach.fs`), which stores
+`boot` and `main-task` into two cells that `c64-cold` reads. The C64
+load file (stage 6) has to do that too.
 
 C64 RAM budget for a build, against about 29.5 KB free after boot:
 symbol table 9 KB (14 bytes a word), compiler 9 KB, `asm` 2-3 KB,
