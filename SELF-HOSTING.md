@@ -342,30 +342,28 @@ Compiler: 9362 bytes; 10170 left in VICE with the whole symbol table
 
 #### Next step
 
-**Stage 6, the whole kernel** (below). Twelve chunks are done: every
-source file is compiled, and `tfinish` finishes the image. Next is
-`>boot` (`arch/6502/mach.fs`): it stores `boot`'s body and
-`main-task`'s body into the two cells at `$080D` that `c64-cold`
-reads. Do the same after `tfinish` (in `meta.fs` or `load.fs`; `tsym`
-gives a code field address, and the body follows it), then drop
-`BOOT_CELLS` from `build_kernel` (`vicetest.py`). `test.py`'s `code`
-piece keeps them zero. That would complete stage 6: the whole image,
-with nothing zeroed.
+**Stage 7, fixed point** (below). Its first part is to stop taking the
+symbol list and constant values from the host: the compiler needs its
+own symbol table and forward references. Nothing of this is designed
+yet. Until it is done, a changed kernel source cannot be built on the
+C64, because the addresses in the list would be wrong.
 
-Checked in the host image (2026-12-26): `$080D` holds `$372A`, which
-is `boot`'s code field + 2, and `$080F` holds `$2182`, `main-task`'s
-+ 2. Then run `./c64.sh && python3 selfhost/vicetest.py kernel`.
-
-**Done (2026-12-26):** `python3 selfhost/vicetest.py kernel` (the
-test formerly named `primfs`) compiles `arch/6502/prim.fs` with all
+**Stage 6 is done (2026-12-26):** `python3 selfhost/vicetest.py kernel`
+(the test formerly named `primfs`) compiles `arch/6502/prim.fs` with all
 it includes, then `vars`, `basics`, `strcomp`, `io`, `nio`, `errore`,
 `version`, `int`, `comp`, `saccept`, `doers`, `cbr`, `cloop`,
 `quotes`, `environ`, `getdoers`, `c64io` and `c64dos`, in one VICE
 session, into the REU: `$07FF`-`$5A65`, 413 colon definitions, 21095
-bytes, identical. That is the length of the whole host image.
-`tfinish` then stores `normal-dp`, `Last` and the 16 chain heads, and
-those are compared too; only the two cells `>boot` fills in are still
-compared as zero.
+bytes, identical to the whole host image, with nothing zeroed.
+
+After the last file, `load.fs` runs two words from `meta.fs`:
+
+- `tfinish` (for `pass.fs`) stores `normal-dp`, `Last` and the 16
+  chain heads.
+- `tboot` (for `>boot` in `mach.fs`) stores `boot`'s body at `$080D`
+  and `main-task`'s body at `$080F`, which `c64-cold` reads. The two
+  addresses are written out, since `IP-R` and `MAIN-R` are labels
+  known only to the assembler. Test piece `pass` checks both stores.
 
 - `load.fs` adds `include`, `require`, `undef-words` and `all-words`
   for use between definitions. The sources are read unchanged, so
@@ -380,7 +378,7 @@ compared as zero.
   image). `doers.fs` adds no bytes.
 - `require` in `load.fs` shortens the two names too long for the disk
   (`disk-name`): `../compat/strcomp.fs` and `kernel/version.fs`.
-- 9552 bytes free before compiling, 4428 after.
+- 9472 bytes free before compiling, 4348 after.
 - Compile 786 s, disk included; symbol table 113 s.
 
 `cond.fs`, `kernel.fs` and `main.fs` themselves are not compiled.
@@ -422,9 +420,8 @@ What stage 6 has to carry over from the test:
   one is split, even inside a comment.
 - In assembler mode `CC` is the condition code, so the address is
   written `$CC` in `softuart.fs`.
-- After `pass.fs` (`tfinish`), `main.fs` runs `>boot` (`mach.fs`),
-  which stores `boot` and `main-task` into the two cells at `$080D`
-  that `c64-cold` reads. Piece `code` expects zero there.
+- After `pass.fs` (`tfinish`), `main.fs` runs `>boot` (`mach.fs`);
+  `tboot` does that. Piece `code` expects zero in those two cells.
 
 Not settled by stage 6's "done when": the symbol list and constant
 values still come from the host. Stage 7 needs the compiler's own

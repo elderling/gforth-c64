@@ -5,7 +5,7 @@
 \
 \ So far: what kernel/prim.fs, vars.fs, basics.fs, environ.fs,
 \ c64io.fs, int.fs, comp.fs and a few small files need, and
-\ tfinish, which stands in for pass.fs.
+\ tfinish, which stands in for pass.fs, and tboot for >boot.
 \ Anything else stops the build, except that an unknown word
 \ BETWEEN definitions stops it too. No LEAVE, Value or C".
 \
@@ -182,6 +182,16 @@ variable name-at            \ >in in front of the name
     16 0 do
         theads i cells + @  s" forth-wordlist" tsym  i 1+ 2* +  t!
     loop ;
+
+\ As mach.fs's >boot: the two cells c64-cold reads, IP-R and
+\ MAIN-R in prim.fs, get boot's body (the first thing to run)
+\ and main-task's (the user area). They are labels, not words,
+\ so their addresses are written out: just after the BASIC stub,
+\ which does not change size. A body is 2 past the code field.
+\ Call it after tfinish.
+: tboot ( -- )
+    s" boot" tsym 2 +  $80d t!
+    s" main-task" tsym 2 +  $80f t! ;
 
 \ A string is a call, then a count, the characters and a space
 \ if needed for alignment.

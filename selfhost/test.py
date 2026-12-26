@@ -41,7 +41,8 @@ PIECES = {
     "quotes": (["kernel-ec/quotes.fs"], "cliteral", 's\\"'),
     "getdoers": (["kernel-ec/getdoers.fs"], "docon:", "dodoes:"),
     "c64dos": (["kernel-ec/c64dos.fs"], "dos-buf", "dos"),
-    # The last file before pass.fs, then tfinish in place of pass.fs.
+    # The last file before pass.fs, then tfinish and tboot in place
+    # of pass.fs and >boot.
     "pass": (["kernel-ec/c64dos.fs"], "dos-buf", "dos"),
 }
 # Pieces that rely on the number base an earlier file left
@@ -56,7 +57,8 @@ CUT = {"code": ("hex", "code CMOVE"),
 # in the include list.
 SPLICE = {"code": ("./zero.fs", ["arch", "6502", "zero.fs"])}
 # The two cells at the start of the image that mach.fs's >boot
-# fills in after the last file, for c64-cold.
+# (tboot in meta.fs) fills in after the last file, for c64-cold.
+# The range is from the first one to the end of the second.
 BOOT_CELLS = (0x80D, 0x811)
 # Pieces with CODE words, which need the assembler and metaasm.fs.
 CODE = {"code", "code2", "softuart", "c64file"}
@@ -284,7 +286,7 @@ def check(image, syms, name):
     stored = set()              # cells tfinish has to store
     if name == "pass":
         assert end == host.BASE + len(image), "c64dos.fs is no longer last"
-        used.add("forth-wordlist")
+        used |= {"forth-wordlist", "boot", "main-task"}
     table, symbols = symbol_source(image, syms, used, (start, end))
     if name == "pass":
         # What compiling vars.fs would have left for tfinish.
@@ -296,6 +298,7 @@ def check(image, syms, name):
         wordlist = next(a for a, _, n in syms if n == "forth-wordlist")
         stored = set(cells.values()) | {wordlist + 2 + 2 * i
                                         for i in range(16)}
+        stored |= {BOOT_CELLS[0], BOOT_CELLS[0] + 2}    # tboot
     case = case_source(image, syms, start)
     assembler = {}
     if name in CODE:
@@ -314,7 +317,7 @@ def check(image, syms, name):
     steps = ["include order", "unused .( U0 ) u.", "include tram",
              "include meta",
              "unused .( U1 ) u.", "include syms", "unused .( U2 ) u.",
-             "include case", 's" src" compile-file' + {"pass": " tfinish",
+             "include case", 's" src" compile-file' + {"pass": " tfinish tboot",
                                      # The next header would do this.
                                      "code": " talign", "c64file": " talign"}.get(name, ""),
              "dump"]

@@ -182,12 +182,10 @@ def build_kernel(image, syms):
     """The kernel in one session (load.fs): so far the pieces code,
     code2, prim, softuart, c64file, vars, strio, int, comp,
     saccept, cond, quotes, environ, getdoers, c64io and c64dos
-    of test.py, with nothing carried over by hand, then tfinish.
-    Only >boot's two cells are still expected to be zero."""
+    of test.py, with nothing carried over by hand, then tfinish and
+    tboot. The whole image is compared, with nothing zeroed."""
     start, end = host.BASE, test.piece_range(image, syms, "c64dos")[1]
     want = bytearray(image[:end - start])
-    a, b = (at - start for at in test.BOOT_CELLS)
-    want[a:b] = bytes(b - a)
     table, symbols = test.symbol_source(image, syms, own=(start, end))
     files = common_files()
     for disk_name, path in KERNEL.items():
