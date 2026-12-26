@@ -183,10 +183,14 @@ def build_kernel(image, syms):
     code2, prim, softuart, c64file, vars, strio, int, comp,
     saccept, cond, quotes, environ, getdoers, c64io and c64dos
     of test.py, with nothing carried over by hand, then tfinish and
-    tboot. The whole image is compared, with nothing zeroed."""
+    tboot. The compiler gets no names or values from the host: it
+    records each word itself. The whole image is compared, with
+    nothing zeroed."""
     start, end = host.BASE, test.piece_range(image, syms, "c64dos")[1]
     want = bytearray(image[:end - start])
-    table, symbols = test.symbol_source(image, syms, own=(start, end))
+    # An empty symbol list: the word lists load.fs expects, with
+    # nothing in them. syms stays, to name a difference.
+    _, symbols = test.symbol_source(image, syms, used=set())
     files = common_files()
     for disk_name, path in KERNEL.items():
         files[disk_name] = source(*path.split("/"))
@@ -209,11 +213,11 @@ def build_kernel(image, syms):
     count = re.search(r"n (\d+)", said["count"]).group(1)
     print(f"kernel ${start:04x}-${end - 1:04x}, {count} colon definitions: "
           + (differ or f"SAME {len(want)} bytes"))
-    print(f"  dictionary: {len(table)} symbols, {free(said['u2'])} free "
-          f"before compiling, {free(said['u3'])} after")
+    print(f"  dictionary: {free(said['u2'])} free before compiling, "
+          f"{free(said['u3'])} after")
     print("  seconds, disk included: " + ", ".join(
         f"{label} {seconds(said[label2]):.0f}" for label, label2 in (
-            ("load symbols", "symbols"), ("compile", "compile"),
+            ("compile", "compile"),
             ("save", "save"))))
     return bool(differ)
 

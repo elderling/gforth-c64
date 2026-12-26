@@ -342,11 +342,13 @@ Compiler: 9362 bytes; 10170 left in VICE with the whole symbol table
 
 #### Next step
 
-**Stage 7, fixed point** (below). Its first part is to stop taking the
-symbol list and constant values from the host: the compiler needs its
-own symbol table and forward references. Until it is done, a changed
-kernel source cannot be built on the C64, because the addresses in the
-list would be wrong.
+**Stage 7, fixed point** (below). The compiler now has its own symbol
+table and forward references, so the full build takes nothing from the
+host. What is left is the stage's two checks. The first (boot the
+C64-built image, rebuild) follows from the bytes being the same, but
+has not been run as such. The second is the real one: change a kernel
+source, rebuild on the C64, and boot the result. A change moves
+addresses, which is what the own symbol table is for.
 
 **Design agreed (2026-12-26).** The table stays in the C64
 dictionary (`tsyms`, `timmed`); the compiler records each word itself.
@@ -374,50 +376,14 @@ RAM runs out: no name list, search the image's headers in the REU
    10690 bytes (was 9990).
    VICE: whole image SAME; 5950 bytes free after compiling (was
    6650), compile 811 s.
-3. **Next:** drop the host list from the full build.
-
-**Starting step 3**:
-
-- The change is in `build_kernel` (`vicetest.py`): give the build a
-  `syms` file with no entries, for example
-  `test.symbol_source(image, syms, used=set())`. The file still
-  defines what it did, only empty. Keep the full `syms` for the final
-  `compare`, and leave `test.py`'s pieces on the host list.
-- Expected to work, from reading the code, not yet run:
-  - Constants: already all compiled by the build itself (`own` covers
-    the whole range).
-  - Doer labels: `code:` records each in `tsyms` (`metaasm.fs`).
-    `:dovalue` and `:dofield` are `doer?` false whatever the list says.
-  - Assembler code: its search order (`asm-on`, `host-on`) has no
-    `tsyms`, so it never read the list.
-  - `tdefined?` needs no change: without the list, a name is in
-    `tsyms` only once defined.
-- Watch: RAM (5950 bytes free now; each forward name costs an entry,
-  about 39 of them), and a forward name that reads as a hex number
-  would compile as the number (DIFFER shows it).
-- A full run takes about 16 minutes and there is no faster one: the
-  simulator cannot hold the whole kernel.
-
-What the host list supplies (before step 1; `symbol_source` in
-`test.py`), and where `meta.fs` stood (`symbol_source` in `test.py`), and where
-`meta.fs` stands:
-
-| From the host | Used by | The compiler records it now? |
-|---|---|---|
-| address of every word (`tsyms`) | `compile-one`, `tsym` | only `thead` words, `code:` doers and aliases; **not colon definitions** (`tcolon` calls `theader`); since step 1, all headers |
-| addresses of immediate words (`timmed`) | `postpone`, `[compile]`, `[']` | no (`immediate` only sets the header flag) |
-| constant values (`tconsts`) | literals | yes, for constants it compiles itself |
-
-- `tdefined?` means "in the list, below `here`". With no host list it
-  becomes "in the list"; `skip-def`, `[ifdef]`, `[ifundef]` and `\-`
-  depend on it.
-- Forward references: a name not yet defined needs its cells patched
-  when it appears (`t!` can store anywhere in the REU image).
-- A possible first step, keeping the host list: record colon
-  definitions and immediates too, and have the build check each
-  against the host's value. That leaves only forward references to
-  find, and counts them.
-- Measure RAM before choosing a table layout: 4348 bytes are free.
+3. **Done:** the full build (`build_kernel` in `vicetest.py`) gets an
+   empty symbol list. Whole image SAME. The one thing missing:
+   `[COMPILE]` of a word defined later (`[` in `int.fs`, `EXIT` in
+   `comp.fs`), which has its own fixup list, `tfwdi`, that allows an
+   immediate word. 16812 bytes free before compiling, 4512 after (with
+   the list: 9472 and 4348). Compile 860 s (811 with the list), and no
+   symbol list to load (was 113 s). The pieces in `test.py` still use
+   the host list.
 
 **Stage 6 is done (2026-12-26):** `python3 selfhost/vicetest.py kernel`
 (the test formerly named `primfs`) compiles `arch/6502/prim.fs` with all
@@ -493,10 +459,6 @@ What stage 6 has to carry over from the test:
   written `$CC` in `softuart.fs`.
 - After `pass.fs` (`tfinish`), `main.fs` runs `>boot` (`mach.fs`);
   `tboot` does that. Piece `code` expects zero in those two cells.
-
-Not settled by stage 6's "done when": the symbol list and constant
-values still come from the host. Stage 7 needs the compiler's own
-symbol table and forward references.
 
 C64 RAM, measured with `treu.fs` and the whole symbol table: 13316
 bytes free, 9892 with the assembler. If short: symbol table in the

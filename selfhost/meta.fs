@@ -22,6 +22,7 @@
 \           POSTPONE and [COMPILE]
 \   tfwd    names used before they are defined (see tforward)
 \   tfwd2   the same, where the cell wants address + 2 (IS)
+\   tfwdi   the same, from [COMPILE]: the word may be immediate
 \   theads is not a list: the newest header in each hash chain
 require order
 
@@ -35,7 +36,8 @@ wordlist constant tcond
 wordlist constant timmed
 wordlist constant tfwd
 wordlist constant tfwd2
-variable tfwds              \ newest tfwd or tfwd2 entry
+wordlist constant tfwdi
+variable tfwds              \ newest entry of those three lists
 variable tpatched           \ had the newest name been used already?
 variable tforwards          \ forward references compiled
 create theads 16 cells allot
@@ -122,6 +124,7 @@ variable tlast              \ and its entry's value
     repeat drop
     abort" forward references left" ;
 : trecord ( taddr -- )
+    dup tfwdi tfixup        \ first: does not count for tpatched
     0 tpatched !  dup tfwd tfixup  dup 2 + tfwd2 tfixup
     dup tlast !
     tlisted 0= if tsyms tadd exit then
@@ -222,7 +225,12 @@ variable name-at            \ >in in front of the name
 : tpostpone ( "name" -- )
     parse-name 2dup timmed? if 2drop exit then
     s" lit" tcall tcall  s" compile," tcall ;
-: tbcompile ( "name" -- ) parse-name timmed? 0= abort" not immediate" ;
+\ A name not yet defined is taken to be immediate: int.fs has
+\ [COMPILE] [ and comp.fs [COMPILE] EXIT, both defined later.
+: tbcompile ( "name" -- )
+    parse-name 2dup timmed? if 2drop exit then
+    2dup tsyms search-wordlist abort" not immediate"
+    tfwdi tforward ;
 \ The code a defining word compiles for DOES>: give the newest
 \ word the stub that follows, and return. The stub is JSR
 \ :dodoes and a pad byte (arch/6502/prim.fs); the words that run
