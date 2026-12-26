@@ -83,22 +83,21 @@ BASIC's other zero page use is ignored.
 ## Status
 
 Last work (2026-12-25): kernel review. `KERNEL-MAP.md`, then areas 1
-(start-up, interpreter), 3 (errors, `02-errors.md`) and 2 (compiler,
-`03-compiler.md`) are done and committed. Stack checks, `1 0 /` and
-`LEAVE` outside a loop are **intentional tradeoffs**, commented at the
-code; do not reopen them. A library that points a built-in deferred
-word at itself must undo it in `(forget)` (see the end of `ramfs.fs`).
-Area 4 (`04-colon-words.md`) is written, its `0>` bug fixed, and
-committed (full VICE suite passed).
-The "Oddities" are settled (division words and `r@` no longer deferred,
-`faligned` removed).
-Area 5 (C64 layer) is checked off without a written review.
-**Next**: area 6 (end of `KERNEL-MAP.md`) is what is left; reviews are
-`kernel-review/NN-<area>.md` (next is 05) in the shape of
+(start-up, interpreter), 3 (errors, `02-errors.md`), 2 (compiler,
+`03-compiler.md`) and 4 (colon words, `04-colon-words.md`, oddities
+settled) are done and committed; area 5 (C64 layer) is checked off
+without a written review. Stack checks, `1 0 /` and `LEAVE` outside a
+loop are **intentional tradeoffs**, commented at the code; do not reopen
+them. A library that points a built-in deferred word at itself must
+undo it in `(forget)` (see the end of `ramfs.fs`).
+**Next**: area 6 (end of `KERNEL-MAP.md`), base image or disk. `environ`
+was discussed: about 580 bytes, keeping it built in was recommended, the
+user has not said. `c64dos` is not yet discussed. A written review is
+`kernel-review/NN-<area>.md` in the shape of
 `01-startup-interpreter.md` (the five steps in `GOALS.md`, ASCII plus
-Mermaid). No Mermaid renderer: syntax is unchecked. Blocks
-are backlog. The user does not read very low-level source yet: finish,
-test and explain in plain terms.
+Mermaid). No Mermaid renderer: syntax is unchecked. Blocks are backlog.
+The user does not read very low-level source yet: finish, test and
+explain in plain terms.
 
 Assembler traps: mnemonics are in `asm-list` (`opcodes.fs`), so
 outside `code` use `also assembler` (plain `assembler` with Forth

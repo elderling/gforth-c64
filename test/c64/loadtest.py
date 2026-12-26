@@ -236,7 +236,7 @@ CASES = {
              ': h s" /HOLD" environment? . . ;\n'
              ': p s" /PAD" environment? . . ;\n'
              "n d f x s h p\n",
-             "-1 32767 -1 32767 65535 -1 -1 0 -1 57 -1 66 -1 132", None),
+             "-1 32767 -1 32767 65535 -1 -1 0 -1 57 -1 66 -1 84", None),
     "sourceid": (': t s" source-id ." evaluate ;\n'
                  "source-id 0> . t source-id 0> .\n", "-1 -1 -1", None),
     "sourcekb": (None, "0", ["source-id ."]),

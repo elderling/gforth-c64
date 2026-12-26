@@ -56,7 +56,9 @@ has? file [IF]
 
 20 8 2* cells + 2 + cell+ constant word-pno-size ( -- u )
 
-84 constant pad-minsize ( -- u )
+\ The standard's minimum. # means decimal:
+\ this file is in hex.
+#84 constant pad-minsize ( -- u )
 
 \ that's enough so long
 
