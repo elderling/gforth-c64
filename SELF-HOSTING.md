@@ -342,14 +342,14 @@ Compiler: 9362 bytes; 10170 left in VICE with the whole symbol table
 
 #### Next step
 
-**Stage 6, the whole kernel** (below). Four chunks are done; next is
-to add `comp.fs` to `selfhost/load.fs`.
+**Stage 6, the whole kernel** (below). Five chunks are done; next is
+to add `saccept.fs` to `selfhost/load.fs`.
 
 **Done (2026-12-26):** `python3 selfhost/vicetest.py kernel` (the
 test formerly named `primfs`) compiles `arch/6502/prim.fs` with all
 it includes, then `vars`, `basics`, `strcomp`, `io`, `nio`, `errore`,
-`version` and `int`, in one VICE session, into the REU:
-`$07FF`-`$377B`, 233 colon definitions, 12157 bytes, identical.
+`version`, `int` and `comp`, in one VICE session, into the REU:
+`$07FF`-`$40C3`, 304 colon definitions, 14533 bytes, identical.
 
 - `load.fs` adds `include`, `require`, `undef-words` and `all-words`
   for use between definitions. The sources are read unchanged, so
@@ -363,22 +363,33 @@ it includes, then `vars`, `basics`, `strcomp`, `io`, `nio`, `errore`,
   `[THEN]` was added (same host image).
 - `require` in `load.fs` shortens the two names too long for the disk
   (`disk-name`): `../compat/strcomp.fs` and `kernel/version.fs`.
-- 9774 bytes free before compiling, 5574 after. The image is 21095
+- 9766 bytes free before compiling, 5288 after. The image is 21095
   bytes; if the rest costs dictionary at the same rate as so far,
-  about 2500 bytes would be left at the end (an extrapolation).
-- Compile 537 s, disk included; symbol table 112 s.
+  about 3000 bytes would be left at the end (an extrapolation).
+- Compile 621 s, disk included; symbol table 113 s.
 
 The rest of the image, in order (from the `require`s; `kernel.fs`,
-`cond.fs` and `main.fs` themselves are not compiled): `comp`,
-`saccept`, `cbr`, `cloop`, `doers`, `quotes`, `environ`, `getdoers`,
-`c64io`, `c64dos`, then `tfinish`. `require` skips a file only if it
-was loaded under that same name. `kernel-ec/doers.fs` is in no
-`test.py` piece; it may add no bytes.
+`cond.fs` and `main.fs` themselves are not compiled): `saccept`,
+`cbr`, `cloop`, `doers`, `quotes`, `environ`, `getdoers`, `c64io`,
+`c64dos`, then `tfinish`. `require` skips a file only if it was
+loaded under that same name. `kernel-ec/doers.fs` is in no `test.py`
+piece; it may add no bytes.
 
 Until the later files are in, the expected bytes in `vicetest.py`
 have zeros for the chain heads of `forth-wordlist` and the values
 `int.fs` gave two deferred words (`unfinished_int` in `test.py`).
-`comp.fs` may need the same kind of thing.
+`c64io.fs` points those two elsewhere, so drop that `RESET` part when
+it goes in. `comp.fs` needed nothing of its own.
+
+To add a file (as done for `comp.fs`): a line in `kernel-files`
+(`load.fs`), under the name the sources `require` it by; a line in
+`KERNEL` (`vicetest.py`) and the piece that gives `end` in
+`build_kernel`; then `./c64.sh && python3 selfhost/vicetest.py
+kernel`, in the background (about 15 minutes).
+
+For `saccept.fs`: `kernel.fs` includes it as `./saccept.fs`, its one
+`require` (`./io.fs`) is already satisfied, and its `test.py` piece is
+`saccept`.
 
 Still to settle for the later files:
 
