@@ -342,15 +342,15 @@ Compiler: 9362 bytes; 10170 left in VICE with the whole symbol table
 
 #### Next step
 
-**Stage 6, the whole kernel** (below). Eight chunks are done; next is
-to add `getdoers.fs` to `selfhost/load.fs`.
+**Stage 6, the whole kernel** (below). Nine chunks are done; next is
+to add `c64io.fs` to `selfhost/load.fs`.
 
 **Done (2026-12-26):** `python3 selfhost/vicetest.py kernel` (the
 test formerly named `primfs`) compiles `arch/6502/prim.fs` with all
 it includes, then `vars`, `basics`, `strcomp`, `io`, `nio`, `errore`,
 `version`, `int`, `comp`, `saccept`, `doers`, `cbr`, `cloop`,
-`quotes` and `environ`, in one VICE session, into the REU:
-`$07FF`-`$4A5F`, 353 colon definitions, 16993 bytes, identical.
+`quotes`, `environ` and `getdoers`, in one VICE session, into the
+REU: `$07FF`-`$4AE5`, 358 colon definitions, 17127 bytes, identical.
 
 - `load.fs` adds `include`, `require`, `undef-words` and `all-words`
   for use between definitions. The sources are read unchanged, so
@@ -365,13 +365,13 @@ it includes, then `vars`, `basics`, `strcomp`, `io`, `nio`, `errore`,
   image). `doers.fs` adds no bytes.
 - `require` in `load.fs` shortens the two names too long for the disk
   (`disk-name`): `../compat/strcomp.fs` and `kernel/version.fs`.
-- 9618 bytes free before compiling, 4894 after. The image is 21095
+- 9604 bytes free before compiling, 4802 after. The image is 21095
   bytes; if the rest costs dictionary at the same rate as so far,
-  about 3700 bytes would be left at the end (an extrapolation).
-- Compile 692 s, disk included; symbol table 112 s.
+  about 3500 bytes would be left at the end (an extrapolation).
+- Compile 701 s, disk included; symbol table 112 s.
 
 The rest of the image, in order (`main.fs`; `kernel.fs`, `cond.fs`
-and `main.fs` themselves are not compiled): `getdoers`, `c64io`, `c64dos`, then `tfinish`. `require` skips a file
+and `main.fs` themselves are not compiled): `c64io`, `c64dos`, then `tfinish`. `require` skips a file
 only if it was loaded under that same name.
 
 Until the later files are in, the expected bytes in `vicetest.py`
@@ -389,12 +389,9 @@ kernel`, in the background (about 15 minutes).
 `saccept.fs`, `cbr.fs`, `cloop.fs`, `quotes.fs` and `environ.fs`
 needed nothing of their own either.
 
-For `getdoers.fs`: it has a `test.py` piece (ends at `dodoes:`). In
-`build_kernel` the piece that gives `end` becomes `"getdoers"`.
-`meta.fs` already has its host-only words (`doer?`, false, and
-`does>-dummy`), and it `require`s nothing.
+`getdoers.fs` needed nothing of its own either.
 
-After it, `c64io.fs`: the piece is `"c64io"`, and the `RESET` part of
+For `c64io.fs`: the piece is `"c64io"`, and the `RESET` part of
 `unfinished_int` goes. It defines its own `require` and `required`,
 the names `load.fs` uses between definitions; not yet tried in one
 session. No line in the remaining files is over 128 characters.
