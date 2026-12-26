@@ -16,6 +16,13 @@ The base kernel must still boot on a stock C64 + 1541.
   `interpret/compile:` and `field` (broken here); use `:`.
   Emit image to REU, then `bsave` as `.prg` ($07FF header).
 - Proof: C64-built image == host-built `kernl-6502.fi`.
+- `Alias` differs: in `cross.fs` it makes a deferred word, on the
+  C64 a true second name. Make them match then (change `cross.fs`):
+  `A! A, cfalign cfaligned TO AValue compile-only const
+  >code-address code-address!` only need a second name. First turn
+  the hooks into explicit `Defer` and `IS`: `compiler-notfound1
+  interpreter-notfound1`, and probably `parse-name` (inferred).
+  Decided 2026-12-25: not worth changing the build before then.
 - Fast IEC: JiffyDOS protocol is open in practice (clean-room
   drive side in sd2iec firmware, believed GPL v2). Write the C64
   client from the protocol, not by copying code (GForth is
@@ -130,7 +137,8 @@ unordered.
 1. **Kernel review** (section at the end). Done: the map
    (`KERNEL-MAP.md`) and area 1, start-up and the interpreter
    (`kernel-review/`); areas 3 (errors), 2 (compiler) and 4 (colon words).
-   Next: discuss area 4's oddities, then the user picks 5 or 6.
+   Area 4's oddities are settled (2026-12-25). Next: the user picks
+   area 5 or 6.
 
 `ASSEMBLER` is done (2026-12-25): the mnemonics have their own
 word list (`asm-list`, `opcodes.fs`), `include asm` loads
@@ -426,7 +434,7 @@ A colon word is replaced by putting a code word of the same name in
 | `(+loop)` (`+loop`) | 4040 a step | start here: `cmove>` and `move` gain too |
 | `cmove>` | about 4200 a byte | uses `-1 +loop`; `cmove` (code) is 23. An upward `move` uses it |
 | `lshift`, `rshift` | 5250 to shift 8 bits | one `2*` a bit (`rshift`: not measured) |
-| `/`, `mod`, `/mod`, `*/`, `*/mod` | `/` 3345 | several colon levels (`um/mod` is code), and these are deferred words |
+| `/`, `mod`, `/mod`, `*/`, `*/mod` | `/` 3345 | several colon levels (`um/mod` is code) |
 | `2over` | 2000 | two `pick` |
 | `max`, `min` | `max` 1000 | built on `<` |
 | `compare` | about 860 a byte | its inner word `-text` is a `?do` loop |

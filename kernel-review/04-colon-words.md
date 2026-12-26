@@ -68,12 +68,22 @@ now `0< 0=`. Test: `zerocmp` in `loadtest.py`.
 Also tried, correct: `abs max <` at -32768, floored `/ mod /mod */`,
 `d2/` of negatives, `pick`, `within`, `compare`, `1 16 lshift`.
 
-Oddities:
+Oddities, both dealt with on 2026-12-25:
 
-- `/ mod /mod */ */mod` are **deferred** words (`see /` shows
-  `' /f is /`). Each call pays for one extra step, and `is` could
-  redirect them. How the cross-compiler came to do this: not traced.
-- `faligned` is built in although there is no floating point.
+- `/ mod /mod */ */mod` and `r@` were **deferred** words. The cause is
+  that `Alias` in `cross.fs` makes a deferred word, while `Alias` typed
+  on the C64 makes a true second name. The division words are now
+  defined under their own names, and `r@` is a primitive that jumps to
+  the code of `i`. Each call saves about 35 cycles (`r@ drop` went from
+  about 166 to 130).
+- `faligned` was built in although there is no floating point. It is
+  removed.
+
+The image is 84 bytes smaller.
+
+Other aliases in the kernel source are still deferred: `A!`,
+`cfaligned`, `cfalign`, `A,`, `const`, `TO`, `parse-name` and others
+(search `alias` in `kernel-ec/`).
 
 ## 6. Left for later
 

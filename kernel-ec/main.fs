@@ -67,18 +67,6 @@ AConstant image-header
 : forthstart image-header @ ;
 [THEN]
 
-\ Division aliases, as in kernel/main.fs. The floored colon words
-\ (/modf etc.) come from kernel/prim.fs via undef-words above.
-\ They must precede first use: forward references resolve only
-\ for high level words.
-[IFUNDEF] /
-    ' /f     alias /      ( n1 n2 -- n ) \ core slash
-    ' modf   alias mod    ( n1 n2 -- n ) \ core
-    ' /modf  alias /mod   ( n1 n2 -- n3 n4 ) \ core slash_mod
-    ' */modf alias */mod  ( n1 n2 n3 -- n4 n5 ) \ core star_slash_mod
-    ' */f    alias */     ( n1 n2 n3 -- n4 ) \ core star_slash
-[THEN]
-
 \ 0 AConstant forthstart
 
 \ include ./vars.fs                 \ variables and other stuff

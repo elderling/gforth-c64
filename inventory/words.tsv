@@ -7,8 +7,8 @@ word	wordset	priority	in_build	source_files	stripped_vs_full	percent_complete	no
 (	CORE FILE	High	yes	kernel-ec/comp.fs kernel-ec/int.fs glocals.fs	differs (interface not checked)		
 (LOCAL)	LOCAL	Low	no	locals.fs glocals.fs			
 *	CORE	High	yes	kernel/prim.fs wf.fs cross.fs			
-*/	CORE	High	yes	kernel-ec/main.fs		100	floored alias; coretest DIVIDE
-*/MOD	CORE	High	yes	kernel-ec/main.fs		100	floored alias; coretest DIVIDE
+*/	CORE	High	yes	kernel/prim.fs		100	floored colon word; coretest DIVIDE
+*/MOD	CORE	High	yes	kernel/prim.fs		100	floored colon word; coretest DIVIDE
 +	CORE	High	yes	arch/6502/prim.fs wf.fs cross.fs			
 +!	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs			
 +FIELD	FACILITY-EXT	Medium	no	kernel-ec/structure.fs		100	Loaded from disk: include structure. A CREATE ... DOES> word: adds its offset to an address.
@@ -23,8 +23,8 @@ word	wordset	priority	in_build	source_files	stripped_vs_full	percent_complete	no
 .(	CORE-EXT	High	yes	kernel-ec/quotes.fs		100	loadtest dotparen
 .R	CORE-EXT	High	yes	kernel-ec/nio.fs kernel/nio.fs			
 .S	TOOLS	Medium	no	kernel-ec/tools.fs		100	Loaded from disk: include tools. Shows at most maxdepth-.s (9) items.
-/	CORE	High	yes	kernel-ec/main.fs		100	floored alias; coretest DIVIDE
-/MOD	CORE	High	yes	kernel-ec/main.fs		100	floored alias; coretest DIVIDE
+/	CORE	High	yes	kernel/prim.fs		100	floored colon word; coretest DIVIDE
+/MOD	CORE	High	yes	kernel/prim.fs		100	floored colon word; coretest DIVIDE
 /STRING	STRING	Medium	yes	kernel/prim.fs			
 0<	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs			
 0<>	CORE-EXT	High	yes	arch/6502/prim.fs kernel/prim.fs			
@@ -188,7 +188,7 @@ FABS	FLOAT-EXT	Low	no
 FACOS	FLOAT-EXT	Low	no				
 FACOSH	FLOAT-EXT	Low	no	kernel/prim.fs			
 FALIGN	FLOAT	Low	no	kernel/comp.fs			
-FALIGNED	FLOAT	Low	yes	kernel/prim.fs			
+FALIGNED	FLOAT	Low	no	kernel/prim.fs			removed 2026-12-25: no floating point on this system
 FALOG	FLOAT-EXT	Low	no				
 FALSE	CORE-EXT	High	yes	kernel-ec/vars.fs assert.fs gray.fs			
 FASIN	FLOAT-EXT	Low	no				
@@ -299,7 +299,7 @@ M+	DOUBLE	Medium	yes	kernel/prim.fs
 MARKER	CORE-EXT	High	yes	kernel-ec/comp.fs		100	Own version: moves each thread head back below the saved dp; restores udp. Sim and VICE suites passed 2026-12-24. Also forgets included file names. Restores the search hooks; include order has its own, which also restores the order. Since 2026-12-25 also prunes every other word list and the list chain (62 bytes). Runs the (forget) hook so a library can undo its changes (ramfs.fs does).
 MAX	CORE	High	yes	kernel/prim.fs			
 MIN	CORE	High	yes	kernel/prim.fs			
-MOD	CORE	High	yes	kernel-ec/main.fs		100	floored alias; coretest DIVIDE
+MOD	CORE	High	yes	kernel/prim.fs		100	floored colon word; coretest DIVIDE
 MOVE	CORE	High	yes	kernel/prim.fs			
 MS	FACILITY-EXT	Medium	no	kernel-ec/facility.fs kernel/io.fs	differs (interface not checked)	100	Loaded from disk: include facility. Timed by CIA 2 timers A and B (PAL or NTSC); not for use while RS-232 is.
 N>R	TOOLS-EXT	Medium	no	kernel-ec/stacktools.fs		100	Loaded from disk: include stacktools. Compile-only.
@@ -327,7 +327,7 @@ QUIT	CORE	High	yes	kernel-ec/int.fs kernel/int.fs		90	Inside EVALUATE/INCLUDE it
 R/O	FILE	Medium	yes	arch/6502/c64file.fs kernel/files.fs			
 R/W	FILE	Medium	no	kernel/files.fs			Not yet: sequential files cannot read and write at once. 1541 relative (REL) files might (untested); so could an REU file system.
 R>	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs gray.fs			
-R@	CORE	High	yes	kernel-ec/basics.fs kernel/main.fs			
+R@	CORE	High	yes	arch/6502/prim.fs			code, jumps to i
 READ-FILE	FILE	Medium	no	kernel-ec/file.fs kernel-ec/ramfs.fs		100	Loaded from disk: include file. With include ramdisk, also works on r: names (RAM disk in the REU).
 READ-LINE	FILE	Medium	yes	kernel-ec/c64io.fs kernel/input.fs arch/6502/c64file.fs kernel-ec/ramfs.fs	differs (interface not checked)		End of file is remembered for each open file (fixed 2026-12-22). Drive quirk (VICE, also seen from BASIC, SEQ and PRG alike): a file holding one byte, including a new empty file (the drive stores a CR), reads as 4 bytes x,0,2,x. A 0-byte file written by c1541 reads as zeros without ending. Byte loop is the code word k-line (2026-12-23): reading fell from about 3400 to under 400 cycles a byte. With include ramdisk, also works on r: names (RAM disk in the REU).
 RECURSE	CORE	High	yes	kernel-ec/comp.fs kernel/comp.fs			

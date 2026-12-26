@@ -932,6 +932,7 @@ code toupper
 end-code
 
 code i
+label do-i	\ r@ jumps here
 			DEX, DEX,
 			PLA,
 			TAY,
@@ -942,6 +943,13 @@ code i
 	BOT- ,X		STA,
 			PHA,
 			Next,
+end-code
+
+\ r@ is the same operation as i. A primitive,
+\ since cross.fs's Alias would make it deferred
+\ (see kernel-review/04-colon-words.md).
+code r@		( -- w ; R: w -- w ) \ core r-fetch
+	do-i		JMP,
 end-code
 
 code i'

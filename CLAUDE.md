@@ -54,7 +54,8 @@ The user is on a limited plan.
 - `kernel-ec/c64dos.fs`: `dos` shell (drive status, directory, commands, `t:` viewer). `CHKIN` hangs on an absent device; probe with `CHKOUT`
 - Fed line editor port: `../Fed/fed64.fs`
 - Line limits: `/line` in `kernel-ec/vars.fs` (keyboard), `included` in `c64io.fs` (files)
-- Word set: include list in `kernel-ec/main.fs`, feature flags in `arch/6502/mach.fs`; `/ mod` aliases are only in `kernel/main.fs`
+- Word set: include list in `kernel-ec/main.fs`, feature flags in `arch/6502/mach.fs`; `/ mod */` are colon words in `kernel/prim.fs`
+- `Alias` in kernel source makes a **deferred** word (`cross.fs`), unlike `Alias` on the C64
 - In this build `kernel/aliases.fs` is skipped (`prims` off), and `kernel/doers.fs` and `kernel-ec/doers.fs` compile nothing (compiler on)
 - `has? os` is off: `basics.fs` compiles the plain `catch`/`throw`; uncaught errors are reported by `quit` in `int.fs`. Check `[IF]` branches before tracing dependencies
 - Embedded-kernel trap: in kernel source `Value` and `field` work (`cross.fs` fixed 2026-12-25), but cross cannot run your own `Create ... DOES>` defining word at build time
@@ -89,8 +90,9 @@ code; do not reopen them. A library that points a built-in deferred
 word at itself must undo it in `(forget)` (see the end of `ramfs.fs`).
 Area 4 (`04-colon-words.md`) is written, its `0>` bug fixed, and
 committed (full VICE suite passed).
-**Next**: discuss the "Oddities" in section 5 of that file (deferred
-`/` family, `faligned` without floating point). After that the user
+The "Oddities" are settled (division words and `r@` no longer deferred,
+`faligned` removed).
+**Next**: the user
 picks area 5 or 6 (end of `KERNEL-MAP.md`); reviews are
 `kernel-review/NN-<area>.md` (next is 05) in the shape of
 `01-startup-interpreter.md` (the five steps in `GOALS.md`, ASCII plus

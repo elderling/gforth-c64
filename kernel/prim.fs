@@ -282,24 +282,27 @@ group  arith
 : *  ( n1 n2 -- n )
  um* drop ;
 
-: /f  ( n1 n2 -- n )
- /modf nip ;
+\ The division words are defined under their
+\ standard names. An Alias in cross.fs makes a
+\ deferred word, which costs a step per call.
+: /  ( n1 n2 -- n )
+ /mod nip ;
 
-: modf  ( n1 n2 -- n )
- /modf drop ;
+: mod  ( n1 n2 -- n )
+ /mod drop ;
 
 \ No check for a zero divisor, on purpose:
 \ 1 0 / gives -1. Forth 2012 leaves this
 \ open, and a test would cost bytes and
 \ time in every signed division.
-: /modf  ( n1 n2 -- n3 n4 )
+: /mod  ( n1 n2 -- n3 n4 )
  >r s>d r> fm/mod ;
 
-: */modf  ( n1 n2 n3 -- n4 n5 )
+: */mod  ( n1 n2 n3 -- n4 n5 )
  >r m* r> fm/mod ;
 
-: */f  ( n1 n2 n3 -- n4 )
- */modf nip ;
+: */  ( n1 n2 n3 -- n4 )
+ */mod nip ;
 
 : /s  ( n1 n2 -- n )
  /mods nip ;
@@ -826,9 +829,6 @@ Create rot-values
 
 : aligned  ( c_addr -- a_addr )
  [ cell 1- ] Literal + [ -1 cells ] Literal and ;
-
-: faligned  ( c_addr -- f_addr )
- [ 1 floats 1- ] Literal + [ -1 floats ] Literal and ;
 
 has? standardthreading has? compiler and [IF]
 : threading-method  ( -- n )
