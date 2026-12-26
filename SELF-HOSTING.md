@@ -88,17 +88,37 @@ Each stage ends in something tested. Stop or change course after any.
   supply that itself.
 - Some names share an address (second names, such as `ENDIF`).
 
-### 2. MVP: ten colon definitions
+### 2. MVP: ten colon definitions (done 2026-12-25)
 
-Compile about ten consecutive colon definitions from `kernel/prim.fs`
-in the simulator and match the host bytes. It needs headers
-(`word-threads` chains), symbol lookup, `:` and `;`, literals and some
-control flow. The symbol list comes from a finished build, so forward
-references can wait. It needs no REU, assembler or disk writing.
+`python3 selfhost/test.py [FIRST LAST]` compiles those definitions
+from `kernel/prim.fs` with `selfhost/meta.fs` in the simulator and
+compares with the host's bytes. `--break` spoils an expected byte.
 
-It is not useful by itself. It measures the two big risks: **compiler
-size** and **time per definition**. Write both down, and decide from
-them whether to continue.
+Byte-identical: `negate` to `*/` (the ten, 174 bytes), `/s` to `2*`,
+`(for)` to `j`, `bounds` to `delta-i`, `safe/string`. Not run in VICE.
+
+Supported: headers, calls, numbers, `IF ELSE THEN`, comments. `ELSE`
+is written but no matching range has used it. Anything else stops the
+build.
+
+| Measured (simulator, 1 MHz, no disk time) | |
+|---|---|
+| Compiler and `order` library | 1632 bytes |
+| Symbol table, 559 symbols | 7796 bytes (14 each) |
+| Free dictionary with both loaded | 19204 bytes |
+| Load the compiler | 18 s |
+| Load the symbol table | 74 s |
+| Compile the ten definitions | 2.0 s (0.2 s each) |
+
+What this says about the two risks:
+
+- **Size:** the symbol table is the big item, about as estimated. It
+  and today's compiler fit with 19 KB over; the full compiler will use
+  part of that.
+- **Time:** compiling looks affordable (about 2 minutes for 630
+  definitions this short; most are longer, so expect several times
+  that). Loading the symbol table is slow and would be paid on every
+  build until there is a saved dictionary.
 
 ### 3. The rest of the compiler
 
