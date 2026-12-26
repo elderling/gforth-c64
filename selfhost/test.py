@@ -28,13 +28,17 @@ PIECES = {
                "kernel-ec/errore.fs", "kernel/version.fs"],
               "str=", "version-string"),
     "c64io": (["kernel-ec/c64io.fs"], "ascii>petscii", "require"),
+    "int": (["kernel-ec/int.fs"], "tib", "boot"),
 }
 # Pieces that rely on the number base an earlier file left
 # (vars.fs: hex), as they do when the whole kernel is built.
 STARTS_HEX = {"strio"}
-# User variables inside a piece whose first value a LATER kernel
-# file (pass.fs, the last) stores. Until then they are zero.
+# Cells inside a piece whose final value a LATER kernel file stores.
+# User variables: stored by pass.fs, the last; zero until then.
 LATER = {"vars": ["normal-dp", "Last"]}
+# Deferred words c64io.fs points elsewhere: until then, the action
+# the piece itself gave them.
+RESET = {"int": {"(unclosed)": "(paren-eol)", "(refill-file)": "noop"}}
 # Target words meta.fs itself compiles.
 OWN = [":docol", ":dovar", ":docon", ":doacon", ":douser", ":dodefer",
        "noop", '(s")', '(.")', '(abort")', "lit", ";s", "branch", "?branch", "(do)",
@@ -46,7 +50,7 @@ def read(*path):
     full-line comments, indentation and stack comments. Blank lines
     stay: they matter."""
     with open(os.path.join(host.ROOT, *path), encoding="latin-1") as f:
-        return "".join(re.sub(r"\s\( [^)]*\)", "", line.lstrip(" \t") or "\n")
+        return "".join(re.sub(r"(?<!:)\s\( [^)]*\)", "", line.lstrip(" \t") or "\n")
                        for line in f
                        if not re.match(r"\s*\\([gG]?\s|$)", line))
 
@@ -122,6 +126,8 @@ def symbol_source(image, syms, used=None, own=(0, 0)):
 
     table = [f"{a:x} constant {n}\n" for a, k, n in syms
              if k != "immediate" and wanted(n)]
+    immediates = [f"{a:x} constant {n}\n" for a, k, n in syms
+                  if k == "immediate" and wanted(n)]
     # Constants' values, which the compiler needs (their code field
     # is :docon or :doacon, the value follows).
     docons = [a for a, _, n in syms if n in (":docon", ":doacon")]
@@ -130,6 +136,7 @@ def symbol_source(image, syms, used=None, own=(0, 0)):
               and not own[0] <= a < own[1]]
     return table, ("get-current tsyms set-current hex\n" + "".join(table)
                    + "tconsts set-current\n" + "".join(consts)
+                   + "timmed set-current\n" + "".join(immediates)
                    + "decimal set-current\n")
 
 
@@ -155,6 +162,15 @@ def check(image, syms, name):
         offset = int.from_bytes(image[user + 2 - host.BASE:][:2], "little")
         at = area + 2 + offset - start
         want[at:at + 2] = bytes(2)
+    for name_, action in RESET.get(name, {}).items():
+        word, xt = (next(a for a, _, n in syms if n == w)
+                    for w in (name_, action))
+        want[word + 2 - start:word + 4 - start] = xt.to_bytes(2, "little")
+    if name == "int":
+        # The 16 chain heads of forth-wordlist describe the finished
+        # dictionary; cross.fs fills them in when the build is done.
+        at = next(a for a, _, n in syms if n == "forth-wordlist") + 2 - start
+        want[at:at + 32] = bytes(32)
     if "--break" in sys.argv:
         want[len(want) // 2] ^= 1
     source = "".join(read(path) for path in PIECES[name][0])
@@ -163,6 +179,7 @@ def check(image, syms, name):
 
     # Only the symbols this source can name, to fit the RAM disk.
     used = {w.lower() for w in source.split()} | set(OWN)
+    used |= {w.lower() for w in RESET.get(name, {}).values()}
     table, symbols = symbol_source(image, syms, used, (start, end))
     files = {name: text.encode("latin-1") for name, text in {
         "order": read("kernel-ec", "order.fs"),

@@ -17,6 +17,8 @@
 \   ttop    words that run between definitions and inside [ ]
 \   tflags  the has? flags that are true
 \   tcond   the words that matter while skipping [IF] ... [THEN]
+\   timmed  the image's immediate words (their addresses), for
+\           POSTPONE and [COMPILE]
 \   theads is not a list: the newest header in each hash chain
 require order
 
@@ -27,6 +29,7 @@ wordlist constant timm
 wordlist constant ttop
 wordlist constant tflags
 wordlist constant tcond
+wordlist constant timmed
 create theads 16 cells allot
 4096 constant tsize
 create tbuf tsize allot
@@ -90,8 +93,10 @@ variable tdone
 variable tcount             \ definitions compiled
 
 : tliteral ( x -- ) s" lit" tcall t, ;
+\ A number with a dot is a double: two literals, high cell last.
 : tnumber ( c-addr u -- )
-    s>number? 0= abort" unknown word" drop tliteral ;
+    snumber? dup 0= abort" unknown word"
+    0< if tliteral else swap tliteral tliteral then ;
 
 \ cross.fs compiles a constant as its value, but only once it has
 \ been defined; an earlier use is an ordinary (forward) call.
@@ -138,6 +143,9 @@ variable name-at            \ >in in front of the name
 : t! ( x taddr -- )
     dup torg @ - tsize u< if t>h ! exit then
     base @ >r hex  cr ." P " u. u.  r> base ! ;
+: timm-call ( "name" -- )
+    parse-name timmed search-wordlist 0= abort" not immediate"
+    execute t, ;
 : tis ( taddr "name" -- ) parse-name tsym 2 + t! ;
 : tdefer ( "name" -- )
     thead  s" :dodefer" tcall  s" noop" tcall ;
@@ -208,6 +216,10 @@ timm set-current
 : exit s" ;s" tcall ;
 : if ( -- orig ) s" ?branch" tcall tmark> ;
 : then ( orig -- ) tresolve ;
+: endif ( orig -- ) tresolve ;
+\ Only of immediate words so far: anything else stops.
+: postpone timm-call ;
+: [compile] timm-call ;
 : else ( orig1 -- orig2 ) s" branch" tcall tmark> swap tresolve ;
 : begin ( -- dest ) tp @ ;
 : while ( dest -- orig dest ) s" ?branch" tcall tmark> swap ;
@@ -234,6 +246,7 @@ ttop set-current
 : ] t] ;
 : [if] 0= if tskip then ;
 : [ifundef] parse-name tdefined? if tskip then ;
+: [ifdef] parse-name tdefined? 0= if tskip then ;
 : [else] tskip ;
 : [then] ;
 : [endif] ;
@@ -259,6 +272,7 @@ ttop set-current
 : , t, ;
 : c, tc, ;
 : ! t! ;
+: a! t! ;
 : allot tallot ;
 \ Of the target: its cell alignment, and what stands in for
 \ cross.fs's memory regions (mach.fs: kernel-start, -size).
@@ -266,6 +280,8 @@ ttop set-current
 : unlock ;
 : lock ;
 : ram-dictionary ;
+\ Puts the next Create in ROM; there is none (has? rom).
+: const ;
 : borders $7ff $d000 ;
 : region ( addr len "name" -- ) drop ubase !  parse-name 2drop ;
 : user-region ;
@@ -290,6 +306,9 @@ ttop set-current
 : nip nip ;
 : char char ;
 : = = ;
+: or or ;
+\ From mach.fs, where only cross.fs sees it.
+8 constant bits/char
 : 2* 2* ;
 : cell+ cell+ ;
 \ compat/strcomp.fs asks whether to define its words.
@@ -304,9 +323,11 @@ true constant f83headerstring
 true constant standardthreading
 true constant compiler
 true constant ec
+true constant tib0
 \ Not flags: values from mach.fs that has? also reads.
 $8e constant ds-top
 $1b constant ds-bottom
+$10 constant word-threads
 set-current
 
 : compile-file ( c-addr u -- )

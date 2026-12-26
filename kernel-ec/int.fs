@@ -334,7 +334,6 @@ const Create ???  0 , 3 , char ? c, char ? c, char ? c,
 \ Not a FIELD: cross.fs stores no offset for it here.
 \G Get the address of the body of the word represented by @i{xt} (the
 \G address of the word's data field).
-drop drop
 
 has? standardthreading has? compiler and [IF]
 

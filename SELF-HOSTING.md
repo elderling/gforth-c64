@@ -232,14 +232,31 @@ read with `has?` (`ds-top`), and a padded header after an odd `allot`.
 - `prim` rerun in VICE: same bytes; compiler 8268 bytes, 11940 left
   with the whole symbol table.
 
+#### `int.fs` (done 2026-12-25)
+
+New piece `int` (`int.fs`, `tib` to `boot`): 65 colon definitions,
+`$2CAA`-`$3973`, 3274 bytes, identical. Not run in VICE.
+
+- Added: `ENDIF [IFDEF] A! OR`, double literals (`0.`), `const` (does
+  nothing: no ROM), `bits/char`, the `word-threads` and `tib0` flags.
+- `POSTPONE` and `[COMPILE]` work on immediate words only (their
+  addresses come from the host's list, word list `timmed`). Anything
+  else stops the build.
+- A `drop drop` left after `>BODY` was removed from `int.fs`: the
+  host image is identical without it.
+- Some cells are given their final value later, so the test expects
+  the earlier one: `(unclosed)` and `(refill-file)` (`c64io.fs`), and
+  the chain heads of `forth-wordlist` (end of the build).
+- Compile time 35 s (0.53 s a definition). Compiler: 8548 bytes;
+  10984 left in VICE with the whole symbol table.
+
 #### Next step
 
-**`int.fs`** (`tib` to `boot`), then **`comp.fs`** (`allot` to
-`marker`): `DOES>`, `Value`, `2Variable`, `:noname`, `postpone`,
-`compile-only`/`restrict`, `interpret/compile:`, compiled
-`IS`/`TO`. Each is 20 KB (8 KB stripped): with compiler and symbols
-that is tight on the simulator's 26 KB RAM disk, so use VICE
-(`vicetest.py` needs to take a piece name) or split the source.
+**`comp.fs`** (`allot` to `marker`): `DOES>`, `Value`, `2Variable`,
+`:noname`, `POSTPONE` of ordinary words, `compile-only`/`restrict`,
+`interpret/compile:`, compiled `IS`/`TO`. It is 20 KB (8 KB
+stripped), about `int.fs`'s size, which still fitted the simulator's
+26 KB RAM disk.
 
 Still to come after those: `cond.fs` (with `cbr.fs`, `cloop.fs`),
 `saccept.fs`, `quotes.fs`, `getdoers.fs`, `c64dos.fs`, `pass.fs`; then
