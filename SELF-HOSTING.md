@@ -124,8 +124,8 @@ What this says about the two risks:
 
 One feature group at a time, each tested on a piece that uses it:
 
-- all of `kernel/prim.fs`: strings, control structures and other
-  immediate words (each needs a version that runs while building)
+- ~~all of `kernel/prim.fs`~~ (done 2026-12-25, below)
+- strings and the other immediate words
 - defining words: `Variable Constant Value Defer User Alias Create`,
   the `A...` forms, `field`, `DOES>`, `interpret/compile:`
 - `[IF]` and `has?` with the flags from `mach.fs`
@@ -134,6 +134,38 @@ One feature group at a time, each tested on a piece that uses it:
 
 Known traps: `Alias` means a deferred word in `cross.fs` (`GOALS.md`),
 and cross cannot run its own `Create ... DOES>` words at build time.
+
+#### `kernel/prim.fs` (done 2026-12-25)
+
+`python3 selfhost/test.py` now compiles the whole file (it no longer
+takes a range): 100 colon definitions, `$115E`-`$1AA7`, 2378 bytes,
+identical. Not run in VICE. `ELSE` is now covered.
+
+Added: `EXIT`, `BEGIN WHILE REPEAT`, `DO ?DO LOOP +LOOP` (no
+`LEAVE`), `[ ]` with `Literal`, `[IF] [IFUNDEF] [ELSE] [THEN]
+[ENDIF]`, `has?`, `variable`, `create` with `c,`.
+
+Rules of `cross.fs` that the compiler has to copy:
+
+- A colon definition the image already has as a primitive is skipped
+  **up to the next blank line**, not to its `;`.
+- A constant is compiled as a literal only once it is defined; an
+  earlier use is a call.
+- A loop is one item on the control stack, so `WHILE` can be used
+  inside `?DO` (`-text` does).
+
+Still standing in for self-hosting: the symbol list and constant values
+come from the host, and the three true `has?` flags are listed in
+`meta.fs` rather than read from `mach.fs`.
+
+Compile time: 36 s for the file (0.36 s a definition), which suggests
+about 4 minutes for 630. Compiler: 5018 bytes without the `order`
+library, of which 2560 are the output buffer.
+
+The test is close to the RAM disk limit (26 KB): it strips comment
+lines and indentation, and loads only the symbols the source names. A
+larger kernel file will need the source in pieces or a bigger
+simulated disk.
 
 ### 4. Primitives (`arch/6502/prim.fs`)
 
