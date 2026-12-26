@@ -5,7 +5,8 @@
 \ strcomp.fs, io.fs, nio.fs, errore.fs, version.fs, int.fs, comp.fs, saccept.fs,
 \ doers.fs, cbr.fs, cloop.fs, quotes.fs, environ.fs,
 \ getdoers.fs, c64io.fs and c64dos.fs, from the start of the
-\ image.
+\ image, then finishes it with tfinish (meta.fs) in place of
+\ pass.fs.
 \ Sources are unchanged, on disk under the names they are
 \ included by, except where disk-name shortens one; prim.fs
 \ itself is "prim.fs".
@@ -62,4 +63,5 @@ set-current
     tconsts thost ttop 3 set-order
     ['] kernel-files catch
     only  r> base !  throw
-    talign ;                \ the next header would do this
+    talign                  \ the next header would do this
+    tfinish ;               \ after the last file: pass.fs's job

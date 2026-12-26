@@ -182,15 +182,12 @@ def build_kernel(image, syms):
     """The kernel in one session (load.fs): so far the pieces code,
     code2, prim, softuart, c64file, vars, strio, int, comp,
     saccept, cond, quotes, environ, getdoers, c64io and c64dos
-    of test.py, with nothing carried over by hand."""
+    of test.py, with nothing carried over by hand, then tfinish.
+    Only >boot's two cells are still expected to be zero."""
     start, end = host.BASE, test.piece_range(image, syms, "c64dos")[1]
     want = bytearray(image[:end - start])
     a, b = (at - start for at in test.BOOT_CELLS)
     want[a:b] = bytes(b - a)
-    # User variables that only tfinish stores, after the last file.
-    for at in test.user_cells(image, syms).values():
-        want[at - start:at - start + 2] = bytes(2)
-    test.no_chain_heads(syms, start, want)
     table, symbols = test.symbol_source(image, syms, own=(start, end))
     files = common_files()
     for disk_name, path in KERNEL.items():

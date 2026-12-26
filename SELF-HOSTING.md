@@ -342,12 +342,19 @@ Compiler: 9362 bytes; 10170 left in VICE with the whole symbol table
 
 #### Next step
 
-**Stage 6, the whole kernel** (below). Eleven chunks are done: every
-source file is compiled. Next is to finish the image in the same
-session: call `tfinish` (`meta.fs`) after the last file, as
-`test.py`'s `pass` piece does. Then `vicetest.py` should stop zeroing
-the user cells and chain heads. `>boot` (below) is still to do after
-that; until then `BOOT_CELLS` stay zero.
+**Stage 6, the whole kernel** (below). Twelve chunks are done: every
+source file is compiled, and `tfinish` finishes the image. Next is
+`>boot` (`arch/6502/mach.fs`): it stores `boot`'s body and
+`main-task`'s body into the two cells at `$080D` that `c64-cold`
+reads. Do the same after `tfinish` (in `meta.fs` or `load.fs`; `tsym`
+gives a code field address, and the body follows it), then drop
+`BOOT_CELLS` from `build_kernel` (`vicetest.py`). `test.py`'s `code`
+piece keeps them zero. That would complete stage 6: the whole image,
+with nothing zeroed.
+
+Checked in the host image (2026-12-26): `$080D` holds `$372A`, which
+is `boot`'s code field + 2, and `$080F` holds `$2182`, `main-task`'s
++ 2. Then run `./c64.sh && python3 selfhost/vicetest.py kernel`.
 
 **Done (2026-12-26):** `python3 selfhost/vicetest.py kernel` (the
 test formerly named `primfs`) compiles `arch/6502/prim.fs` with all
@@ -355,8 +362,10 @@ it includes, then `vars`, `basics`, `strcomp`, `io`, `nio`, `errore`,
 `version`, `int`, `comp`, `saccept`, `doers`, `cbr`, `cloop`,
 `quotes`, `environ`, `getdoers`, `c64io` and `c64dos`, in one VICE
 session, into the REU: `$07FF`-`$5A65`, 413 colon definitions, 21095
-bytes, identical. That is the length of the whole host image; the
-cells only `tfinish` and `>boot` fill in are still compared as zero.
+bytes, identical. That is the length of the whole host image.
+`tfinish` then stores `normal-dp`, `Last` and the 16 chain heads, and
+those are compared too; only the two cells `>boot` fills in are still
+compared as zero.
 
 - `load.fs` adds `include`, `require`, `undef-words` and `all-words`
   for use between definitions. The sources are read unchanged, so
@@ -371,8 +380,8 @@ cells only `tfinish` and `>boot` fill in are still compared as zero.
   image). `doers.fs` adds no bytes.
 - `require` in `load.fs` shortens the two names too long for the disk
   (`disk-name`): `../compat/strcomp.fs` and `kernel/version.fs`.
-- 9554 bytes free before compiling, 4430 after.
-- Compile 785 s, disk included; symbol table 113 s.
+- 9552 bytes free before compiling, 4428 after.
+- Compile 786 s, disk included; symbol table 113 s.
 
 `cond.fs`, `kernel.fs` and `main.fs` themselves are not compiled.
 `require` skips a file only if it was loaded under that same name.
@@ -384,19 +393,6 @@ the sources `require` it by; a line in `KERNEL` (`vicetest.py`) and
 the piece that gives `end` in `build_kernel`; then `./c64.sh &&
 python3 selfhost/vicetest.py kernel`, in the background (about 16
 minutes).
-
-For `tfinish` (read from the code, not yet run):
-
-- Call it in `build` (`load.fs`), after `talign`. `tfinish` is already
-  in `meta.fs` and nothing there should need changing.
-- It finds `normal-dp` and `Last` in `thost`, where compiling
-  `vars.fs` puts them, and the chain heads in `theads`, which `build`
-  zeroes first and every header updates.
-- `treu.fs`'s `tin?` is always true, so its stores go straight to the
-  REU; no `P` lines as in the simulator.
-- In `build_kernel` (`vicetest.py`), drop the `user_cells` loop and the
-  `no_chain_heads` call. Keep `BOOT_CELLS` zeroed until `>boot`.
-
 
 - A file name on disk is at most 16 characters; a longer `require`d
   name needs a line in `disk-name`.
