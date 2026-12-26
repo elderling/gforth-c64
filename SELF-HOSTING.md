@@ -342,16 +342,43 @@ Compiler: 9362 bytes; 10170 left in VICE with the whole symbol table
 
 #### Next step
 
-**Stage 6, the whole kernel** (below). Not started. Stages 4 and 5 are
-done: every byte of the image is built by some piece and compared, and
-the compiler can target the REU and save a `.prg`.
+**Stage 6, the whole kernel** (below). The first chunk is done; next
+is to add the files that follow to `selfhost/load.fs`, starting with
+`vars.fs` and `basics.fs`.
 
-**First chunk to try:** all of `arch/6502/prim.fs` in one session, into
-the REU (`vicetest.py`): the pieces `code`, `code2`, `prim`,
-`softuart`, `c64file`, which are adjacent in the image. Today each
-piece gets its own boot, with the earlier pieces' chain heads and
-addresses supplied by `test.case_source` and the host's symbol list.
-One session has to carry those over itself.
+**First chunk, done (2026-12-26):** `python3 selfhost/vicetest.py
+primfs` compiles `arch/6502/prim.fs` and all it includes in one VICE
+session, into the REU: `$07FF`-`$2113`, 104 colon definitions, 6421
+bytes, identical.
+
+- `load.fs` adds `include`, `require`, `undef-words` and `all-words`
+  for use between definitions. The sources are read unchanged, so
+  nothing is spliced or carried over by hand.
+- `kernel/doers.fs` never closed its `has? compiler 0=` block. The
+  host stops quietly at the end of the file; `meta.fs` does not. The
+  `[THEN]` was added (same host image).
+- 9838 bytes free before compiling, 7710 after. At that rate the whole
+  kernel fits (an extrapolation).
+- Compile 334 s, disk included; symbol table 116 s. At that rate the
+  whole image is about 18 minutes (an extrapolation).
+
+The rest of the image, in order (from the `require`s; `kernel.fs`,
+`cond.fs` and `main.fs` themselves are not compiled): `vars`,
+`basics`, `compat/strcomp.fs`, `io`, `nio`, `errore`,
+`kernel/version.fs`, `int`, `comp`, `saccept`, `cbr`, `cloop`,
+`doers`, `quotes`, `environ`, `getdoers`, `c64io`, `c64dos`, then
+`tfinish`. `int.fs` and `io.fs` load the earlier ones with `require`,
+which skips a file only if it was loaded under that same name.
+`kernel-ec/doers.fs` is in no `test.py` piece; it may add no bytes.
+
+Still to settle for the later files:
+
+- `compile-file` restores the number base, and some files rely on the
+  one an earlier file left (`strio`, `comp`, `quotes`). The list has
+  to keep the base from file to file.
+- A file name on disk is at most 16 characters, so `kernel-ec/...`
+  names need shorter ones in the list. So does
+  `require ../compat/strcomp.fs` in `io.fs` (20 characters).
 
 What stage 6 has to carry over from the test:
 

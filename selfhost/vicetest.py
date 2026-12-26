@@ -3,11 +3,13 @@
 
     ./c64.sh && python3 selfhost/vicetest.py [image | piece ...]
 
+"primfs" compiles all of prim.fs and what it includes in one
+session, from the sources as they are, with load.fs.
 "image" loads the host's image into the REU and saves it to disk
 again. A piece (a name from test.py) is compiled into the REU
 with the whole symbol table and saved to disk. Either way the
 file c1541 reads back must be the host's bytes. The default is
-image, code (machine code) and prim (colon words).
+image, primfs, code (machine code) and prim (colon words).
 
 What it adds to test.py (simulator): the real KERNAL and disk,
 and the REU as target memory (treu.fs). Times are C64 cycles,
@@ -62,7 +64,8 @@ def make_disk(work, files, prg=None):
     if prg:
         args += ["-write", prg, "host,p"]
     for name, text in files.items():
-        path = os.path.join(work, name + ".fs")
+        # A name may hold "/": it is only the name on the C64 disk.
+        path = os.path.join(work, name.replace("/", "_") + ".fs")
         with open(path, "w", encoding="latin-1", newline="") as f:
             f.write(text)
         args += ["-write", path, name + ",s"]
@@ -148,6 +151,55 @@ def spoil(want):
     return bytes(want)
 
 
+# The sources "primfs" reads, under the names they are included by.
+PRIMFS = {"prim.fs": "arch/6502/prim.fs",
+          "./zero.fs": "arch/6502/zero.fs",
+          "kernel/prim.fs": "kernel/prim.fs",
+          "kernel/doers.fs": "kernel/doers.fs",
+          "./softuart.fs": "arch/6502/softuart.fs",
+          "./c64file.fs": "arch/6502/c64file.fs"}
+
+
+def build_primfs(image, syms):
+    """arch/6502/prim.fs and its includes in one session (load.fs):
+    the pieces code, code2, prim, softuart and c64file of test.py,
+    with nothing carried over by hand."""
+    start, end = host.BASE, test.piece_range(image, syms, "c64file")[1]
+    want = bytearray(image[:end - start])
+    a, b = (at - start for at in test.BOOT_CELLS)
+    want[a:b] = bytes(b - a)
+    table, symbols = test.symbol_source(image, syms, own=(start, end))
+    files = common_files()
+    for disk_name, path in PRIMFS.items():
+        files[disk_name] = source(*path.split("/"))
+    for name, path in (("meta", "selfhost"), ("opcodes", "kernel-ec"),
+                       ("asm", "kernel-ec"), ("metaasm", "selfhost"),
+                       ("load", "selfhost")):
+        files[name] = source(path, name + ".fs")
+    files["syms"] = symbols
+    steps = [(c, "include " + c)
+             for c in ("timer", "order", "treu", "meta", "asm", "metaasm")]
+    steps += [("symbols", "t0 include syms t."), ("load", "include load"),
+              ("u2", UNUSED), ("compile", "t0 build t."), ("u3", UNUSED),
+              ("count", '." n " tcount @ u.'),
+              ("save", f't0 torg @ tp @ torg @ - s" out" tsave t.')]
+    with tempfile.TemporaryDirectory() as work:
+        disk = make_disk(work, files)
+        got, said = on_c64(work, disk, steps)
+
+    differ = test.compare(syms, start, spoil(want), got)
+    count = re.search(r"n (\d+)", said["count"]).group(1)
+    print(f"primfs ${start:04x}-${end - 1:04x}, {count} colon definitions: "
+          + (differ or f"SAME {len(want)} bytes"))
+    print(f"  dictionary: {len(table)} symbols, {free(said['u2'])} free "
+          f"before compiling, {free(said['u3'])} after")
+    print("  seconds, disk included: " + ", ".join(
+        f"{label} {seconds(said[label2]):.0f}" for label, label2 in (
+            ("load symbols", "symbols"), ("compile", "compile"),
+            ("save", "save"))))
+    return bool(differ)
+
+
 def build_piece(image, syms, name):
     start, end, want = test.expected(image, syms, name)
     table, symbols = test.symbol_source(image, syms, own=(start, end))
@@ -196,8 +248,9 @@ def main():
     image, syms = host.build()
     names = [a for a in sys.argv[1:] if not a.startswith("-")]
     failed = 0
-    for name in names or ["image", "code", "prim"]:
-        failed += (round_trip(image, syms) if name == "image"
+    whole = {"image": round_trip, "primfs": build_primfs}
+    for name in names or ["image", "primfs", "code", "prim"]:
+        failed += (whole[name](image, syms) if name in whole
                    else build_piece(image, syms, name))
     return 1 if failed else 0
 

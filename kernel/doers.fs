@@ -54,3 +54,6 @@ doer? :dovar 0= [IF] \D compileddofillers .( DOVAR )
 
 \D compileddofillers .( .)
 [THEN]
+
+\ Closes "has? compiler 0=" above.
+[THEN]
