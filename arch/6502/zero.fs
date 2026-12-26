@@ -96,6 +96,8 @@ dup constant >tib 2 +
 dup constant #tib 2 +
 dup constant tibstack 2 +
 dup constant >in 2 +
-drop
+has? ds-bottom <> [IF]
+    .( mach.fs: ds-bottom is wrong) abort
+[THEN]
 
 Create tib0 80 allot

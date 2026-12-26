@@ -232,8 +232,11 @@ CASES = {
              ': d s" MAX-D" environment? . u. u. ;\n'
              ': f s" floored" environment? . . ;\n'
              ': x s" MAX-NN" environment? . ;\n'
-             "n d f x\n",
-             "-1 32767 -1 32767 65535 -1 -1 0", None),
+             ': s s" STACK-CELLS" environment? . . ;\n'
+             ': h s" /HOLD" environment? . . ;\n'
+             ': p s" /PAD" environment? . . ;\n'
+             "n d f x s h p\n",
+             "-1 32767 -1 32767 65535 -1 -1 0 -1 57 -1 66 -1 132", None),
     "sourceid": (': t s" source-id ." evaluate ;\n'
                  "source-id 0> . t source-id 0> .\n", "-1 -1 -1", None),
     "sourcekb": (None, "0", ["source-id ."]),

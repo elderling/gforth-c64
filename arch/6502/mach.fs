@@ -75,6 +75,12 @@ false SetValue rom          \ false: .prg with BASIC stub
 \ list of files. 11.4.1.1 only asks that
 \ the limit be documented, as here.
 3 DefaultValue file-depth
+\ The data stack, in zero page (map in
+\ zero.fs). It grows DOWN from ds-top to
+\ ds-bottom, the first address above the
+\ variables. zero.fs checks ds-bottom.
+$8E SetValue ds-top
+$1B SetValue ds-bottom
 \ kernel-start and kernel-size are .prg values
 $07FF SetValue kernel-start \ PRG load address, 2 bytes below $0801
 false SetValue header

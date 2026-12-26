@@ -106,8 +106,8 @@ LABEL c64-cold
 	MAIN-R 1+ LDA,
 	12 STA,
 LABEL IntoForth
-	8E #. 	LDX,	\ data stack pointer, grows
-			\ down from $8E (see zero.fs)
+	has? ds-top #. LDX,	\ data stack
+			\ pointer (mach.fs, zero.fs)
 	IP-R	LDA,
 	IP	STA,
 	IP-R 1+ LDA,

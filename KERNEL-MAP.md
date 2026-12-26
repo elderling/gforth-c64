@@ -140,5 +140,7 @@ places where a lower file calls a higher one without naming it.
 2. Compiler and defining words (`comp`, `getdoers`, control structures)
 3. Errors (`catch`/`throw` in `basics`, `errore`, `DoError`)
 4. Colon fallbacks (`kernel/prim.fs`): which are used, which are slow
-5. C64 layer (`c64io`, `c64dos`, `softuart`, `c64file`)
+5. C64 layer (`c64io`, `c64dos`, `softuart`, `c64file`): checked off
+   2026-12-25 without a written review; the user learned it while we
+   built it
 6. The leaves (`c64dos`, `environ`): base image or disk

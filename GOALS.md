@@ -137,8 +137,8 @@ unordered.
 1. **Kernel review** (section at the end). Done: the map
    (`KERNEL-MAP.md`) and area 1, start-up and the interpreter
    (`kernel-review/`); areas 3 (errors), 2 (compiler) and 4 (colon words).
-   Area 4's oddities are settled (2026-12-25). Next: the user picks
-   area 5 or 6.
+   Area 4's oddities are settled (2026-12-25). Area 5 (C64
+   layer) is checked off without a review. Left: area 6.
 
 `ASSEMBLER` is done (2026-12-25): the mnemonics have their own
 word list (`asm-list`, `opcodes.fs`), `include asm` loads

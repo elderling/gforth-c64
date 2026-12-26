@@ -92,8 +92,8 @@ Area 4 (`04-colon-words.md`) is written, its `0>` bug fixed, and
 committed (full VICE suite passed).
 The "Oddities" are settled (division words and `r@` no longer deferred,
 `faligned` removed).
-**Next**: the user
-picks area 5 or 6 (end of `KERNEL-MAP.md`); reviews are
+Area 5 (C64 layer) is checked off without a written review.
+**Next**: area 6 (end of `KERNEL-MAP.md`) is what is left; reviews are
 `kernel-review/NN-<area>.md` (next is 05) in the shape of
 `01-startup-interpreter.md` (the five steps in `GOALS.md`, ASCII plus
 Mermaid). No Mermaid renderer: syntax is unchecked. Blocks
