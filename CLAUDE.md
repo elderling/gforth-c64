@@ -87,10 +87,14 @@ Last work (2026-12-25): kernel review. `KERNEL-MAP.md`, then areas 1
 `LEAVE` outside a loop are **intentional tradeoffs**, commented at the
 code; do not reopen them. A library that points a built-in deferred
 word at itself must undo it in `(forget)` (see the end of `ramfs.fs`).
-**Next**: ask the user to pick area 4, 5 or 6 from the end of
-`KERNEL-MAP.md`; write `kernel-review/NN-<area>.md` (next is 04) in the
-shape of `01-startup-interpreter.md` (the five steps in `GOALS.md`,
-ASCII plus Mermaid). No Mermaid renderer: syntax is unchecked. Blocks
+Area 4 (`04-colon-words.md`) is written, its `0>` bug fixed, and
+committed (full VICE suite passed).
+**Next**: discuss the "Oddities" in section 5 of that file (deferred
+`/` family, `faligned` without floating point). After that the user
+picks area 5 or 6 (end of `KERNEL-MAP.md`); reviews are
+`kernel-review/NN-<area>.md` (next is 05) in the shape of
+`01-startup-interpreter.md` (the five steps in `GOALS.md`, ASCII plus
+Mermaid). No Mermaid renderer: syntax is unchecked. Blocks
 are backlog. The user does not read very low-level source yet: finish,
 test and explain in plain terms.
 
@@ -159,6 +163,7 @@ up, stack at `$BC`) is out of date.
 - `scan` is high-level Forth, about 0.9 ms a character (defined only in `kernel-ec/basics.fs`); `k-line` is the fast code line reader
 - `kernel-ec/string.fs` (`-trailing blank search`): on the d64, `include string`. `test/sim` RAM disk is ~26 KB, so `loadtest.py` adds a library only to cases that include it
 - `KERNEL-MAP.md`: what each kernel file does and how they depend (kernel review)
+- 6502 speed candidates: one list, "Potential 6502 machine code optimizations" in `GOALS.md`
 - `kernel-review/`: one file per reviewed area (ASCII and Mermaid diagrams)
 - `kernel-ec/main.fs`: include list; `tools.fs` (`.s ? dump words`) is not built in: `c64.sh` writes it to the d64, `include tools`; `toolsext.fs` (`[if] [defined]`) likewise, `include toolsext`; `cbr.fs`/`cloop.fs` are in via `cond.fs`. `kernel.fs` includes `int.fs`, `comp.fs`, `saccept.fs`
 - `arch/6502/mach.fs`: image and dictionary `$07FF`..`$D000` (`kernel-size`; BASIC ROM off, see `c64-cold`); stack-size constants look like unused cross leftovers

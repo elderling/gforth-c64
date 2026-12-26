@@ -12,7 +12,7 @@ word	wordset	priority	in_build	source_files	stripped_vs_full	percent_complete	no
 +	CORE	High	yes	arch/6502/prim.fs wf.fs cross.fs			
 +!	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs			
 +FIELD	FACILITY-EXT	Medium	no	kernel-ec/structure.fs		100	Loaded from disk: include structure. A CREATE ... DOES> word: adds its offset to an address.
-+LOOP	CORE	High	yes	kernel-ec/cloop.fs locals.fs kernel/cond.fs	differs (interface not checked)		
++LOOP	CORE	High	yes	kernel-ec/cloop.fs locals.fs kernel/cond.fs	differs (interface not checked)		slow: (+loop) is colon, ~4000 cycles a step vs ~290 for LOOP (sim); see optimization list in GOALS.md
 +X/STRING	XCHAR-EXT	Low	no				
 ,	CORE	High	yes	kernel-ec/comp.fs compat/vocabulary.fs sokoban.fs	differs (interface not checked)		
 -	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs wf.fs			
@@ -29,7 +29,7 @@ word	wordset	priority	in_build	source_files	stripped_vs_full	percent_complete	no
 0<	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs			
 0<>	CORE-EXT	High	yes	arch/6502/prim.fs kernel/prim.fs			
 0=	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
-0>	CORE-EXT	High	yes	kernel/prim.fs			
+0>	CORE-EXT	High	yes	kernel/prim.fs			Fixed 2026-12-25: -32768 0> was true (kernel/prim.fs)
 1+	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
 1-	CORE	High	yes	arch/6502/prim.fs kernel/prim.fs cross.fs			
 2!	CORE	High	yes	kernel/prim.fs cross.fs			

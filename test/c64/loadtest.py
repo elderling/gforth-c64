@@ -174,6 +174,9 @@ CASES = {
     # up is the zero page user pointer; no other word may hide it
     "userptr": ("up @ main-task = . main-task up! up @ main-task = .\n",
                 "-1 -1", None),
+    # -32768 is its own negation
+    "zerocmp": ("-32768 0> . -32768 0<= . -32768 0>= . 1 0> . 0 0>= .\n",
+                "0 -1 0 -1 -1", None),
     "marker": (": a 1 . ;\nhere marker m\n: b 2 . ;\nm here = . a\n",
                "-1 1", None),
     "markerword": ("marker m\n: b ;\nm\nb\n", "?line 4: b", None),

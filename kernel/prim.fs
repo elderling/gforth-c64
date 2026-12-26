@@ -451,16 +451,17 @@ group  compare
 	[THEN]
     [THEN] ] ;
 
+\ Not "negate 0<" (upstream): the most negative number is its own
+\ negation, so that called it positive. 0>= is "0< 0=" for the same
+\ reason.
 : 0>  ( n -- f )
-    [ char 0x char 0 = [IF] ] negate [ [ELSE] ] swap [ [THEN] ]
-    0< ;
+    0 > ;
 
 : 0<=  ( n -- f )
     0> 0= ;
 
 : 0>=  ( n -- f )
-    [ char 0x char 0 = [IF] ] negate [ [ELSE] ] swap [ [THEN] ]
-    0<= ;
+    0< 0= ;
 
 : =  ( n1 n2 -- f )
     [ char x char 0 = [IF]

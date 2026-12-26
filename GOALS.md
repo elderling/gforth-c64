@@ -129,8 +129,8 @@ unordered.
 
 1. **Kernel review** (section at the end). Done: the map
    (`KERNEL-MAP.md`) and area 1, start-up and the interpreter
-   (`kernel-review/`); areas 3 (errors) and 2 (compiler).
-   Next: the user picks area 4, 5 or 6.
+   (`kernel-review/`); areas 3 (errors), 2 (compiler) and 4 (colon words).
+   Next: discuss area 4's oddities, then the user picks 5 or 6.
 
 `ASSEMBLER` is done (2026-12-25): the mnemonics have their own
 word list (`asm-list`, `opcodes.fs`), `include asm` loads
@@ -172,14 +172,7 @@ Also waiting, not yet ordered: file positioning,
 `FORGET`, `TIME&DATE`. Backburner until text editing is optimized:
 `EKEY` and the `K-` constants, `EMIT?` (now Low).
 
-Speed candidates raised 2026-12-24, none chosen (gains mostly unmeasured):
-per-line overhead in `include`; number conversion; `ram-read-line`;
-`scan` and `skip` in machine code (thought to matter little for loading);
-`/string` or `tuck` in machine code.
-
-Number conversion measured 2026-12-24 (sim): about 9 ms a number plus
-5 ms a digit (all colon words; `um*` is code). `1234 .` takes about
-41 ms, mostly digit extraction. Waiting on the assembler or a need.
+Speed candidates: see "Potential 6502 machine code optimizations".
 
 ### Done: two Forth speedups in `include` (2026-12-24)
 
@@ -414,6 +407,51 @@ bug; worth a look when their tests come up.
 Overlay design follows the REU steps above. `history` waits for REU.
 
 Parked items, not goals: `DEFERRED.md` (read only if asked).
+
+## Potential 6502 machine code optimizations (a later phase)
+
+The one list of candidates; add new ones here. None is chosen. Cycle
+counts are from the simulator, for one use with loop overhead removed
+(measured 2026-12-25 unless dated otherwise). For scale: `1+` (code)
+is 75, `swap` (code) 104, one `loop` step 291. RAM cost of a code
+version, and how often programs use each word, are not measured.
+
+A colon word is replaced by putting a code word of the same name in
+`arch/6502/prim.fs`; nothing else changes, so it can be undone.
+
+### Kernel words that are colon words now
+
+| Word | Cycles | Why it costs, or what else gains |
+|---|---|---|
+| `(+loop)` (`+loop`) | 4040 a step | start here: `cmove>` and `move` gain too |
+| `cmove>` | about 4200 a byte | uses `-1 +loop`; `cmove` (code) is 23. An upward `move` uses it |
+| `lshift`, `rshift` | 5250 to shift 8 bits | one `2*` a bit (`rshift`: not measured) |
+| `/`, `mod`, `/mod`, `*/`, `*/mod` | `/` 3345 | several colon levels (`um/mod` is code), and these are deferred words |
+| `2over` | 2000 | two `pick` |
+| `max`, `min` | `max` 1000 | built on `<` |
+| `compare` | about 860 a byte | its inner word `-text` is a `?do` loop |
+| `pick` | 820 | |
+| `*` | 760 | `um* drop` |
+| `<`, `>` | `<` 590 | `>` not measured |
+| `negate`, `within` | 500 | `negate` is `invert 1+`; `invert` 320 |
+| `cells`, `2*` | `cells` 430 | two colon levels to `dup +` |
+| `fill` | 360 a byte | |
+| `nip`, `tuck`, `?dup` | 210 to 280 | |
+| `/string` | not measured | uses `tuck` |
+| `scan`, `skip` | `scan` 0.9 to 1.5 ms a character | thought to matter little for loading |
+
+### Longer jobs (where time was seen to go)
+
+- Number conversion (2026-12-24): about 9 ms a number plus 5 ms a
+  digit, all colon words (`um*` is code). `1234 .` takes about 41 ms,
+  mostly digit extraction.
+- `include`, per line: after the 2026-12-24 speedups the largest costs
+  in `prof.py` are `disk-read-line`'s own steps and `k-line` (already
+  code).
+- `ram-read-line` (`kernel-ec/ramfs.fs`): 2.8 s of a 6.5 s
+  `include string` in VICE. Its `find-nl` is a Forth loop.
+- `order-find` (`kernel-ec/order.fs`): the loop has not been tuned
+  (timings under "Search-Order").
 
 ## Kernel review (after REU support)
 
