@@ -82,8 +82,11 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-**Current work (2026-12-26): self-hosting, on branch `self-hosting`.** Start
-at "Next step" in `SELF-HOSTING.md` (stage 6 done: `selfhost/load.fs` builds the whole kernel in one session, `vicetest.py kernel`, about 16 minutes, SAME; stage 7, own symbol table: steps 1 to 3 done: the full build uses no host symbol list; next: change a kernel source, rebuild and boot; see `SELF-HOSTING.md`).
+**Current work (2026-12-26): self-hosting, on branch `self-hosting`.** Stages
+1 to 7 are done: `selfhost/load.fs` builds the whole kernel on the C64 in one
+session with no host symbol list, also from a changed source, and the result
+boots (`vicetest.py kernel`, about 16 minutes, SAME). See "Next step" in
+`SELF-HOSTING.md`; stages 8 (speed) and 9 (clock time) are left.
 `selfhost/metaasm.fs` is the `Code` layer; load `tram.fs` (sim) or `treu.fs` (REU) before `meta.fs`.
 `python3 selfhost/test.py` (simulator, a few minutes) must report SAME for
 every piece; name pieces to run fewer (`code code2 softuart c64file prim vars environ strio c64io int comp cond saccept quotes getdoers c64dos pass`).

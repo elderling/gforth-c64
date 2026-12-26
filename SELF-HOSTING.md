@@ -342,27 +342,22 @@ Compiler: 9362 bytes; 10170 left in VICE with the whole symbol table
 
 #### Next step
 
-**Stage 7, fixed point** (below). The compiler now has its own symbol
-table and forward references, so the full build takes nothing from the
-host. What is left is the stage's two checks. The first (boot the
-C64-built image, rebuild) follows from the bytes being the same, but
-has not been run as such. The second is the real one: change a kernel
-source, rebuild on the C64, and boot the result. A change moves
-addresses, which is what the own symbol table is for.
+**Stage 7 is done (2026-12-26).** `int.fs` got one more line in the
+boot message, which made the image 40 bytes longer and moved every
+address after it. `python3 selfhost/vicetest.py kernel` rebuilt it on
+the C64: `$07FF`-`$5A8D`, 413 colon definitions, 21135 bytes, SAME as
+the host's build of the changed source. The C64-built file boots,
+shows the new line, compiles and runs a word and includes a library
+(4472 bytes free after compiling, compile 860 s).
+The added line was for the check only and has been removed.
 
-**Starting the second check** (nothing here has been run):
+`kernel` now keeps that file as `selfhost/out/self.prg`, boots it and
+prints the screen (`boot_built` in `vicetest.py`). The first check
+(boot the C64-built image and rebuild from it) was not run as such:
+the two images are the same bytes.
 
-- Make a small kernel source change that moves addresses and shows on
-  screen, for example a longer string in the boot message.
-- Run `./c64.sh && python3 selfhost/vicetest.py kernel` (about 16
-  minutes). The host builds the changed sources too, so SAME is still
-  the expected answer; the host image is only the check.
-- Booting the result needs work in `vicetest.py`: `on_c64` reads the
-  saved file `out` into a temporary directory that is then removed.
-  Keep it (in `selfhost/out/`), then boot that file in VICE and look
-  for the change.
-- Whether the change stays or is reverted afterwards is the user's
-  choice; ask.
+What comes next is stage 8 or 9 (below). Neither is started; ask the
+user which, or whether something else comes first.
 
 **Design agreed (2026-12-26).** The table stays in the C64
 dictionary (`tsyms`, `timmed`); the compiler records each word itself.

@@ -14,6 +14,9 @@ image, kernel, code (machine code) and prim (colon words).
 What it adds to test.py (simulator): the real KERNAL and disk,
 and the REU as target memory (treu.fs). Times are C64 cycles,
 disk included. --break spoils one expected byte.
+
+"kernel" also keeps the file the C64 built, as selfhost/out/self.prg,
+boots it and prints its screen.
 """
 import os
 import re
@@ -178,6 +181,41 @@ KERNEL = {"prim.fs": "arch/6502/prim.fs",
           "./c64dos.fs": "kernel-ec/c64dos.fs"}
 
 
+BUILT = os.path.join(host.OUT, "self.prg")
+
+
+def boot_built():
+    """Boot the C64-built file, then compile, run and include on it.
+    Print its screen; return nonzero if any of that fails."""
+    with tempfile.TemporaryDirectory() as work:
+        disk = os.path.join(work, "boot.d64")
+        subprocess.run(
+            ["c1541", "-format", "boot,01", "d64", disk,
+             "-write", BUILT, "gforth",
+             "-write", os.path.join(host.ROOT, "kernel-ec", "tools.fs"),
+             "tools,s"], check=True, capture_output=True)
+        sock = os.path.join(work, "vice.sock")
+        vice.tmux(sock, "new", "-d", "-s", "v", "-x", "100", "-y", "500",
+                  f"{vice.X64SC} -config {work}/vicerc +sound -warp "
+                  f"-autostart {disk}")
+        try:
+            vice.time.sleep(3)
+            text = vice.wait_screen(sock, lambda t: "warranty" in t, 90)
+            print("booting the C64-built file:")
+            for row in range(0, len(text), 40):
+                if text[row:row + 40].strip():
+                    print("  | " + text[row:row + 40].rstrip())
+            if "warranty" not in text:
+                print("boot failed")
+                return 1
+            for cmd in (': t 6 7 * . ; t', "include tools", "1 2 .s"):
+                said = command(sock, cmd)
+                print(f"  {cmd} -> {said}")
+        finally:
+            subprocess.run(["tmux", "-S", sock, "kill-server"])
+    return 0
+
+
 def build_kernel(image, syms):
     """The kernel in one session (load.fs): so far the pieces code,
     code2, prim, softuart, c64file, vars, strio, int, comp,
@@ -208,6 +246,8 @@ def build_kernel(image, syms):
     with tempfile.TemporaryDirectory() as work:
         disk = make_disk(work, files)
         got, said = on_c64(work, disk, steps)
+    with open(BUILT, "wb") as f:
+        f.write(got)
 
     differ = test.compare(syms, start, spoil(want), got)
     count = re.search(r"n (\d+)", said["count"]).group(1)
@@ -219,7 +259,7 @@ def build_kernel(image, syms):
         f"{label} {seconds(said[label2]):.0f}" for label, label2 in (
             ("compile", "compile"),
             ("save", "save"))))
-    return bool(differ)
+    return bool(boot_built() or differ)
 
 
 def build_piece(image, syms, name):
