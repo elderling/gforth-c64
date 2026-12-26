@@ -344,9 +344,30 @@ Compiler: 9362 bytes; 10170 left in VICE with the whole symbol table
 
 **Stage 7, fixed point** (below). Its first part is to stop taking the
 symbol list and constant values from the host: the compiler needs its
-own symbol table and forward references. Nothing of this is designed
-yet. Until it is done, a changed kernel source cannot be built on the
-C64, because the addresses in the list would be wrong.
+own symbol table and forward references. Until it is done, a changed
+kernel source cannot be built on the C64, because the addresses in the
+list would be wrong.
+
+Not designed yet. Agree the design with the user before coding. What
+the host list supplies now (`symbol_source` in `test.py`), and where
+`meta.fs` stands:
+
+| From the host | Used by | The compiler records it now? |
+|---|---|---|
+| address of every word (`tsyms`) | `compile-one`, `tsym` | only `thead` words, `code:` doers and aliases; **not colon definitions** (`tcolon` calls `theader`) |
+| addresses of immediate words (`timmed`) | `postpone`, `[compile]`, `[']` | no (`immediate` only sets the header flag) |
+| constant values (`tconsts`) | literals | yes, for constants it compiles itself |
+
+- `tdefined?` means "in the list, below `here`". With no host list it
+  becomes "in the list"; `skip-def`, `[ifdef]`, `[ifundef]` and `\-`
+  depend on it.
+- Forward references: a name not yet defined needs its cells patched
+  when it appears (`t!` can store anywhere in the REU image).
+- A possible first step, keeping the host list: record colon
+  definitions and immediates too, and have the build check each
+  against the host's value. That leaves only forward references to
+  find, and counts them.
+- Measure RAM before choosing a table layout: 4348 bytes are free.
 
 **Stage 6 is done (2026-12-26):** `python3 selfhost/vicetest.py kernel`
 (the test formerly named `primfs`) compiles `arch/6502/prim.fs` with all
