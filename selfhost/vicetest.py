@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Self-hosting on an emulated C64 (headless VICE, 1581, REU).
 
-    ./c64.sh && python3 selfhost/vicetest.py [image | kernel | piece ...]
+    ./c64.sh && python3 selfhost/vicetest.py [image | kernel | disk | piece ...]
 
 "kernel" compiles the kernel in one session, from the sources as
 they are, with load.fs: as far as that file's list goes.
@@ -17,9 +17,22 @@ disk included. --break spoils one expected byte.
 
 "kernel" also keeps the file the C64 built, as selfhost/out/self.prg,
 boots it and prints its screen.
+
+"disk" runs nothing: it writes selfhost/out/self.d81, the disk
+"kernel" builds from, to do that build by hand in VICE:
+
+    x64sc -drive8type 1581 -reu -reusize 512 -autostart selfhost/out/self.d81
+
+    include order   include treu      include meta   include asm
+    include metaasm include syms      include load   build
+    torg @ tp @ torg @ - s" out" tsave
+
+The disk holds copies: run it again after editing a source. That
+replaces the disk, and any "out" saved on it.
 """
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -216,6 +229,31 @@ def boot_built():
     return 0
 
 
+def kernel_files(image, syms):
+    """What "kernel" needs on its disk: name -> text."""
+    # An empty symbol list: the word lists load.fs expects, with
+    # nothing in them.
+    _, symbols = test.symbol_source(image, syms, used=set())
+    files = common_files()
+    for disk_name, path in KERNEL.items():
+        files[disk_name] = source(*path.split("/"))
+    for name, path in (("meta", "selfhost"), ("opcodes", "kernel-ec"),
+                       ("asm", "kernel-ec"), ("metaasm", "selfhost"),
+                       ("load", "selfhost")):
+        files[name] = source(path, name + ".fs")
+    files["syms"] = symbols
+    return files
+
+
+def write_disk(image, syms):
+    """Keep the disk of "kernel", for a build by hand."""
+    kept = os.path.join(host.OUT, "self.d81")
+    with tempfile.TemporaryDirectory() as work:
+        shutil.copy(make_disk(work, kernel_files(image, syms)), kept)
+    print("wrote " + os.path.relpath(kept, host.ROOT))
+    return False
+
+
 def build_kernel(image, syms):
     """The kernel in one session (load.fs): so far the pieces code,
     code2, prim, softuart, c64file, vars, strio, int, comp,
@@ -226,17 +264,7 @@ def build_kernel(image, syms):
     nothing zeroed."""
     start, end = host.BASE, test.piece_range(image, syms, "c64dos")[1]
     want = bytearray(image[:end - start])
-    # An empty symbol list: the word lists load.fs expects, with
-    # nothing in them. syms stays, to name a difference.
-    _, symbols = test.symbol_source(image, syms, used=set())
-    files = common_files()
-    for disk_name, path in KERNEL.items():
-        files[disk_name] = source(*path.split("/"))
-    for name, path in (("meta", "selfhost"), ("opcodes", "kernel-ec"),
-                       ("asm", "kernel-ec"), ("metaasm", "selfhost"),
-                       ("load", "selfhost")):
-        files[name] = source(path, name + ".fs")
-    files["syms"] = symbols
+    files = kernel_files(image, syms)  # syms: to name a difference
     steps = [(c, "include " + c)
              for c in ("timer", "order", "treu", "meta", "asm", "metaasm")]
     steps += [("symbols", "t0 include syms t."), ("load", "include load"),
@@ -310,7 +338,8 @@ def main():
     image, syms = host.build()
     names = [a for a in sys.argv[1:] if not a.startswith("-")]
     failed = 0
-    whole = {"image": round_trip, "kernel": build_kernel}
+    whole = {"image": round_trip, "kernel": build_kernel,
+             "disk": write_disk}
     for name in names or ["image", "kernel", "code", "prim"]:
         failed += (whole[name](image, syms) if name in whole
                    else build_piece(image, syms, name))
