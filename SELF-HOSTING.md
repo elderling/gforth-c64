@@ -348,8 +348,27 @@ own symbol table and forward references. Until it is done, a changed
 kernel source cannot be built on the C64, because the addresses in the
 list would be wrong.
 
-Not designed yet. Agree the design with the user before coding. What
-the host list supplies now (`symbol_source` in `test.py`), and where
+**Design agreed (2026-12-26).** The table stays in the C64
+dictionary (`tsyms`, `timmed`); the compiler records each word itself.
+A name not yet known compiles 0 and notes (cell, name) as a fixup,
+patched when the header appears; a fixup left at the end is an error.
+Small pieces in `test.py` keep using the host list. Held in reserve if
+RAM runs out: no name list, search the image's headers in the REU
+(likely slower; labels still need a list).
+
+1. **Done:** `trecord` in `meta.fs` records every header's name; a name
+   already listed must have the same address, or the build stops
+   (`host X here Y name : address differs`). Piece `cond` leaves its
+   own words out of the list (`RECORDS` in `test.py`), which tests
+   recording. Whole image SAME; 6650 bytes free after compiling (was
+   4348, as `thead` no longer adds a second entry), compile 807 s.
+2. **Next:** fixups. Measured in the host image: 65 forward cells, 39
+   words (colon definitions and data cells only, not assembler
+   references).
+3. Drop the host list from the full build.
+
+What the host list supplies (before step 1; `symbol_source` in
+`test.py`), and where `meta.fs` stood (`symbol_source` in `test.py`), and where
 `meta.fs` stands:
 
 | From the host | Used by | The compiler records it now? |

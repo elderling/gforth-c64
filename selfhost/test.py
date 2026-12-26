@@ -45,6 +45,9 @@ PIECES = {
     # of pass.fs and >boot.
     "pass": (["kernel-ec/c64dos.fs"], "dos-buf", "dos"),
 }
+# Pieces whose own words are left out of the symbol list, so that
+# meta.fs has to record them itself.
+RECORDS = {"cond"}
 # Pieces that rely on the number base an earlier file left
 # (vars.fs: hex), as they do when the whole kernel is built.
 STARTS_HEX = {"strio", "comp", "quotes"}
@@ -287,7 +290,11 @@ def check(image, syms, name):
     if name == "pass":
         assert end == host.BASE + len(image), "c64dos.fs is no longer last"
         used |= {"forth-wordlist", "boot", "main-task"}
-    table, symbols = symbol_source(image, syms, used, (start, end))
+    listed = syms
+    if name in RECORDS:
+        listed = [s for s in syms
+                  if s[1] == "doer" or not start <= s[0] < end]
+    table, symbols = symbol_source(image, listed, used, (start, end))
     if name == "pass":
         # What compiling vars.fs would have left for tfinish.
         cells = user_cells(image, syms)

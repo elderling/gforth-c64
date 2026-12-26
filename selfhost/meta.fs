@@ -64,16 +64,37 @@ variable udp-at             \ target address of udp's value
 \ A space if needed to make "here" even.
 : talign ( -- ) tp @ 1 and if bl tc, then ;
 
+\ The symbol table: tsyms and timmed. Every header's name is
+\ looked up there. If listed (by the host's symbol list), its
+\ address must be the one compiled; if not, it is recorded.
+create tname 32 allot       \ newest header's name, counted
+variable tlast              \ and its entry's value
+: tlisted ( -- 0 | xt n )
+    tname count tsyms search-wordlist
+    ?dup 0= if tname count timmed search-wordlist then ;
+: tadd ( x wid -- )         \ Constant, its name from tname
+    get-current >r set-current
+    tname count header, reveal docon: cfa, ,  r> set-current ;
+: trecord ( taddr -- )
+    dup tlast !
+    tlisted 0= if tsyms tadd exit then
+    execute 2dup <> if
+        hex ." host " u. ." here " u. tname count type
+        true abort"  : address differs"
+    then 2drop ;
+
 \ A header: link to the previous word in the same chain, length
 \ with the top bit set, name. It starts and ends aligned (ALLOT
 \ can leave "here" odd).
-: theader ( c-addr u -- )
+: (theader) ( c-addr u -- )
+    dup tname c!  2dup tname 1+ swap move
     talign
     2dup thread# cells theads + ( c-addr u head )
     dup @ >r  tp @ swap !  r> t,
     tp @ thdr !  dup 128 or tc,
     0 ?do dup i + c@ tc, loop drop
     talign ;
+: theader ( c-addr u -- ) (theader)  tp @ trecord ;
 
 : next-name ( -- c-addr u )
     begin parse-name dup 0= while
@@ -106,6 +127,7 @@ variable tcount             \ definitions compiled
 : compile-one ( c-addr u -- )
     2dup timm search-wordlist if >r 2drop r> execute exit then
     2dup 2>r constant? if 2r> 2drop tliteral exit then  2r>
+    2dup timmed search-wordlist abort" immediate, not in timm"
     2dup tsyms search-wordlist if execute t, 2drop exit then
     tnumber ;
 
@@ -126,7 +148,7 @@ variable name-at            \ >in in front of the name
     get-current >r set-current  constant  r> set-current ;
 \ Target header; its code field address is now known by name.
 : thead ( "name" -- )
-    >in @ name-at !  parse-name theader  tp @ tsyms hdef ;
+    >in @ name-at !  parse-name theader ;
 : tvariable ( "name" -- )
     thead  s" :dovar" tcall  tp @ thost hdef ;
 : tconstant ( x c-addr u "name" -- ) \ c-addr u: the doer
@@ -202,12 +224,14 @@ variable name-at            \ >in in front of the name
 : [name] parse-name postpone sliteral ; immediate
 : tallot ( n -- )
     dup troom  dup 0 ?do 0 tp @ i + tc! loop  tp +! ;
-: timmediate ( -- ) 64 tflag ;
+: timmediate ( -- )
+    64 tflag
+    tname count timmed search-wordlist
+    if drop else tlast @ timmed tadd then ;
 \ An alias is a deferred word of its own (as in cross.fs), but
 \ compiling its name calls the target directly.
 : talias ( taddr "name" -- )
-    >in @ name-at !  parse-name theader
-    s" :dodefer" tcall  dup t,  tsyms hdef ;
+    parse-name (theader)  s" :dodefer" tcall  dup t,  trecord ;
 
 \ Branch offsets are relative to the offset cell.
 : tmark> ( -- orig ) tp @ 0 t, ;
