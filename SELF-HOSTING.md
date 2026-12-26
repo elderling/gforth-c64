@@ -363,10 +363,6 @@ addresses, which is what the own symbol table is for.
   for the change.
 - Whether the change stays or is reverted afterwards is the user's
   choice; ask.
-- Doing the edit on the C64 itself (with Fed) is the stage's wording.
-  The build reads its sources from the test's disk, so an edit on the
-  host tests the same compiler; editing on the C64 also needs a source
-  disk that holds the files and Fed. Ask the user which is wanted.
 
 **Design agreed (2026-12-26).** The table stays in the C64
 dictionary (`tsyms`, `timmed`); the compiler records each word itself.
@@ -572,7 +568,11 @@ through which `tsave` writes the image to disk as a `.prg`.
 ### 7. Fixed point
 
 - Boot the C64-built image, rebuild from it, and get the same bytes.
-- Change a kernel source on the C64 (edit with Fed), rebuild and boot.
+- Change a kernel source, rebuild and boot. The C64-built image must be
+  identical to the host's build of the same changed sources. Where the
+  edit is made does not matter: the compiler only reads the files from
+  disk. Fed is part of the project, but self-hosting does not depend on
+  it.
 
 ### 8. Speed (only as measured)
 
