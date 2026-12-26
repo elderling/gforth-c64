@@ -385,7 +385,18 @@ the piece that gives `end` in `build_kernel`; then `./c64.sh &&
 python3 selfhost/vicetest.py kernel`, in the background (about 16
 minutes).
 
-Still to settle for the later files:
+For `tfinish` (read from the code, not yet run):
+
+- Call it in `build` (`load.fs`), after `talign`. `tfinish` is already
+  in `meta.fs` and nothing there should need changing.
+- It finds `normal-dp` and `Last` in `thost`, where compiling
+  `vars.fs` puts them, and the chain heads in `theads`, which `build`
+  zeroes first and every header updates.
+- `treu.fs`'s `tin?` is always true, so its stores go straight to the
+  REU; no `P` lines as in the simulator.
+- In `build_kernel` (`vicetest.py`), drop the `user_cells` loop and the
+  `no_chain_heads` call. Keep `BOOT_CELLS` zeroed until `>boot`.
+
 
 - A file name on disk is at most 16 characters; a longer `require`d
   name needs a line in `disk-name`.
