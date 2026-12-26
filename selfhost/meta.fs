@@ -243,6 +243,7 @@ timm set-current
 : is parse-name tsym 2 + tliteral  s" !" tcall ;
 : else ( orig1 -- orig2 ) s" branch" tcall tmark> swap tresolve ;
 : begin ( -- dest ) tp @ ;
+: again ( dest -- ) s" branch" tcall t<resolve ;
 : while ( dest -- orig dest ) s" ?branch" tcall tmark> swap ;
 : repeat ( orig dest -- ) s" branch" tcall t<resolve tresolve ;
 \ A loop is one control item, its start, so that WHILE inside

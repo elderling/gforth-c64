@@ -283,20 +283,34 @@ word (a deferred word holding its address, as in the image) and
 `[ ... [IF] ... ]` inside a definition already worked. These files
 define `LEAVE` but do not use it, so the compiler still has no `LEAVE`.
 
+#### `saccept.fs` and `quotes.fs` (done 2026-12-25)
+
+| Piece | Words | Bytes |
+|---|---|---|
+| `saccept` | `echo`, `accept`, `$42BC`-`$439B` | 224, identical |
+| `quotes` | `CLiteral` to `S\"`, `$46A6`-`$4A6B`, 14 colon definitions | 966, identical |
+
+Not run in VICE. The only addition to `meta.fs` was `AGAIN` (compiler
+9026 bytes; 10506 left in VICE with the whole symbol table, and `prim`
+rerun there gives the same bytes). `quotes` relies on the base being hex, like `strio` and
+`comp`. Its own `S" ." abort"` are compiled like any other definition
+and do not replace the compiler's.
+
 #### Next step
 
-**`saccept.fs`** (`echo`, `accept`), which is before `cond.fs` in the
-image, then `quotes.fs`. For each: add it to `PIECES` in `test.py`
+**`getdoers.fs`** (`docon:` to `dodoes:`), then `c64dos.fs` and
+`pass.fs`; then stage 4. For each: add it to `PIECES` in `test.py`
 (range from `selfhost/out/symbols.txt`) and run that piece. From a
 look at the sources, not yet tried:
 
-- `saccept.fs` starts with `require ./io.fs` and `Variable echo`.
-- `quotes.fs` has hex numbers, so it likely needs `STARTS_HEX`. It
-  redefines `abort" S" ." [compile]`, which `meta.fs` also handles
-  itself while compiling, and uses `comp'` and `c,` tables.
-
-Still to come after those: `getdoers.fs`, `c64dos.fs`, `pass.fs`;
-then stage 4.
+- `getdoers.fs` runs target words between definitions:
+  `does>-dummy (does-dummy)` makes a word with a `DOES>` part, and
+  `' (does-dummy) >code-address AConstant dodoes:` reads its code
+  field. The compiler has to supply both.
+- `pass.fs` runs host code (`UNLOCK`, `split-threads`) that stores
+  into the finished image: the chain heads, `normal-dp`, `Last`. The
+  compiler has to do that work itself rather than compile the file as
+  it stands.
 
 C64 RAM budget for a build, against about 29.5 KB free after boot:
 symbol table 9 KB (14 bytes a word), compiler 9 KB, `asm` 2-3 KB,

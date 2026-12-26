@@ -32,10 +32,12 @@ PIECES = {
     "comp": (["kernel-ec/comp.fs"], "allot", "marker"),
     # cond.fs only includes these two.
     "cond": (["kernel-ec/cbr.fs", "kernel-ec/cloop.fs"], "?struc", "?exit"),
+    "saccept": (["kernel-ec/saccept.fs"], "echo", "accept"),
+    "quotes": (["kernel-ec/quotes.fs"], "cliteral", 's\\"'),
 }
 # Pieces that rely on the number base an earlier file left
 # (vars.fs: hex), as they do when the whole kernel is built.
-STARTS_HEX = {"strio", "comp"}
+STARTS_HEX = {"strio", "comp", "quotes"}
 # Cells inside a piece whose final value a LATER kernel file stores.
 # User variables: stored by pass.fs, the last; zero until then.
 LATER = {"vars": ["normal-dp", "Last"]}
