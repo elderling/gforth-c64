@@ -342,15 +342,15 @@ Compiler: 9362 bytes; 10170 left in VICE with the whole symbol table
 
 #### Next step
 
-**Stage 6, the whole kernel** (below). Seven chunks are done; next is
-to add `quotes.fs` and `environ.fs` to `selfhost/load.fs`.
+**Stage 6, the whole kernel** (below). Eight chunks are done; next is
+to add `getdoers.fs` to `selfhost/load.fs`.
 
 **Done (2026-12-26):** `python3 selfhost/vicetest.py kernel` (the
 test formerly named `primfs`) compiles `arch/6502/prim.fs` with all
 it includes, then `vars`, `basics`, `strcomp`, `io`, `nio`, `errore`,
-`version`, `int`, `comp`, `saccept`, `doers`, `cbr` and `cloop`, in
-one VICE session, into the REU: `$07FF`-`$44AD`, 337 colon
-definitions, 15535 bytes, identical.
+`version`, `int`, `comp`, `saccept`, `doers`, `cbr`, `cloop`,
+`quotes` and `environ`, in one VICE session, into the REU:
+`$07FF`-`$4A5F`, 353 colon definitions, 16993 bytes, identical.
 
 - `load.fs` adds `include`, `require`, `undef-words` and `all-words`
   for use between definitions. The sources are read unchanged, so
@@ -365,14 +365,13 @@ definitions, 15535 bytes, identical.
   image). `doers.fs` adds no bytes.
 - `require` in `load.fs` shortens the two names too long for the disk
   (`disk-name`): `../compat/strcomp.fs` and `kernel/version.fs`.
-- 9670 bytes free before compiling, 5064 after. The image is 21095
+- 9618 bytes free before compiling, 4894 after. The image is 21095
   bytes; if the rest costs dictionary at the same rate as so far,
-  about 3400 bytes would be left at the end (an extrapolation).
-- Compile 659 s, disk included; symbol table 113 s.
+  about 3700 bytes would be left at the end (an extrapolation).
+- Compile 692 s, disk included; symbol table 112 s.
 
 The rest of the image, in order (`main.fs`; `kernel.fs`, `cond.fs`
-and `main.fs` themselves are not compiled): `quotes`, `environ`,
-`getdoers`, `c64io`, `c64dos`, then `tfinish`. `require` skips a file
+and `main.fs` themselves are not compiled): `getdoers`, `c64io`, `c64dos`, then `tfinish`. `require` skips a file
 only if it was loaded under that same name.
 
 Until the later files are in, the expected bytes in `vicetest.py`
@@ -387,14 +386,11 @@ To add a file (as done for `comp.fs`): a line in `kernel-files`
 `build_kernel`; then `./c64.sh && python3 selfhost/vicetest.py
 kernel`, in the background (about 15 minutes).
 
-`saccept.fs`, `cbr.fs` and `cloop.fs` needed nothing of their own
-either.
+`saccept.fs`, `cbr.fs`, `cloop.fs`, `quotes.fs` and `environ.fs`
+needed nothing of their own either.
 
-For `quotes.fs` and `environ.fs`: both have `test.py` pieces
-(`quotes` ends at `S\"`; it relies on the base being hex, which one
-session carries over).
-Disk names `./quotes.fs` and `./environ.fs` fit. In `build_kernel`
-the piece that gives `end` becomes `"environ"`.
+For `getdoers.fs`: it has a `test.py` piece (ends at `dodoes:`). In
+`build_kernel` the piece that gives `end` becomes `"getdoers"`.
 
 Still to settle for the later files:
 
