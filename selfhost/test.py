@@ -24,8 +24,14 @@ PIECES = {
     "prim": (["kernel/prim.fs"], "perform", '"newline'),
     "vars": (["kernel-ec/vars.fs", "kernel-ec/basics.fs"], "true", "hex"),
     "environ": (["kernel-ec/environ.fs"], "env=", "environment?"),
+    "strio": (["compat/strcomp.fs", "kernel-ec/io.fs", "kernel-ec/nio.fs",
+               "kernel-ec/errore.fs", "kernel/version.fs"],
+              "str=", "version-string"),
     "c64io": (["kernel-ec/c64io.fs"], "ascii>petscii", "require"),
 }
+# Pieces that rely on the number base an earlier file left
+# (vars.fs: hex), as they do when the whole kernel is built.
+STARTS_HEX = {"strio"}
 # User variables inside a piece whose first value a LATER kernel
 # file (pass.fs, the last) stores. Until then they are zero.
 LATER = {"vars": ["normal-dp", "Last"]}
@@ -117,10 +123,10 @@ def symbol_source(image, syms, used=None, own=(0, 0)):
     table = [f"{a:x} constant {n}\n" for a, k, n in syms
              if k != "immediate" and wanted(n)]
     # Constants' values, which the compiler needs (their code field
-    # is :docon, the value follows).
-    docon = next(a for a, _, n in syms if n == ":docon")
+    # is :docon or :doacon, the value follows).
+    docons = [a for a, _, n in syms if n in (":docon", ":doacon")]
     consts = [f"{cell(a + 2):x} constant {n}\n" for a, k, n in syms
-              if k == "word" and wanted(n) and cell(a) == docon
+              if k == "word" and wanted(n) and cell(a) in docons
               and not own[0] <= a < own[1]]
     return table, ("get-current tsyms set-current hex\n" + "".join(table)
                    + "tconsts set-current\n" + "".join(consts)
@@ -152,6 +158,8 @@ def check(image, syms, name):
     if "--break" in sys.argv:
         want[len(want) // 2] ^= 1
     source = "".join(read(path) for path in PIECES[name][0])
+    if name in STARTS_HEX:
+        source = "hex\n" + source
 
     # Only the symbols this source can name, to fit the RAM disk.
     used = {w.lower() for w in source.split()} | set(OWN)

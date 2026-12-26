@@ -248,6 +248,7 @@ ttop set-current
 : variable
     >in @ parse-name s" udp" compare 0= swap >in !
     tvariable  if tp @ udp-at ! then  0 t, ;
+: avariable tvariable 0 t, ;
 : create tvariable ;
 : user tuser ;
 : auser tuser ;
@@ -270,6 +271,32 @@ ttop set-current
 : user-region ;
 : setup-region ;
 
+\ The C64's own words that the sources run between
+\ definitions. Each is listed by hand: any other word the
+\ compiler does not define is an error.
+: hex hex ;
+: decimal decimal ;
+: 0= 0= ;
+: - - ;
+: + + ;
+: 1- 1- ;
+: lshift lshift ;
+: cells cells ;
+: and and ;
+: 2/ 2/ ;
+: dup dup ;
+: drop drop ;
+: swap swap ;
+: nip nip ;
+: char char ;
+: = = ;
+: 2* 2* ;
+: cell+ cell+ ;
+\ compat/strcomp.fs asks whether to define its words.
+: s" [char] " parse ;
+: environment? environment? ;
+: defined parse-name tdefined? ;
+
 \ The flags cross.fs has on for this build (mach.fs and its
 \ defaults). A flag not listed here is false.
 tflags set-current
@@ -284,5 +311,6 @@ set-current
 
 : compile-file ( c-addr u -- )
     base @ >r
-    forth-wordlist thost ttop 3 set-order  included  only
-    r> base ! ;
+    tconsts thost ttop 3 set-order
+    ['] included catch
+    only  r> base !  throw ;

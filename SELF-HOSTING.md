@@ -214,28 +214,32 @@ read with `has?` (`ds-top`), and a padded header after an odd `allot`.
 - Compiler: 7954 bytes without `order` (4096 of them the output
   buffer). In VICE it loads in 57 s, and 12300 bytes stay free with the
   whole symbol table.
-- Interpreting is still the C64's own: a word the compiler does not
-  define, used between definitions, runs on the C64 instead of
-  stopping the build. A wrong result would show in the byte compare.
+- Interpreting between definitions was still the C64's own (closed
+  below).
+
+#### Strict interpreting and `strio` (done 2026-12-25)
+
+- Between definitions only the compiler's words, the target's
+  constants and a short list of the C64's own (end of the `ttop` list
+  in `meta.fs`) are found. Anything else stops the build.
+- Constants from earlier pieces now have the target's values there;
+  before, the C64's own copy was silently used.
+- New piece `strio` (`compat/strcomp.fs`, `io.fs`, `nio.fs`,
+  `errore.fs`, `version.fs`): 32 colon definitions, `$2914`-`$2CA9`,
+  918 bytes, identical. Not run in VICE.
+- `strio` relies on the base `vars.fs` leaves (hex); the test sets it.
+- `AVariable` added; `aconstant` values are now passed in.
+- `prim` rerun in VICE: same bytes; compiler 8268 bytes, 11940 left
+  with the whole symbol table.
 
 #### Next step
 
-In order:
-
-1. **Stop on unknown words between definitions.** Today they run as
-   the C64's own. Keep the C64's arithmetic and stack words that the
-   sources really use; anything else is an error.
-2. **The files `int.fs` requires first:** `compat/strcomp.fs`,
-   `io.fs`, `nio.fs`, `errore.fs` (and `kernel/version.fs`, generated
-   by the host build). Small, so the simulator will do. They start at
-   `str=` (`$291C`, straight after `vars`) and end before `tib`, where
-   `int.fs` begins. New here: `AVariable`, perhaps `,"`.
-3. **`int.fs`** (`tib` to `boot`), then **`comp.fs`** (`allot` to
-   `marker`): `DOES>`, `Value`, `2Variable`, `:noname`, `postpone`,
-   `compile-only`/`restrict`, `interpret/compile:`, compiled
-   `IS`/`TO`. Each is 20 KB (8 KB stripped): with compiler and symbols
-   that is tight on the simulator's 26 KB RAM disk, so use VICE
-   (`vicetest.py` needs to take a piece name) or split the source.
+**`int.fs`** (`tib` to `boot`), then **`comp.fs`** (`allot` to
+`marker`): `DOES>`, `Value`, `2Variable`, `:noname`, `postpone`,
+`compile-only`/`restrict`, `interpret/compile:`, compiled
+`IS`/`TO`. Each is 20 KB (8 KB stripped): with compiler and symbols
+that is tight on the simulator's 26 KB RAM disk, so use VICE
+(`vicetest.py` needs to take a piece name) or split the source.
 
 Still to come after those: `cond.fs` (with `cbr.fs`, `cloop.fs`),
 `saccept.fs`, `quotes.fs`, `getdoers.fs`, `c64dos.fs`, `pass.fs`; then

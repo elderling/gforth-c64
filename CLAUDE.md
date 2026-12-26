@@ -83,9 +83,11 @@ BASIC's other zero page use is ignored.
 ## Status
 
 **Current work (2026-12-25): self-hosting, on branch `self-hosting`.** Start
-at "Next step" in `SELF-HOSTING.md`. `python3 selfhost/test.py` (simulator,
-about 2 min) must report SAME for every piece; name pieces to run fewer
-(`prim vars environ c64io`). After changing `meta.fs`, also run
+at "Next step" in `SELF-HOSTING.md` (`int.fs`, then `comp.fs`).
+`python3 selfhost/test.py` (simulator, a few minutes) must report SAME for
+every piece; name pieces to run fewer (`prim vars environ strio c64io`).
+An unknown word between definitions stops the build: the C64 words allowed
+there are listed at the end of `ttop` in `meta.fs`; add only as sources need. After changing `meta.fs`, also run
 `vicetest.py`. New piece: add to `PIECES` in `test.py`.
 
 Last work (2026-12-25): kernel review. `KERNEL-MAP.md`, then areas 1
