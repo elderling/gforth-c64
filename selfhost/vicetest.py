@@ -23,9 +23,12 @@ boots it and prints its screen.
 
     x64sc -drive8type 1581 -reu -reusize 512 -autostart selfhost/out/self.d81
 
-    include order   include treu      include meta   include asm
-    include metaasm include syms      include load   build
+    include setup        setup.fs: loads the compiler
+    build
     torg @ tp @ torg @ - s" out" tsave
+
+readme.txt, on the disk as "readme", says the same: to read it
+on the C64, type dos, then t:readme.
 
 The disk holds copies: run it again after editing a source. That
 replaces the disk, and any "out" saved on it.
@@ -242,6 +245,8 @@ def kernel_files(image, syms):
                        ("load", "selfhost")):
         files[name] = source(path, name + ".fs")
     files["syms"] = symbols
+    files["setup"] = source("selfhost", "setup.fs")
+    files["readme"] = source("selfhost", "readme.txt")
     return files
 
 
@@ -265,10 +270,8 @@ def build_kernel(image, syms):
     start, end = host.BASE, test.piece_range(image, syms, "c64dos")[1]
     want = bytearray(image[:end - start])
     files = kernel_files(image, syms)  # syms: to name a difference
-    steps = [(c, "include " + c)
-             for c in ("timer", "order", "treu", "meta", "asm", "metaasm")]
-    steps += [("symbols", "t0 include syms t."), ("load", "include load"),
-              ("u2", UNUSED), ("compile", "t0 build t."), ("u3", UNUSED),
+    steps = [(c, "include " + c) for c in ("timer", "setup")]
+    steps += [("u2", UNUSED), ("compile", "t0 build t."), ("u3", UNUSED),
               ("count", '." n " tcount @ u.'),
               ("save", f't0 torg @ tp @ torg @ - s" out" tsave t.')]
     with tempfile.TemporaryDirectory() as work:
