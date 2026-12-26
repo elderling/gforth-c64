@@ -2,8 +2,8 @@
 \ kernel-ec/main.fs (SELF-HOSTING.md, stage 6). Load it after
 \ meta.fs and metaasm.fs. So far it builds arch/6502/prim.fs and
 \ the files that one includes, then vars.fs, basics.fs,
-\ strcomp.fs, io.fs, nio.fs, errore.fs, version.fs, int.fs, comp.fs and saccept.fs,
-\ from the start of the image.
+\ strcomp.fs, io.fs, nio.fs, errore.fs, version.fs, int.fs, comp.fs, saccept.fs,
+\ doers.fs, cbr.fs and cloop.fs, from the start of the image.
 \ Sources are unchanged, on disk under the names they are
 \ included by, except where disk-name shortens one; prim.fs
 \ itself is "prim.fs".
@@ -41,7 +41,10 @@ set-current
     s" version.fs" included
     s" ./int.fs" included
     s" ./comp.fs" included
-    s" ./saccept.fs" included ;
+    s" ./saccept.fs" included
+    s" ./doers.fs" included       \ adds nothing: compiler is on
+    s" ./cbr.fs" included         \ main.fs gets these two through
+    s" ./cloop.fs" included ;     \ cond.fs
 
 \ Not compile-file, which puts the number base back after each
 \ file: some files rely on the base an earlier one left.

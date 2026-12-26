@@ -57,3 +57,4 @@ doer? :dovar 0= [IF] \D compileddofillers .( DOVAR )
 
 \D compileddofillers .( .)
 [THEN]
+[THEN]
