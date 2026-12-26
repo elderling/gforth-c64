@@ -108,7 +108,7 @@ def build_on_c64(work, disk):
 
 def main():
     image, syms = host.build()
-    start, end = test.prim_range(image, syms)
+    start, end = test.piece_range(image, syms, "prim")
     want = bytearray(image[start - host.BASE:end - host.BASE])
     if "--break" in sys.argv:
         want[len(want) // 2] ^= 1

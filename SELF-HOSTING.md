@@ -125,8 +125,10 @@ What this says about the two risks:
 One feature group at a time, each tested on a piece that uses it:
 
 - ~~all of `kernel/prim.fs`~~ (done 2026-12-25, below)
-- strings and the other immediate words
-- defining words: `Variable Constant Value Defer User Alias Create`,
+- ~~strings~~ (`s" ." abort"` done 2026-12-25; `C"` not yet) and the
+  other immediate words
+- defining words (below; still to do: `Value`, `field`, `DOES>`,
+  `interpret/compile:`). The list: `Variable Constant Value Defer User Alias Create`,
   the `A...` forms, `field`, `DOES>`, `interpret/compile:`
 - `[IF]` and `has?` with the flags from `mach.fs`
 - forward references, with our own symbol table instead of the host's
@@ -185,9 +187,59 @@ works with this Forth for what the test does (boot and read files).
 By size, 156 KB of sources would take about 12 minutes (an
 extrapolation; the 36 s above is without disk or comments).
 
+#### Defining words and strings (done 2026-12-25)
+
+`python3 selfhost/test.py [piece ...]` now compiles four pieces, all
+byte-identical. Only `prim` has been run in VICE.
+
+| Piece | Files | Bytes |
+|---|---|---|
+| `prim` | `kernel/prim.fs` | 2378 |
+| `vars` | `vars.fs`, `basics.fs` | 1544 |
+| `environ` | `environ.fs` | 492 |
+| `c64io` | `c64io.fs` | 2710 |
+
+Added: `Constant AConstant Variable Create User AUser Defer Alias
+immediate`, `, c, allot !` between definitions, user area initial
+values, `' ['] [char] recurse is`, `s" ." abort"`, `UNTIL`, values
+read with `has?` (`ds-top`), and a padded header after an odd `allot`.
+
+- The compiler now defines constant values and variable addresses
+  itself for the piece it compiles. The symbol list is still needed for
+  forward references and for other pieces.
+- `normal-dp` and `Last` start as zero: `pass.fs` stores them. The test
+  expects zero there until `pass.fs` is compiled.
+- A store outside the piece (`IS` on an earlier deferred word) is
+  printed and checked against the host image.
+- Compiler: 7954 bytes without `order` (4096 of them the output
+  buffer). In VICE it loads in 57 s, and 12300 bytes stay free with the
+  whole symbol table.
+- Interpreting is still the C64's own: a word the compiler does not
+  define, used between definitions, runs on the C64 instead of
+  stopping the build. A wrong result would show in the byte compare.
+
 #### Next step
 
-Strings and defining words, against `vars.fs` and `basics.fs`.
+In order:
+
+1. **Stop on unknown words between definitions.** Today they run as
+   the C64's own. Keep the C64's arithmetic and stack words that the
+   sources really use; anything else is an error.
+2. **The files `int.fs` requires first:** `compat/strcomp.fs`,
+   `io.fs`, `nio.fs`, `errore.fs` (and `kernel/version.fs`, generated
+   by the host build). Small, so the simulator will do. They start at
+   `str=` (`$291C`, straight after `vars`) and end before `tib`, where
+   `int.fs` begins. New here: `AVariable`, perhaps `,"`.
+3. **`int.fs`** (`tib` to `boot`), then **`comp.fs`** (`allot` to
+   `marker`): `DOES>`, `Value`, `2Variable`, `:noname`, `postpone`,
+   `compile-only`/`restrict`, `interpret/compile:`, compiled
+   `IS`/`TO`. Each is 20 KB (8 KB stripped): with compiler and symbols
+   that is tight on the simulator's 26 KB RAM disk, so use VICE
+   (`vicetest.py` needs to take a piece name) or split the source.
+
+Still to come after those: `cond.fs` (with `cbr.fs`, `cloop.fs`),
+`saccept.fs`, `quotes.fs`, `getdoers.fs`, `c64dos.fs`, `pass.fs`; then
+stage 4.
 
 C64 RAM budget for a build, against about 29.5 KB free after boot:
 symbol table 9 KB (14 bytes a word), compiler up to 8 KB (a guess),

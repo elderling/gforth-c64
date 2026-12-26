@@ -2,12 +2,17 @@
 \ for a piece of the target image. See SELF-HOSTING.md; test with
 \ selfhost/test.py.
 \
-\ So far: what kernel/prim.fs needs. Anything else stops the
-\ build. No strings, DOES>, LEAVE or general defining words.
+\ So far: what kernel/prim.fs, vars.fs, basics.fs, environ.fs
+\ and c64io.fs need.
+\ Anything else stops the build, except that an unknown word
+\ BETWEEN definitions runs as the C64's own. No DOES>, LEAVE,
+\ Value, C" or compiled IS.
 \
 \ Word lists:
 \   tsyms   target words, as constants holding their address
 \   tconsts target constants, as constants holding their value
+\   thost   target constants, variables and user variables,
+\           for use between definitions (value or address)
 \   timm    words that run while compiling (IF ; [ ...)
 \   ttop    words that run between definitions and inside [ ]
 \   tflags  the has? flags that are true
@@ -17,15 +22,21 @@ require order
 
 wordlist constant tsyms
 wordlist constant tconsts
+wordlist constant thost
 wordlist constant timm
 wordlist constant ttop
 wordlist constant tflags
 wordlist constant tcond
 create theads 16 cells allot
-2560 constant tsize
+4096 constant tsize
 create tbuf tsize allot
 variable torg               \ target address of tbuf's first byte
 variable tp                 \ target "here"
+variable thdr               \ newest header's count byte
+variable tself              \ code field of the current colon
+variable ubase              \ target address of the user area
+variable uoff               \ bytes of user area given out
+variable udp-at             \ target address of udp's value
 
 : set-origin ( taddr -- ) dup torg ! tp ! ;
 : t>h ( taddr -- addr ) torg @ - tbuf + ;
@@ -48,14 +59,19 @@ variable tp                 \ target "here"
     2dup + 1- c@               \ last character
     r> xor xor 15 and nip ;
 
+\ A space if needed to make "here" even.
+: talign ( -- ) tp @ 1 and if bl tc, then ;
+
 \ A header: link to the previous word in the same chain, length
-\ with the top bit set, name, a space if needed for alignment.
+\ with the top bit set, name. It starts and ends aligned (ALLOT
+\ can leave "here" odd).
 : theader ( c-addr u -- )
+    talign
     2dup thread# cells theads + ( c-addr u head )
     dup @ >r  tp @ swap !  r> t,
-    dup 128 or tc,
+    tp @ thdr !  dup 128 or tc,
     0 ?do dup i + c@ tc, loop drop
-    tp @ 1 and if bl tc, then ;
+    talign ;
 
 : next-name ( -- c-addr u )
     begin parse-name dup 0= while
@@ -96,7 +112,51 @@ variable tcount             \ definitions compiled
 
 : tcolon ( "name" -- )
     parse-name 2dup tdefined? if 2drop skip-def exit then
-    theader  s" :docol" tcall  1 tcount +!  t] ;
+    theader  tp @ tself !  s" :docol" tcall  1 tcount +!  t] ;
+
+\ Defining words make the host word for a new name by parsing
+\ the name again for the C64's own CONSTANT.
+variable name-at            \ >in in front of the name
+: hdef ( x wid -- )
+    name-at @ >in !
+    get-current >r set-current  constant  r> set-current ;
+\ Target header; its code field address is now known by name.
+: thead ( "name" -- )
+    >in @ name-at !  parse-name theader  tp @ tsyms hdef ;
+: tvariable ( "name" -- )
+    thead  s" :dovar" tcall  tp @ thost hdef ;
+: tconstant ( x c-addr u "name" -- ) \ c-addr u: the doer
+    thead  tcall  dup t,  dup tconsts hdef  thost hdef ;
+\ A user variable's code field is followed by its offset in the
+\ user area. udp counts the bytes given out.
+: tuser ( "name" -- )
+    thead  s" :douser" tcall  uoff @ t,
+    ubase @ uoff @ + thost hdef  2 uoff +!
+    udp-at @ ?dup if uoff @ swap t>h ! then ;
+\ A store outside the buffer (IS on an earlier deferred word)
+\ is printed: selfhost/test.py checks it against the image.
+: t! ( x taddr -- )
+    dup torg @ - tsize u< if t>h ! exit then
+    base @ >r hex  cr ." P " u. u.  r> base ! ;
+: tis ( taddr "name" -- ) parse-name tsym 2 + t! ;
+: tdefer ( "name" -- )
+    thead  s" :dodefer" tcall  s" noop" tcall ;
+
+\ A string is a call, then a count, the characters and a space
+\ if needed for alignment.
+: tstring ( c-addr u "ccc<quote>" -- )
+    tcall  [char] " parse  dup tc,
+    0 ?do dup i + c@ tc, loop drop  talign ;
+\ A name with a quote in it cannot be written with S" .
+: [name] parse-name postpone sliteral ; immediate
+: tallot ( n -- )
+    dup troom  tp @ t>h over 0 fill  tp +! ;
+: timmediate ( -- ) thdr @ t>h dup c@ 64 or swap c! ;
+\ An alias is a deferred word of its own (as in cross.fs), but
+\ compiling its name calls the target directly.
+: talias ( taddr "name" -- )
+    >in @ name-at !  parse-name theader
+    s" :dodefer" tcall  dup t,  tsyms hdef ;
 
 \ Branch offsets are relative to the offset cell.
 : tmark> ( -- orig ) tp @ 0 t, ;
@@ -131,7 +191,16 @@ tcond set-current
 
 \ While compiling.
 timm set-current
+: until ( dest -- ) s" ?branch" tcall t<resolve ;
 : \ postpone \ ;
+: \g postpone \ ;
+: [char] parse-name drop c@ tliteral ;
+: recurse tself @ t, ;
+: chars ;
+: ['] parse-name tsym tliteral ;
+: s" [name] (S") tstring ;
+: ." [name] (.") tstring ;
+: abort" [name] (ABORT") tstring ;
 : ( postpone ( ;
 : ; s" ;s" tcall true tdone ! ;
 : [ true tdone ! ;
@@ -157,6 +226,9 @@ timm set-current
 \ Between definitions, and inside [ ].
 ttop set-current
 : \ postpone \ ;
+: \g postpone \ ;
+\ "\- name rest": rest is for when name is not defined yet.
+: \- parse-name tdefined? if postpone \ then ;
 : ( postpone ( ;
 : : tcolon ;
 : ] t] ;
@@ -169,9 +241,34 @@ ttop set-current
 : e? flag? ;
 : groupadd drop ;
 : group parse-name 2drop ;
-: variable parse-name theader  s" :dovar" tcall  0 t, ;
-: create parse-name theader  s" :dovar" tcall ;
+: require parse-name 2drop ;
+: ' parse-name tsym ;
+: constant s" :docon" tconstant ;
+: aconstant s" :doacon" tconstant ;
+: variable
+    >in @ parse-name s" udp" compare 0= swap >in !
+    tvariable  if tp @ udp-at ! then  0 t, ;
+: create tvariable ;
+: user tuser ;
+: auser tuser ;
+: alias talias ;
+: defer tdefer ;
+: is tis ;
+: immediate timmediate ;
+: , t, ;
 : c, tc, ;
+: ! t! ;
+: allot tallot ;
+\ Of the target: its cell alignment, and what stands in for
+\ cross.fs's memory regions (mach.fs: kernel-start, -size).
+2 constant /maxalign
+: unlock ;
+: lock ;
+: ram-dictionary ;
+: borders $7ff $d000 ;
+: region ( addr len "name" -- ) drop ubase !  parse-name 2drop ;
+: user-region ;
+: setup-region ;
 
 \ The flags cross.fs has on for this build (mach.fs and its
 \ defaults). A flag not listed here is false.
@@ -179,7 +276,13 @@ tflags set-current
 true constant f83headerstring
 true constant standardthreading
 true constant compiler
+true constant ec
+\ Not flags: values from mach.fs that has? also reads.
+$8e constant ds-top
+$1b constant ds-bottom
 set-current
 
 : compile-file ( c-addr u -- )
-    forth-wordlist ttop 2 set-order  included  only ;
+    base @ >r
+    forth-wordlist thost ttop 3 set-order  included  only
+    r> base ! ;

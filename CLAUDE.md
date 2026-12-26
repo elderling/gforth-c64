@@ -83,8 +83,10 @@ BASIC's other zero page use is ignored.
 ## Status
 
 **Current work (2026-12-25): self-hosting, on branch `self-hosting`.** Start
-at "Next step" in `SELF-HOSTING.md`. `python3 selfhost/test.py` (simulator)
-must report SAME.
+at "Next step" in `SELF-HOSTING.md`. `python3 selfhost/test.py` (simulator,
+about 2 min) must report SAME for every piece; name pieces to run fewer
+(`prim vars environ c64io`). After changing `meta.fs`, also run
+`vicetest.py`. New piece: add to `PIECES` in `test.py`.
 
 Last work (2026-12-25): kernel review. `KERNEL-MAP.md`, then areas 1
 (start-up, interpreter), 3 (errors, `02-errors.md`), 2 (compiler,

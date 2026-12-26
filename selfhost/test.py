@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Compile kernel/prim.fs with meta.fs in the simulator and compare
-its colon words with the host's bytes.
+"""Compile pieces of the kernel with meta.fs in the simulator and
+compare them with the host's bytes.
 
-    ./c64.sh && python3 selfhost/test.py
+    ./c64.sh && python3 selfhost/test.py [piece ...]
 
 Also reports cycles and dictionary bytes. --break spoils one
 expected byte, to check that a difference is reported.
@@ -19,10 +19,19 @@ sys.path.insert(0, os.path.join(host.ROOT, "test", "sim"))
 import sim  # noqa: E402
 
 CPU_HZ = 985248  # PAL C64
-# The first and last words kernel/prim.fs adds to the image.
-FIRST, LAST = "perform", '"newline'
+# name: (source files, first and last word they add to the image).
+PIECES = {
+    "prim": (["kernel/prim.fs"], "perform", '"newline'),
+    "vars": (["kernel-ec/vars.fs", "kernel-ec/basics.fs"], "true", "hex"),
+    "environ": (["kernel-ec/environ.fs"], "env=", "environment?"),
+    "c64io": (["kernel-ec/c64io.fs"], "ascii>petscii", "require"),
+}
+# User variables inside a piece whose first value a LATER kernel
+# file (pass.fs, the last) stores. Until then they are zero.
+LATER = {"vars": ["normal-dp", "Last"]}
 # Target words meta.fs itself compiles.
-OWN = [":docol", ":dovar", "lit", ";s", "branch", "?branch", "(do)",
+OWN = [":docol", ":dovar", ":docon", ":doacon", ":douser", ":dodefer",
+       "noop", '(s")', '(.")', '(abort")', "lit", ";s", "branch", "?branch", "(do)",
        "(?do)", "(loop)", "(+loop)", "unloop"]
 
 
@@ -33,7 +42,7 @@ def read(*path):
     with open(os.path.join(host.ROOT, *path), encoding="latin-1") as f:
         return "".join(re.sub(r"\s\( [^)]*\)", "", line.lstrip(" \t") or "\n")
                        for line in f
-                       if not re.match(r"\s*\\(\s|$)", line))
+                       if not re.match(r"\s*\\([gG]?\s|$)", line))
 
 
 def chain_heads(image, syms, start):
@@ -92,11 +101,12 @@ def compare(syms, start, want, got):
             f" {len(want)} bytes wanted, {len(got)} built")
 
 
-def symbol_source(image, syms, used=None):
+def symbol_source(image, syms, used=None, own=(0, 0)):
     """The host's symbol list as Forth source for meta.fs, and its
     lines. used: take only these names (lower case). Immediate words
     are left out: calling one instead of running it would compile
-    wrong code silently."""
+    wrong code silently. own: the range being compiled, whose
+    constants the compiler has to define for itself."""
     def wanted(name):
         return used is None or name.lower() in used
 
@@ -110,44 +120,52 @@ def symbol_source(image, syms, used=None):
     # is :docon, the value follows).
     docon = next(a for a, _, n in syms if n == ":docon")
     consts = [f"{cell(a + 2):x} constant {n}\n" for a, k, n in syms
-              if k == "word" and wanted(n) and cell(a) == docon]
+              if k == "word" and wanted(n) and cell(a) == docon
+              and not own[0] <= a < own[1]]
     return table, ("get-current tsyms set-current hex\n" + "".join(table)
                    + "tconsts set-current\n" + "".join(consts)
                    + "decimal set-current\n")
 
 
-def prim_range(image, syms):
-    """Where kernel/prim.fs's colon words sit: (start, end)."""
-    # The range ends with the data of "newline: a count and that
-    # many characters after its code field.
-    start = host.word_range(image, syms, FIRST, FIRST)[0]
-    last = next(a for a, _, n in syms if n == LAST)
-    return start, last + 3 + image[last + 2 - host.BASE]
+def piece_range(image, syms, name):
+    """Where a piece sits in the host image: (start, end)."""
+    _, first, last = PIECES[name]
+    start, end = host.word_range(image, syms, first, last)
+    if name == "prim":
+        # The data of "newline follows its header: a count and
+        # that many characters.
+        at = next(a for a, _, n in syms if n == last)
+        end = at + 3 + image[at + 2 - host.BASE]
+    return start, end
 
 
-def main():
-    image, syms = host.build()
-    start, end = prim_range(image, syms)
+def check(image, syms, name):
+    start, end = piece_range(image, syms, name)
     want = bytearray(image[start - host.BASE:end - host.BASE])
+    for late in LATER.get(name, []):
+        # A user word's data is its offset in main-task's area.
+        area, user = (next(a for a, _, n in syms if n == w)
+                      for w in ("main-task", late))
+        offset = int.from_bytes(image[user + 2 - host.BASE:][:2], "little")
+        at = area + 2 + offset - start
+        want[at:at + 2] = bytes(2)
     if "--break" in sys.argv:
         want[len(want) // 2] ^= 1
-    source = read("kernel", "prim.fs")
+    source = "".join(read(path) for path in PIECES[name][0])
 
     # Only the symbols this source can name, to fit the RAM disk.
-    # Immediate words are left out: calling one instead of running
-    # it would compile wrong code silently.
     used = {w.lower() for w in source.split()} | set(OWN)
-    table, symbols = symbol_source(image, syms, used)
+    table, symbols = symbol_source(image, syms, used, (start, end))
     files = {name: text.encode("latin-1") for name, text in {
         "order": read("kernel-ec", "order.fs"),
         "meta": read("selfhost", "meta.fs"),
         "syms": symbols,
         "case": case_source(image, syms, start),
-        "prim": source,
+        "src": source,
     }.items()}
     steps = ["include order", "unused .( U0 ) u.", "include meta",
              "unused .( U1 ) u.", "include syms", "unused .( U2 ) u.",
-             "include case", 's" prim" compile-file', "dump"]
+             "include case", 's" src" compile-file', "dump"]
     typed = lambda n: "".join(s + "\n" for s in steps[:n])
 
     _, ready = run(files, typed(7))
@@ -157,17 +175,30 @@ def main():
     lines = re.findall(r"HEX ([0-9A-Fa-f ]+)", text)
     got = bytes(int(b, 16) for line in lines for b in line.split())
     count = re.search(r"COUNT (\d+)", text)
-    if not count or "error" in text:
+    if not count or "error" in text or "<<<" in text:
         sys.exit(text[-1500:])
     differ = compare(syms, start, bytes(want), got)
-    print(f"kernel/prim.fs ${start:04x}-${end - 1:04x}, "
+    patches = [(int(a, 16), int(x, 16)) for a, x in
+               re.findall(r"P ([0-9A-Fa-f]+) ([0-9A-Fa-f]+) ", text)]
+    for addr, x in patches:
+        cell = image[addr - host.BASE:addr - host.BASE + 2]
+        if int.from_bytes(cell, "little") != x:
+            differ = differ or f"DIFFER: stored ${x:04x} at ${addr:04x}"
+    print(f"{name} ${start:04x}-${end - 1:04x}, "
           f"{count.group(1)} colon definitions: "
-          + (differ or f"SAME {len(want)} bytes"))
+          + (differ or f"SAME {len(want)} bytes")
+          + (f", {len(patches)} stores outside it" if patches else ""))
     free = [int(x) for x in re.findall(r"U[012] (\d+)", text)]
-    print(f"dictionary: compiler {free[0] - free[1]} bytes, "
+    print(f"  dictionary: compiler {free[0] - free[1]} bytes, "
           f"{len(table)} symbols {free[1] - free[2]} bytes; compile "
           f"{(built - ready) / CPU_HZ:.1f} s at 1 MHz, no disk time")
-    return 1 if differ else 0
+    return bool(differ)
+
+
+def main():
+    image, syms = host.build()
+    names = [a for a in sys.argv[1:] if a != "--break"] or list(PIECES)
+    return 1 if sum(check(image, syms, n) for n in names) else 0
 
 
 if __name__ == "__main__":
