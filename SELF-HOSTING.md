@@ -167,6 +167,20 @@ lines and indentation, and loads only the symbols the source names. A
 larger kernel file will need the source in pieces or a bigger
 simulated disk.
 
+#### Next step (suggested 2026-12-25, not yet agreed)
+
+A VICE test that compiles `kernel/prim.fs`, unstripped, from a 1581
+image with the REU enabled, and measures it. It would check that the
+compiler works outside the simulator (not yet tried; a 1581 has not
+been tried with this Forth either) and lift the 26 KB limit for larger
+files. Keep the simulator for small pieces. Then strings and defining
+words, against `vars.fs` and `basics.fs`.
+
+C64 RAM budget for a build, against about 29.5 KB free after boot:
+symbol table 9 KB (14 bytes a word), compiler up to 8 KB (a guess),
+`asm` 2-3 KB, search-order and REU libraries 2-3 KB. If short: symbol
+table in the REU, or the unused RAM at `$D000`-`$FFFF` (needs banking).
+
 ### 4. Primitives (`arch/6502/prim.fs`)
 
 - Point the assembler (`include asm`) at the target.
