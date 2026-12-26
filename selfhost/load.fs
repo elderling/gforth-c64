@@ -1,12 +1,9 @@
 \ The C64 load file for the self-hosted build, in place of
 \ kernel-ec/main.fs (SELF-HOSTING.md, stage 6). Load it after
-\ meta.fs and metaasm.fs. So far it builds arch/6502/prim.fs and
-\ the files that one includes, then vars.fs, basics.fs,
-\ strcomp.fs, io.fs, nio.fs, errore.fs, version.fs, int.fs, comp.fs, saccept.fs,
-\ doers.fs, cbr.fs, cloop.fs, quotes.fs, environ.fs,
-\ getdoers.fs, c64io.fs and c64dos.fs, from the start of the
-\ image, then finishes it with tfinish and tboot (meta.fs) in
-\ place of pass.fs and >boot.
+\ meta.fs and metaasm.fs. It builds the files that
+\ arch/6502/manifest.fs lists, from the start of the image, then
+\ finishes it with tfinish and tboot (meta.fs) in place of pass.fs
+\ and >boot.
 \ Sources are unchanged. Every name on the disk is a plain file
 \ name, so the files can be copied back to the host; disk-name
 \ turns the name a source asks for into it.
@@ -39,26 +36,26 @@ get-current ttop set-current
 2 constant cell
 set-current
 
-\ The files in image order. require compares names, so a file is
-\ listed under the name the other sources require it by.
+\ The manifest's kernel-file names, counted strings, ended by an
+\ empty one. Read now, not by build, so that no source file is
+\ open for it then (only 3 can be). In a buffer: include puts the
+\ manifest's own name in the dictionary, ahead of what it compiles.
+create klist #256 allot
+variable kend   klist kend !
+: skip-name parse-name 2drop ;
+: kernel-file
+    parse-name dup kend @ + klist - #254 > abort" klist is full"
+    dup kend @ c!  kend @ 1+ swap  dup 1+ kend +!  move  skip-name ;
+: kernel-part skip-name skip-name ;
+: library-file kernel-part ;
+include manifest.fs
+0 kend @ c!
+
+variable knext
 : kernel-files ( -- )
-    s" prim.fs" included
-    s" basics.fs" included      \ it requires ./vars.fs first
-    s" io.fs" included          \ it requires strcomp.fs first
-    s" nio.fs" included
-    s" errore.fs" included
-    s" version.fs" included
-    s" int.fs" included
-    s" comp.fs" included
-    s" saccept.fs" included
-    s" doers.fs" included       \ adds nothing: compiler is on
-    s" cbr.fs" included         \ main.fs gets these two through
-    s" cloop.fs" included       \ cond.fs
-    s" quotes.fs" included
-    s" environ.fs" included
-    s" getdoers.fs" included
-    s" c64io.fs" included
-    s" c64dos.fs" included ;
+    klist knext !
+    begin knext @ count dup while 2dup + knext ! included repeat
+    2drop ;
 
 \ Not compile-file, which puts the number base back after each
 \ file: some files rely on the base an earlier one left.

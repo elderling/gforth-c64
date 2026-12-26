@@ -54,7 +54,7 @@ The user is on a limited plan.
 - `kernel-ec/c64dos.fs`: `dos` shell (drive status, directory, commands, `t:` viewer). `CHKIN` hangs on an absent device; probe with `CHKOUT`
 - Fed line editor port: `../Fed/fed64.fs`
 - Line limits: `/line` in `kernel-ec/vars.fs` (keyboard), `included` in `c64io.fs` (files)
-- Word set: include list in `kernel-ec/main.fs`, feature flags in `arch/6502/mach.fs`; `/ mod */` are colon words in `kernel/prim.fs`
+- Word set: `arch/6502/manifest.fs` is the one list of kernel files (image order) and disk libraries; feature flags in `arch/6502/mach.fs`; `/ mod */` are colon words in `kernel/prim.fs`
 - `Alias` in kernel source makes a **deferred** word (`cross.fs`), unlike `Alias` on the C64
 - In this build `kernel/aliases.fs` is skipped (`prims` off), and `kernel/doers.fs` and `kernel-ec/doers.fs` compile nothing (compiler on)
 - `has? os` is off: `basics.fs` compiles the plain `catch`/`throw`; uncaught errors are reported by `quit` in `int.fs`. Check `[IF]` branches before tracing dependencies
@@ -185,7 +185,7 @@ up, stack at `$BC`) is out of date.
 - `KERNEL-MAP.md`: what each kernel file does and how they depend (kernel review)
 - 6502 speed candidates: one list, "Potential 6502 machine code optimizations" in `GOALS.md`
 - `kernel-review/`: one file per reviewed area (ASCII and Mermaid diagrams)
-- `kernel-ec/main.fs`: include list; `tools.fs` (`.s ? dump words`) is not built in: `c64.sh` writes it to the d64, `include tools`; `toolsext.fs` (`[if] [defined]`) likewise, `include toolsext`; `cbr.fs`/`cloop.fs` are in via `cond.fs`. `kernel.fs` includes `int.fs`, `comp.fs`, `saccept.fs`
+- `kernel-ec/main.fs`: host build (includes `manifest.fs`; `kernel.fs`, `cond.fs` unused); `tools.fs` (`.s ? dump words`) is not built in: it goes on the d64, `include tools`; `toolsext.fs` (`[if] [defined]`) likewise, `include toolsext`; `cbr.fs`/`cloop.fs` are in via `cond.fs`. `kernel.fs` includes `int.fs`, `comp.fs`, `saccept.fs`
 - `arch/6502/mach.fs`: image and dictionary `$07FF`..`$D000` (`kernel-size`; BASIC ROM off, see `c64-cold`); stack-size constants look like unused cross leftovers
 - `inventory/files.tsv`: per-file inventory (master copy); `inventory/index.html` is its viewer, published at https://claude.ai/artifact/1tw9qQyTeYZmf9YFtQDyEa (private; update only in batches or when asked). `inventory/*.tsv` are the only copies (import into Google Sheets as tab-separated if needed)
 - `kernel/prim.fs` is included near the end of `arch/6502/prim.fs`. Names ignore case: a later `Variable UP` hid the constant `up`
@@ -194,7 +194,7 @@ up, stack at `$BC`) is out of date.
 - `inventory/words.tsv`: Forth 2012 words; `in_build` came from walking the header chain in `kernl-6502.fi` (link(2) LE, count `$80|len`, name). Built by a one-off script, not kept
 - "Artifact" from the user means the SE sense (a build product such as `kernl-6502.fi`), not a claude.ai page
 - A library loads what it depends on with `require` (built in: `included` in `c64io.fs`, name list by `marker` in `comp.fs`)
-- Disk libraries: `kernel-ec/<name>.fs`, listed in `c64.sh` and in the `lib` tuple in `loadtest.py` `run_sim`; add both for a new one
+- Disk libraries: `kernel-ec/<name>.fs`; add a `library-file` line in `arch/6502/manifest.fs` for a new one
 - Next work: see "Next step" in `GOALS.md`. Word set ratings are in `inventory/words.tsv`
 - Headless VICE: `~/opt/vice-headless/bin/x64sc`. Drive it with `tmux`; Ctrl-C breaks into the monitor
 - VICE source (read only): `~/src/vice-3.10/`; REU emulation in `src/c64/cart/reu.c` (`~/ws/svn-mirror/vice/` is another, differing copy)

@@ -15,6 +15,7 @@ arch/6502/asm.fs	Postfix 6502 assembler and disassembler; host-style, not yet C6
 arch/6502/c64file.fs	Primitives that call the C64 KERNAL file routines	Support	300	In kernel	arch/6502/softuart.fs	no
 arch/6502/cold.fs	12-byte BASIC "10 SYS 2061" stub; nothing includes it	None	12	Not used on C64		no
 arch/6502/mach.fs	Target settings: cell size, feature flags, image address and size	None	0	Build tool (host)	arch/6502/prim.fs arch/6502/asm.fs	no
+arch/6502/manifest.fs	The list of kernel files (image order) and disk libraries	None	0	Build tool (host)		no
 arch/6502/prim.fs	Primitives in machine code: inner interpreter, stack, memory, arithmetic, logic, loop run-time, c64-cold boot	High: Core	4500	In kernel	arch/6502/zero.fs kernel/doers.fs arch/6502/softuart.fs arch/6502/c64file.fs	no
 arch/6502/softuart.fs	Console EMIT and KEY through the KERNAL, ASCII/PETSCII mapping, PAGE	High: Core, Facility	400	In kernel	arch/6502/zero.fs	no
 arch/6502/zero.fs	Zero page variables and tib0	Support	20	In kernel		no
@@ -181,7 +182,7 @@ kernel-ec/cbr.fs	IF ELSE BEGIN WHILE UNTIL REPEAT AHEAD, OF ENDOF ENDCASE (via c
 kernel-ec/cbrpi.fs	Alternative to cbr.fs: branches with plugin hooks	None	400	Not used on C64		no
 kernel-ec/cloop.fs	DO ?DO LOOP +LOOP FOR NEXT LEAVE EXIT ?EXIT (via cond.fs)	High: Core, Core ext	350	In kernel		no
 kernel-ec/comp.fs	Compiler: HEADER , ALLOT LITERAL COMPILE, POSTPONE RECURSE [ ] IMMEDIATE, defining words	High: Core	2800	In kernel		no
-kernel-ec/cond.fs	Wrapper that includes cbr.fs and cloop.fs	Support	0	In kernel	kernel-ec/cbr.fs kernel-ec/cloop.fs	no
+kernel-ec/cond.fs	Wrapper that includes cbr.fs and cloop.fs	Support	0	Not used on C64	kernel-ec/cbr.fs kernel-ec/cloop.fs	no
 kernel-ec/doers.fs	Run-time code for DOES>	High: Core	40	In kernel		no
 kernel-ec/double.fs	Double-Number words, 2VALUE DU< (include double)	Medium: Double	410	Loaded from disk		no
 kernel-ec/environ.fs	ENVIRONMENT? answering the Forth 2012 queries	High: Core	492	In kernel		no
@@ -191,9 +192,9 @@ kernel-ec/file.fs	READ-FILE FILE-STATUS DELETE-FILE RENAME-FILE BIN (include fil
 kernel-ec/getdoers.fs	Cross-build: collects code field addresses of the doers	None	0	Build tool (host)		no
 kernel-ec/int.fs	Text interpreter: SOURCE PARSE FIND number parsing comments, boot/QUIT	High: Core	3500	In kernel	kernel-ec/basics.fs kernel-ec/io.fs kernel-ec/nio.fs kernel-ec/errore.fs kernel/version.fs	no
 kernel-ec/io.fs	TYPE CR SPACE SPACES (.") (S") BELL	High: Core	250	In kernel	kernel-ec/basics.fs compat/strcomp.fs	no
-kernel-ec/kernel.fs	Master include for int.fs, comp.fs, saccept.fs	Support	0	In kernel	kernel-ec/int.fs kernel-ec/comp.fs kernel-ec/saccept.fs	no
+kernel-ec/kernel.fs	Master include for int.fs, comp.fs, saccept.fs	Support	0	Not used on C64	kernel-ec/int.fs kernel-ec/comp.fs kernel-ec/saccept.fs	no
 kernel-ec/license.fs	Prints the GPL license text	None	900	Not used on C64		no
-kernel-ec/main.fs	Cross-compile load file: defines what goes into the image	None	0	Build tool (host)	startup.fs cross.fs kernel/aliases.fs kernel/prim.fs kernel-ec/kernel.fs kernel-ec/doers.fs kernel-ec/cond.fs kernel-ec/quotes.fs kernel-ec/getdoers.fs kernel-ec/c64io.fs kernel-ec/c64dos.fs kernel-ec/pass.fs kernel-ec/environ.fs	no
+kernel-ec/main.fs	Cross-compile load file: defines what goes into the image	None	0	Build tool (host)	startup.fs cross.fs arch/6502/manifest.fs kernel-ec/pass.fs	no
 kernel-ec/nio.fs	Number output: . U. .R D. <# # #S SIGN HOLD PAD	High: Core	600	In kernel	kernel-ec/io.fs	no
 kernel-ec/pass.fs	Cross-build: passes pointers from host to target	None	0	Build tool (host)		no
 kernel-ec/quotes.fs	S" ." ABORT" C" .( S\" [COMPILE] SLITERAL CLITERAL	High: Core, String	200	In kernel	kernel-ec/vars.fs	no

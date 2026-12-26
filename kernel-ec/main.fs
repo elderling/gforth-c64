@@ -43,6 +43,15 @@ parse-name vocabulary find-name 0= [IF]
 
 include ./../cross.fs              \ cross-compiler
 
+\ The words of arch/6502/manifest.fs, as the host build reads it.
+\ In cross.fs's Minimal vocabulary: host words that are still found
+\ while the kernel's sources compile.
+unlock >minimal
+: kernel-file parse-name 2drop parse-name included ;
+: kernel-part parse-name 2drop parse-name 2drop ;
+: library-file parse-name 2drop parse-name 2drop ;
+>cross lock
+
 decimal
 
 has? rom 0= [IF]
@@ -50,50 +59,9 @@ has? rom 0= [IF]
 [THEN]
     \ create image-header
 
-doc-off
-has? prims [IF]
-    include ../kernel/aliases.fs             \ primitive aliases
-[ELSE]
-    prims-include
-    undef-words
-    include ../kernel/prim.fs
-    all-words  
-[THEN]
-doc-on
-
-has? header [IF]
-1802 <> [IF] .s cr .( header start address expected!) cr uffz [THEN]
-AConstant image-header
-: forthstart image-header @ ;
-[THEN]
-
-\ 0 AConstant forthstart
-
-\ include ./vars.fs                 \ variables and other stuff
-\ include kernel/version.fs          \ is in $(build)/kernel
-include ./kernel.fs                  \ kernel
-\ include ./errore.fs
-include ./doers.fs
-
-has? compiler [IF]
-    include ./cond.fs            \ IF and co.
-     \ these two games can be added to provide complex examples for the 4stack
-    \ and misc simulators (see arch/4stack/README and arch/misc/README).
-    has? games [IF]
-	include arch/misc/tt.fs
-        \ disabled, as cross-compilation support seems broken currently:
-        include arch/misc/sokoban.fs
-    [THEN]
-[THEN]
-include ./quotes.fs
-include ./environ.fs
-\ tools.fs ( .s ? dump words ) is loaded from disk, not built in
-include ./getdoers.fs
-
-\ Setup                                                13feb93py
-
-include ./c64io.fs
-include ./c64dos.fs
+\ The kernel's files, in image order. pass.fs is for the host build
+\ only, so it is not in the manifest.
+include ./../arch/6502/manifest.fs
 include ./pass.fs                    \ pass pointers from cross to target
 
 >boot

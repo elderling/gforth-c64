@@ -170,32 +170,15 @@ def spoil(want):
     return bytes(want)
 
 
-# The sources "kernel" reads, under their names on the disk
-# (disk-name in load.fs).
-KERNEL = {"prim.fs": "arch/6502/prim.fs",
-          "zero.fs": "arch/6502/zero.fs",
-          "kernel-prim.fs": "kernel/prim.fs",
-          "kernel-doers.fs": "kernel/doers.fs",
-          "softuart.fs": "arch/6502/softuart.fs",
-          "c64file.fs": "arch/6502/c64file.fs",
-          "basics.fs": "kernel-ec/basics.fs",
-          "vars.fs": "kernel-ec/vars.fs",
-          "io.fs": "kernel-ec/io.fs",
-          "strcomp.fs": "compat/strcomp.fs",
-          "nio.fs": "kernel-ec/nio.fs",
-          "errore.fs": "kernel-ec/errore.fs",
-          "version.fs": "kernel/version.fs",
-          "int.fs": "kernel-ec/int.fs",
-          "comp.fs": "kernel-ec/comp.fs",
-          "saccept.fs": "kernel-ec/saccept.fs",
-          "doers.fs": "kernel-ec/doers.fs",
-          "cbr.fs": "kernel-ec/cbr.fs",
-          "cloop.fs": "kernel-ec/cloop.fs",
-          "quotes.fs": "kernel-ec/quotes.fs",
-          "environ.fs": "kernel-ec/environ.fs",
-          "getdoers.fs": "kernel-ec/getdoers.fs",
-          "c64io.fs": "kernel-ec/c64io.fs",
-          "c64dos.fs": "kernel-ec/c64dos.fs"}
+MANIFEST = "arch/6502/manifest.fs"
+
+
+def kernel_sources():
+    """The sources "kernel" reads: name on the disk -> path."""
+    with open(os.path.join(host.ROOT, MANIFEST)) as f:
+        entries = [line.split() for line in f]
+    return {e[1]: e[2] for e in entries
+            if e[:1] in (["kernel-file"], ["kernel-part"])}
 
 
 BUILT = os.path.join(host.OUT, "self.prg")
@@ -239,8 +222,9 @@ def kernel_files(image, syms):
     # nothing in them.
     _, symbols = test.symbol_source(image, syms, used=set())
     files = common_files()
-    for disk_name, path in KERNEL.items():
+    for disk_name, path in kernel_sources().items():
         files[disk_name] = source(*path.split("/"))
+    files["manifest.fs"] = source(*MANIFEST.split("/"))
     for name, path in (("meta", "selfhost"), ("opcodes", "kernel-ec"),
                        ("asm", "kernel-ec"), ("metaasm", "selfhost"),
                        ("load", "selfhost")):

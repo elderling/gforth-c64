@@ -1,5 +1,7 @@
 \ Structural Conditionals                              12dec92py
 
+\ Not used by the C64 build: arch/6502/manifest.fs lists its files.
+
 \ Authors: Anton Ertl, Bernd Paysan
 \ Copyright (C) 1995,1996,1997,1999,2000,2003,2007,2012,2019 Free Software Foundation, Inc.
 

@@ -432,11 +432,11 @@ After the last file, `load.fs` runs two words from `meta.fs`:
 No file from `saccept.fs` on needed anything of its own, except the
 `[THEN]`s in `doers.fs`.
 
-To add a file: a line in `kernel-files` (`load.fs`), under the name
-the sources `require` it by; a line in `KERNEL` (`vicetest.py`) and
-the piece that gives `end` in `build_kernel`; then `./c64.sh &&
-python3 selfhost/vicetest.py kernel`, in the background (about 16
-minutes).
+To add a file: a line in `arch/6502/manifest.fs`, which the host
+build, `load.fs` and the source disk all read. If it is now the last
+file, change the piece that gives `end` in `build_kernel`
+(`vicetest.py`). Then `./c64.sh && python3 selfhost/vicetest.py
+kernel`, in the background (about 16 minutes).
 
 - A file name on disk is at most 16 characters; a longer `require`d
   name needs a line in `disk-name`.

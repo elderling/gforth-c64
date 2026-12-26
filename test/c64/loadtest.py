@@ -1018,12 +1018,11 @@ def run_sim(name, work):
     files = {k: v.encode("ascii") for k, v in files.items()}
     # Libraries go on only when used: the RAM disk is small.
     used = (source or "") + " ".join(cmds or [])
-    for lib in ("tools", "toolsext", "string", "double", "file", "see",
-                "see-flow", "facility", "structure",
-                "asm", "disasm", "nametools", "stacktools", "substitute", "reu", "alloc", "reualloc",
-                "ramfs", "ramdisk", "order"):
+    with open("arch/6502/manifest.fs") as f:
+        entries = [line.split() for line in f]
+    for _, lib, path in (e for e in entries if e[:1] == ["library-file"]):
         if re.search(rf"(?:include|require) {lib}(?![\w-])", used):
-            with open(f"kernel-ec/{lib}.fs", "rb") as f:
+            with open(path, "rb") as f:
                 files[lib] = f.read()  # c64.sh puts it on the d64
     # A library REQUIREs what it depends on.
     todo = list(files.values())
