@@ -92,13 +92,42 @@ def compare(syms, start, want, got):
             f" {len(want)} bytes wanted, {len(got)} built")
 
 
-def main():
-    image, syms = host.build()
+def symbol_source(image, syms, used=None):
+    """The host's symbol list as Forth source for meta.fs, and its
+    lines. used: take only these names (lower case). Immediate words
+    are left out: calling one instead of running it would compile
+    wrong code silently."""
+    def wanted(name):
+        return used is None or name.lower() in used
+
+    def cell(addr):
+        return int.from_bytes(image[addr - host.BASE:addr - host.BASE + 2],
+                              "little")
+
+    table = [f"{a:x} constant {n}\n" for a, k, n in syms
+             if k != "immediate" and wanted(n)]
+    # Constants' values, which the compiler needs (their code field
+    # is :docon, the value follows).
+    docon = next(a for a, _, n in syms if n == ":docon")
+    consts = [f"{cell(a + 2):x} constant {n}\n" for a, k, n in syms
+              if k == "word" and wanted(n) and cell(a) == docon]
+    return table, ("get-current tsyms set-current hex\n" + "".join(table)
+                   + "tconsts set-current\n" + "".join(consts)
+                   + "decimal set-current\n")
+
+
+def prim_range(image, syms):
+    """Where kernel/prim.fs's colon words sit: (start, end)."""
     # The range ends with the data of "newline: a count and that
     # many characters after its code field.
     start = host.word_range(image, syms, FIRST, FIRST)[0]
     last = next(a for a, _, n in syms if n == LAST)
-    end = last + 3 + image[last + 2 - host.BASE]
+    return start, last + 3 + image[last + 2 - host.BASE]
+
+
+def main():
+    image, syms = host.build()
+    start, end = prim_range(image, syms)
     want = bytearray(image[start - host.BASE:end - host.BASE])
     if "--break" in sys.argv:
         want[len(want) // 2] ^= 1
@@ -108,24 +137,11 @@ def main():
     # Immediate words are left out: calling one instead of running
     # it would compile wrong code silently.
     used = {w.lower() for w in source.split()} | set(OWN)
-    table = [f"{a:x} constant {n}\n" for a, k, n in syms
-             if k != "immediate" and n.lower() in used]
-    # Constants' values, which the compiler needs (their code field
-    # is :docon, the value follows).
-    docon = next(a for a, _, n in syms if n == ":docon")
-
-    def cell(addr):
-        return int.from_bytes(image[addr - host.BASE:addr - host.BASE + 2],
-                              "little")
-
-    consts = [f"{cell(a + 2):x} constant {n}\n" for a, k, n in syms
-              if k == "word" and n.lower() in used and cell(a) == docon]
+    table, symbols = symbol_source(image, syms, used)
     files = {name: text.encode("latin-1") for name, text in {
         "order": read("kernel-ec", "order.fs"),
         "meta": read("selfhost", "meta.fs"),
-        "syms": "get-current tsyms set-current hex\n" + "".join(table)
-                + "tconsts set-current\n" + "".join(consts)
-                + "decimal set-current\n",
+        "syms": symbols,
         "case": case_source(image, syms, start),
         "prim": source,
     }.items()}

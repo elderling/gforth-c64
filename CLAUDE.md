@@ -156,7 +156,7 @@ it whole**; search it. Its closing summary (error -14, zero page at `$58` and
 up, stack at `$BC`) is out of date.
 - `GOALS.md`: long-term goals (self-hosting, REU, fast IEC, overlays)
 - `SELF-HOSTING.md`: staged self-hosting plan; work is on branch `self-hosting`
-- `selfhost/`: `host.py` (symbol list and byte ranges from the host build, into `selfhost/out/`), `symbols.fs` (reads `cross.fs`'s list), `meta.fs` (the metacompiler), `test.py` (compile in sim, compare)
+- `selfhost/`: `host.py` (symbol list and byte ranges from the host build, into `selfhost/out/`), `symbols.fs` (reads `cross.fs`'s list), `meta.fs` (the metacompiler), `test.py` (compile in sim, compare), `vicetest.py` (same from a 1581 in VICE, timed; about 30 s)
 - Never `make -n -B` (or `-n -W`) in the tree: make still remakes its Makefile, rewriting `configure` and `aclocal.m4`, and the build then fails
 - `arch/6502/asm.fs`: 17 KB host-style 6502 assembler (disassembler tables only, no disassembler code) (uses `asm/numref.fs`, `require`, `X c@`); included via `asm-include` in `mach.fs`; not yet C64-loadable
 - `kernel-ec/asm.fs` (`code end-code next,`, `include asm`), `disasm.fs` (`include disasm`); both `require opcodes`, the shared mnemonic words, which are in their own word list `asm-list`

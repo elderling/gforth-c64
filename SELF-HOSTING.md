@@ -167,14 +167,27 @@ lines and indentation, and loads only the symbols the source names. A
 larger kernel file will need the source in pieces or a bigger
 simulated disk.
 
-#### Next step (suggested 2026-12-25, not yet agreed)
+#### In VICE (done 2026-12-25)
 
-A VICE test that compiles `kernel/prim.fs`, unstripped, from a 1581
-image with the REU enabled, and measures it. It would check that the
-compiler works outside the simulator (not yet tried; a 1581 has not
-been tried with this Forth either) and lift the 26 KB limit for larger
-files. Keep the simulator for small pieces. Then strings and defining
-words, against `vars.fs` and `basics.fs`.
+`python3 selfhost/vicetest.py` compiles `kernel/prim.fs` on an
+emulated C64: source unstripped, from a 1581 image, REU attached (not
+yet used), with the whole symbol table. **Same 2378 bytes.** The 1581
+works with this Forth for what the test does (boot and read files).
+
+| C64 time, disk included | |
+|---|---|
+| Load the compiler | 35 s |
+| Load the symbol table (559 symbols and constant values) | 113 s |
+| Compile `kernel/prim.fs` (20 KB, 100 definitions) | 94 s |
+| Symbol table and constants in RAM | 8236 bytes |
+| Free dictionary with compiler and table loaded | 15236 bytes |
+
+By size, 156 KB of sources would take about 12 minutes (an
+extrapolation; the 36 s above is without disk or comments).
+
+#### Next step
+
+Strings and defining words, against `vars.fs` and `basics.fs`.
 
 C64 RAM budget for a build, against about 29.5 KB free after boot:
 symbol table 9 KB (14 bytes a word), compiler up to 8 KB (a guess),
