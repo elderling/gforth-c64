@@ -7,13 +7,13 @@
 \ the distance from there to the target address. So addresses
 \ are right when they are written. Nothing may be added to this
 \ system's dictionary meanwhile, except through label.
+\ Code: and, between definitions, label start the same mode.
 
 \ Words used between Code and end-code, searched before the
 \ assembler's own (asm-list). ttop and its lists stay below.
 wordlist constant tcode
-variable tnext              \ target address of Next
-variable tnext1             \ and of Next1, its final JMP
 variable real-dp            \ this system's "here" meanwhile
+variable real-current       \ and current, in host definitions
 
 : asm-here ( -- taddr ) here asm-shift @ + ;
 
@@ -39,6 +39,30 @@ variable #refs
 : branch, ( taddr opcode -- )
     c,  asm-here 1+ -  here 0 c,  swap offset, ;
 
+: host-off ( -- )
+    tconsts thost ttop 3 set-order  real-current @ set-current ;
+
+: host-on ( -- )
+    get-current real-current !
+    forth-wordlist asm-list tcode 3 set-order  tcode set-current ;
+
+\ Start of machine code at tp.
+: asm-on ( -- )
+    new-labels
+    here real-dp !  tp @ t>h dp !  torg @ tbuf - asm-shift !
+    get-order asm-list swap 1+ tcode swap 1+ set-order ;
+
+\ A name for this place, for use from other Code words too.
+: name-here ( "name" -- )
+    asm-here  here >r  real-dp @ dp !
+    get-current >r tcode set-current  constant  r> set-current
+    here real-dp !  r> dp ! ;
+\ End of machine code: tp follows, the order goes back.
+: asm-off ( -- )
+    all-set  asm-here tp !  real-dp @ dp !  0 asm-shift !
+    0 troom
+    get-order nip nip 2 - set-order ;
+
 get-current tcode set-current
 : $ ( n -- taddr )
     dup cells label-at + @ ?dup if nip exit then
@@ -53,11 +77,6 @@ get-current tcode set-current
             -1 ref-to i cells + !
         then
     loop drop ;
-\ A name for this place, for use from other Code words too.
-: label ( "name" -- )
-    asm-here  here >r  real-dp @ dp !
-    get-current >r tcode set-current  constant  r> set-current
-    here real-dp !  r> dp ! ;
 \ Branches to an address; asm.fs has only if, and the like.
 : bpl, $10 branch, ;
 : bmi, $30 branch, ;
@@ -67,27 +86,32 @@ get-current tcode set-current
 : bcs, $b0 branch, ;
 : bne, $d0 branch, ;
 : beq, $f0 branch, ;
-also assembler
-\ asm.fs's next, jumps to THIS system's Next.
-: next, ( -- ) tnext @ jmp, ;
-previous
-: next1 ( -- taddr ) tnext1 @ ;
-: end-code ( -- )
-    all-set  asm-here tp !  real-dp @ dp !  0 asm-shift !
-    0 troom
-    get-order nip nip 2 - set-order ;
-\ prim.fs has these as EQU and as a macro; they are supplied
-\ here until the metacompiler has EQU.
-$02 constant ip
-$08 constant n
-0 constant bot-
-: dout drop ;
+: end-code asm-off ;
+: end-label asm-off ;
+: label ( "name" -- ) name-here ;
+\ Data laid down among the instructions: LABEL IP-R 0 ,
+: , ( x -- ) , ;
+: c, ( c -- ) c, ;
+\ prim.fs's back2 moves cross.fs's target "here", which in this
+\ mode is the C64's own.
+dp constant tdp
 : 1+ 1+ ;
 : 2+ 2 + ;
+\ Host definitions (start-macros ... end-macros) are compiled by
+\ the C64 itself, into tcode, where only machine code sees them.
+: equ constant ;
+: end-macros host-off ;
+: lock host-off ;
 
 ttop set-current
-: code ( "name" -- )
-    thead  tp @ 2 + t,  new-labels
-    here real-dp !  tp @ t>h dp !  torg @ tbuf - asm-shift !
-    get-order asm-list swap 1+ tcode swap 1+ set-order ;
+: start-macros ( -- ) host-on ;
+\ prim.fs has "UNLOCK also assembler definitions ... LOCK" around
+\ a host definition. UNLOCK does nothing (meta.fs).
+: also ( "assembler" "definitions" -- )
+    parse-name 2drop  parse-name 2drop  host-on ;
+: code ( "name" -- ) thead  tp @ 2 + t,  asm-on ;
+\ A doer: bare code, no header.
+: code: ( "name" -- )
+    >in @ name-at !  tp @ tsyms hdef  asm-on ;
+: label ( "name" -- ) asm-on name-here ;
 set-current

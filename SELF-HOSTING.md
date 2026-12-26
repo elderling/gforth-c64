@@ -342,23 +342,27 @@ Compiler: 9362 bytes; 10170 left in VICE with the whole symbol table
 
 #### Next step
 
-**Stage 4, primitives** (below). `code` words and labels are done; next
-is the start of `prim.fs`, from the top of the file to `;s`. What it
-uses that the metacompiler lacks:
+**Stage 4, primitives** (below): the rest of `prim.fs`, from `CMOVE`
+on. The start of the file is done: piece `code` is `$07FF` (PRG
+header) to `C!`, SAME 997 bytes. What the rest uses that has not been
+tried:
 
-- `start-macros` to `end-macros`: host definitions. `$02 EQU ip` and the
-  like, `dout`, later `next,`. `metaasm.fs` supplies these by hand now.
-- `LABEL` between definitions, also followed by data (`LABEL MAIN-R 0 ,`),
-  `"Next"`, `END-LABEL`. `label` only works inside a `Code` word so far.
-- `Code:`, the headerless doers (`:docol` and so on).
-- The PRG header and BASIC stub: the piece starts at `$07FF`, not at a
-  word's header, so `test.py` needs a way to cut that range.
-- `UNLOCK`, `LOCK`, `also assembler definitions`, `require ./zero.fs`,
-  `has? rom`, `has? ds-top`.
-- Then drop `tnext` and `tnext1` from `test.py` and `metaasm.fs`.
+- `back2` (compiled, not yet used) in `(f83find)` and `(thread)`.
+- `has? hash [IF]` around `(hashfind)`, which is not in the build.
+- `label do-i` among the code words.
+- `UNDEF-WORDS include kernel/prim.fs ALL-WORDS` at the end, then
+  `kernel/doers.fs` (compiles nothing), `softuart.fs` and
+  `c64file.fs`. The last three could be pieces of their own.
 
-Consider splitting it: the PRG header through `Next` first, then the
-doers.
+The two cells at `$080D` (`IP-R`, `MAIN-R`) are zero in the piece: see
+`>boot` below.
+
+Probably a second piece, not a longer `code`: with comments stripped,
+the code words from `CMOVE` to `UNDEF-WORDS` are about 8.6 KB and the
+done part 4.8 KB, which with the compiler and assembler sources
+overflows the ~26 KB RAM disk (an estimate, not tried). A second piece
+still needs the host definitions (`start-macros` blocks, `back2`) and
+the address of the label `"Next"`, which `next,` jumps to.
 
 After `pass.fs`, `main.fs` also runs `>boot` (`mach.fs`), which stores
 `boot` and `main-task` into two cells that `c64-cold` reads. The C64
@@ -410,9 +414,13 @@ dictionary pointer points there between `Code` and `end-code`).
 `code` is now `execute` to `C!`: SAME 506 bytes, assembler and
 `metaasm.fs` together 3240 bytes.
 
-**Next:** the start of `prim.fs`: `start-macros`, `EQU`, `Code:`,
-`label` between definitions, and the `Next` routine, which `test.py`
-still supplies (`tnext`, `tnext1`).
+**Start of `prim.fs`, done:** the host definitions (`start-macros`,
+`EQU`, the `UNLOCK` line) are compiled by the C64 itself into the
+assembler's list, so nothing is supplied by hand any more. `LABEL`,
+`Code:` and `code` share one assembler mode. `test.py` splices
+`zero.fs` in where it is `require`d; the C64 load file (stage 6) has
+to deal with that too. Assembler and `metaasm.fs` together are 3462
+bytes.
 
 ### 5. Target memory and disk (VICE only)
 
@@ -439,6 +447,11 @@ still supplies (`tnext`, `tnext1`).
 
 Saved compiler dictionary (`GOALS.md`), code versions of the hottest
 words, then fast IEC, which needs real hardware.
+
+### 9. Build clock time (last of all)
+
+How long a full rebuild takes on a stock C64. Expected to be very
+long; that is accepted, and it blocks none of the stages above.
 
 ## Main risks
 

@@ -83,7 +83,7 @@ BASIC's other zero page use is ignored.
 ## Status
 
 **Current work (2026-12-25): self-hosting, on branch `self-hosting`.** Start
-at "Next step" in `SELF-HOSTING.md` (stage 4, primitives: piece `code` and labels done, start of `prim.fs` next; `selfhost/metaasm.fs` is the `Code` layer).
+at "Next step" in `SELF-HOSTING.md` (stage 4, primitives: `prim.fs` from the top to `C!` done, the rest next; `selfhost/metaasm.fs` is the `Code` layer).
 `python3 selfhost/test.py` (simulator, a few minutes) must report SAME for
 every piece; name pieces to run fewer (`code prim vars environ strio c64io int comp cond saccept quotes getdoers c64dos pass`).
 An unknown word between definitions stops the build: the C64 words allowed

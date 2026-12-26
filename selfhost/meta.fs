@@ -364,6 +364,7 @@ ttop set-current
 : nip nip ;
 : char char ;
 : = = ;
+: <> <> ;
 : or or ;
 \ From mach.fs, where only cross.fs sees it.
 8 constant bits/char

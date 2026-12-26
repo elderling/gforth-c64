@@ -21,7 +21,7 @@ import sim  # noqa: E402
 CPU_HZ = 985248  # PAL C64
 # name: (source files, first and last word they add to the image).
 PIECES = {
-    "code": (["arch/6502/prim.fs"], "execute", "c!"),
+    "code": (["arch/6502/prim.fs"], "noop", "c!"),
     "prim": (["kernel/prim.fs"], "perform", '"newline'),
     "vars": (["kernel-ec/vars.fs", "kernel-ec/basics.fs"], "true", "hex"),
     "environ": (["kernel-ec/environ.fs"], "env=", "environment?"),
@@ -42,10 +42,17 @@ PIECES = {
 }
 # Pieces that rely on the number base an earlier file left
 # (vars.fs: hex), as they do when the whole kernel is built.
-STARTS_HEX = {"strio", "comp", "quotes", "code"}
+STARTS_HEX = {"strio", "comp", "quotes"}
 # Pieces that are only part of a file: from the line starting with
 # the first string up to the line starting with the second.
-CUT = {"code": ("code execute", "code CMOVE")}
+# "code" begins at the start of the image, with the PRG header.
+CUT = {"code": ("hex", "code CMOVE")}
+# A require to replace by the file, which has no place of its own
+# in the include list.
+SPLICE = {"code": ("./zero.fs", ["arch", "6502", "zero.fs"])}
+# The two cells at the start of the image that mach.fs's >boot
+# fills in after the last file, for c64-cold.
+BOOT_CELLS = (0x80D, 0x811)
 # Pieces with CODE words, which need the assembler and metaasm.fs.
 CODE = {"code"}
 # Cells inside a piece whose final value a LATER kernel file stores.
@@ -123,7 +130,8 @@ def compare(syms, start, want, got):
     at = next((i for i, (a, b) in enumerate(zip(want, got)) if a != b),
               min(len(want), len(got)))
     addr = start + at
-    near = max((a, n) for a, k, n in syms if k != "doer" and a <= addr)[1]
+    near = max(((a, n) for a, k, n in syms if k != "doer" and a <= addr),
+               default=(0, "the start"))[1]
     return (f"DIFFER at ${addr:04x} (in or after {near}): "
             f"want {want[at:at + 8].hex(' ')}, got {got[at:at + 8].hex(' ')};"
             f" {len(want)} bytes wanted, {len(got)} built")
@@ -162,6 +170,8 @@ def piece_range(image, syms, name):
     """Where a piece sits in the host image: (start, end)."""
     _, first, last = PIECES[name]
     start, end = host.word_range(image, syms, first, last)
+    if name == "code":
+        start = host.BASE
     if name == "prim":
         # The data of "newline follows its header: a count and
         # that many characters.
@@ -189,6 +199,9 @@ def check(image, syms, name):
         offset = int.from_bytes(image[user + 2 - host.BASE:][:2], "little")
         at = area + 2 + offset - start
         want[at:at + 2] = bytes(2)
+    if name == "code":
+        a, b = (at - start for at in BOOT_CELLS)
+        want[a:b] = bytes(b - a)
     for name_, action in RESET.get(name, {}).items():
         word, xt = (next(a for a, _, n in syms if n == w)
                     for w in (name_, action))
@@ -204,6 +217,11 @@ def check(image, syms, name):
     if name in CUT:
         first, after = (source.index("\n" + line) + 1 for line in CUT[name])
         source = source[first:after]
+    if name in SPLICE:
+        required, path = SPLICE[name]
+        line = f"require {required}\n"
+        assert line in source, "nothing to splice"
+        source = source.replace(line, read(*path))
     if name in STARTS_HEX:
         source = "hex\n" + source
 
@@ -228,14 +246,6 @@ def check(image, syms, name):
     case = case_source(image, syms, start)
     assembler = {}
     if name in CODE:
-        # Next, which the target's NOOP jumps to.
-        noop = next(a for a, _, n in syms if n == "noop")
-        jmp = int.from_bytes(image[noop - host.BASE:][:2], "little")
-        assert image[jmp - host.BASE] == 0x4C, "noop is not a JMP"
-        target = int.from_bytes(image[jmp + 1 - host.BASE:][:2], "little")
-        # Next1: the JMP W-1 that ends Next.
-        jump_w = image.index(b"\x4c\x05\x00", target - host.BASE) + host.BASE
-        case += f"hex {target:x} tnext ! {jump_w:x} tnext1 ! decimal\n"
         assembler = {"opcodes": read("kernel-ec", "opcodes.fs"),
                      "asm": read("kernel-ec", "asm.fs"),
                      "metaasm": read("selfhost", "metaasm.fs")}
