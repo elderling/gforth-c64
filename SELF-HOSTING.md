@@ -350,6 +350,24 @@ has not been run as such. The second is the real one: change a kernel
 source, rebuild on the C64, and boot the result. A change moves
 addresses, which is what the own symbol table is for.
 
+**Starting the second check** (nothing here has been run):
+
+- Make a small kernel source change that moves addresses and shows on
+  screen, for example a longer string in the boot message.
+- Run `./c64.sh && python3 selfhost/vicetest.py kernel` (about 16
+  minutes). The host builds the changed sources too, so SAME is still
+  the expected answer; the host image is only the check.
+- Booting the result needs work in `vicetest.py`: `on_c64` reads the
+  saved file `out` into a temporary directory that is then removed.
+  Keep it (in `selfhost/out/`), then boot that file in VICE and look
+  for the change.
+- Whether the change stays or is reverted afterwards is the user's
+  choice; ask.
+- Doing the edit on the C64 itself (with Fed) is the stage's wording.
+  The build reads its sources from the test's disk, so an edit on the
+  host tests the same compiler; editing on the C64 also needs a source
+  disk that holds the files and Fed. Ask the user which is wanted.
+
 **Design agreed (2026-12-26).** The table stays in the C64
 dictionary (`tsyms`, `timmed`); the compiler records each word itself.
 A name not yet known compiles 0 and notes (cell, name) as a fixup,
