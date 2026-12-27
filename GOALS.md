@@ -29,6 +29,34 @@ The base kernel must still boot on a stock C64 + 1541.
   GPLv3). Probe, fall back to plain KERNAL. Cycle-timed (badlines,
   blank screen). Needs real hardware to test. Do last.
 
+## Source editing (goal, noted 2026-12-26)
+
+Acquire a standard, flexible mechanism for manipulating Forth
+source files. Nothing is chosen yet: porting an editor or writing
+our own are both open.
+
+Looked at, nothing decided (2026-12-26):
+
+- Candidates: durexForth `v` (vi keys, C64, MIT,
+  `../durexforth/forth/v.fs`; assumes lines of 39 columns or less
+  and one continuous buffer); `benhoyt/fe` (WordStar keys, MIT,
+  only partly read); Fed (ported, untested).
+- Fed hazard (from reading the code, not run): `rr-file` reads 80
+  characters a line, so a longer line is split in two. Deleted
+  lines are not reclaimed.
+- User's storage idea: length-prefixed lines in one reserved
+  block, a pointer array, compaction when full. Proposed changes:
+  text and index grow toward each other; 16-bit line numbers;
+  blank line = pointer 0; never rewrite a line in place; compact in
+  one pass by swapping each record's first two bytes with its index
+  entry (top bit marks live, lengths under 128).
+- Any buffer editor needs code `cmove>` (the colon one takes about
+  4200 cycles a byte).
+- Large files: split them and `include` the parts. Editing a window
+  of a file was rejected (no seek). REU storage could come later.
+- Blocks: not for these sources (about 436 blocks, 389 lines over
+  64 columns, and the build reads text files).
+
 ## Overlays for large Forth programs (idea)
 
 REU-backed overlays/paging for any big program, not only the

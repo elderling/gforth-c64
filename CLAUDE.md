@@ -203,3 +203,4 @@ up, stack at `$BC`) is out of date.
 - `test/sim/sim.py`: runs `kernl-6502.fi` on llvm-mos `mos-sim` with a stand-in KERNAL (`test/sim/kernal.s`, which lists what is not modelled: file writing, `LOAD`/`SAVE`, drive commands). If sim and VICE disagree, VICE is right
 - `test/int-tester.fs`: portable integer `{ -> }` harness; `test/c64/loadtest.py` case `divide` runs a coretest slice (slow in VICE, so it is polled)
 - Fork policy is in `README.md`: C64-only testing, no host regression checks, no upstream tracking
+- durexForth editor (port evaluated, not started): `../durexforth/forth/v.fs`, MIT. `cmove` is code, `cmove>` is a colon loop (about 4200 cycles a byte)
