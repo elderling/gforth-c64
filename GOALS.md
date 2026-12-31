@@ -20,8 +20,9 @@ Looked at, nothing decided (2026-12-26):
 
 - Candidates: durexForth `v` (vi keys, C64, MIT,
   `../durexforth/forth/v.fs`; assumes lines of 39 columns or less
-  and one continuous buffer); `benhoyt/fe` (WordStar keys, MIT,
-  only partly read); Fed (ported, untested).
+  and one continuous buffer); Fed (ported, untested).
+- Rejected (2026-12-31): `benhoyt/fe`. Too big, uncomfortable
+  key bindings, depends on host shared libraries.
 - Fed hazard (from reading the code, not run): `rr-file` reads 80
   characters a line, so a longer line is split in two. Deleted
   lines are not reclaimed.
@@ -38,16 +39,70 @@ Looked at, nothing decided (2026-12-26):
 - Blocks: not for these sources (about 436 blocks, 389 lines over
   64 columns, and the build reads text files).
 
-### Next discussion: editor tradeoffs
+### Editor design so far (discussed 2026-12-31, no code yet)
 
-Nothing is decided and no code is to be written yet. Start from the
-notes above. Questions not yet settled (suggested 2026-12-31):
+`cmove>` is a code word (2026-12-31), which the editor needs to
+insert (line buffer, line array).
 
-- Port (`v`, `fe`, Fed) or write our own?
-- Key style: vi, WordStar, or the C64 screen editor's habits?
-- Screen: 40 columns with sideways scrolling, or a line limit?
-  (Source lines can be longer than 39.)
-- Buffer: one continuous block, or the length-prefixed line store?
+Decided:
+
+- Write our own editor. Borrow sections of durexForth `v` as
+  needed, keeping its MIT copyright and permission notice
+  (`../durexforth/LICENSE.txt`) with the borrowed code.
+- Model Vim: commands and default behaviour for whatever we
+  implement. Record each exception and its reason.
+- Long lines: wrap first. Keep text-position-to-screen mapping in
+  one place so `nowrap` can be added.
+- Several files open at once.
+- Undo reverses the last action, whatever it was.
+- Two use cases, which may get different designs. Kernel work may
+  require an REU; ordinary Forth use may not. Whether that means
+  one editor or two is open.
+
+`Esc` (compromise needed, the C64 has no such key):
+
+- Vim also accepts `CTRL-C` (and `CTRL-[`) to leave insert mode.
+  The KERNAL key tables give code 3 for both `CTRL-C` and RUN/STOP,
+  and `ascii-key` passes it through (read, not run in an editor).
+  RUN/STOP also stops KERNAL disk transfers; `CTRL-C` does not.
+- durexForth `v` uses the left-arrow key, but `ascii-key` gives `_`
+  for it, the same as `C= -`.
+
+Other likely exceptions: `u` as a single-level toggle (classic vi)
+rather than Vim's many levels; a small set of `:` commands; a
+compile command that saves first (`include` reads the disk, not the
+editor's memory). `{ } | ~` and backquote are typed with `C=`
+chords (`arch/6502/softuart.fs`).
+
+Leaning, not decided:
+
+- Edit the current line in a line buffer, so typing speed does not
+  depend on the storage scheme.
+- Store text as a **line array** (array of pointers to lines) with
+  append-only records and compaction. An undo record is then "at
+  line n, k new lines replaced these old pointers".
+- A line-level storage interface (get, replace, insert, delete,
+  load, save), one library per scheme, so REU and non-REU versions
+  can share the editor.
+
+Storage schemes considered:
+
+| Scheme | For | Against |
+|---|---|---|
+| Flat buffer | smallest, simplest; fast with REU copies | insert shifts the rest |
+| Gap buffer | cheap edits in one place | long jumps move much text |
+| Line array | instant line jump, cheap undo | 2-3 bytes a line, compaction |
+| Linked lines | cheap insert and delete | walking to line n |
+| Fixed-width lines | trivial arithmetic | wasted RAM, capped length |
+| Paged chunks | edit disturbs one page; suits REU | split and merge code |
+| Piece table | deep undo, original untouched | line lookup, table grows |
+
+Open:
+
+- How several files share memory without an REU: all in memory, one
+  at a time, or a hybrid.
+- Whether an REU version keeps its text across kernel builds (it
+  needs its own REU region).
 - Largest file to edit, against dictionary RAM left after loading.
 - Built as a disk library that can be forgotten, or a separate
   program like Fed?

@@ -12,12 +12,13 @@
 \          IntoForth; sits just below W
 \ $06-$07  W, the code field address;     prim.fs
 \          NEXT jumps through $05
-\ $08-$0A  N, scratch (3 bytes). Code     prim.fs
+\ $08-$0D  N, scratch (6 bytes: CMOVE and  prim.fs
+\          CMOVE> use all of it). Code
 \          words use it freely, so it is
 \          only good within one primitive.
 \          k-save puts its start address
 \          at $08/$09 for the KERNAL.
-\ $0B-$0F  not used by us (unverified)
+\ $0E-$0F  not used by us (unverified)
 \ $10      wpshd, saved X (stack pointer) below
 \          while a code word calls the
 \          KERNAL (which clobbers X)

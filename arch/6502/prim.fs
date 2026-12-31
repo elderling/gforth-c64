@@ -555,7 +555,45 @@ code CMOVE               \ ( Addr1 Addr2 N1  ---     )
 1 $                 JMP,
 end-code
 
-CODE U<                         \ ( N1 N2 --- F1 )
+\ CMOVE> copies the last byte first, so a block can move UP
+\ over itself (opening a gap). The part page at the top goes
+\ first, then the whole pages below it. Y counts down, and
+\ is decremented before the copy, so 0 means 256 bytes.
+code CMOVE>              \ ( Addr1 Addr2 N1  ---     )
+                          \ N = count, N+2 = TO, N+4 = FROM
+	'> dout
+         0       #. LDY,
+3 $:     BOT-    ,X LDA,
+         N       ,Y STA,
+                    INX,
+                    INY,
+         06      #. CPY,
+3 $                 BNE,
+                    CLC,	\ add the whole pages to TO
+         N 3 +      LDA,
+         N 1 +      ADC,
+         N 3 +      STA,
+                    CLC,	\ and to FROM
+         N 5 +      LDA,
+         N 1 +      ADC,
+         N 5 +      STA,
+         N          LDY,	\ bytes in the part page
+2 $                 BEQ,
+1 $:                DEY,
+         N 4 +   )Y LDA,
+         N 2 +   )Y STA,
+                    TYA,
+1 $                 BNE,
+2 $:     N 1 +      LDA,	\ any whole pages left?
+4 $                 BEQ,
+         N 1 +      DEC,
+         N 3 +      DEC,
+         N 5 +      DEC,
+1 $                 JMP,	\ Y is 0 here
+4 $:		Next,
+end-code
+
+CODE U<                        \ ( N1 N2 --- F1 )
                00 #. LDY,        \ N1 > N2   F1 = 0001
                      CLC,        \ N1 < N2   F1 = 0000
          BOT-     ,X LDA,        \ N1 = N2   F1 = 0000

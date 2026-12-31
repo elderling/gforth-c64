@@ -419,6 +419,18 @@ CASES = {
     "blank": ("include string\ncreate x 65 c, 66 c, 67 c,\n"
               "x 2 blank x c@ . x 1+ c@ . x 2 + c@ .\n",
               "32 32 67", None),
+    # CMOVE> moves a block up over itself by 3. T prints the
+    # number of wrong bytes in the whole buffer, so it also
+    # catches writes outside the destination. The counts sit
+    # on and around page boundaries.
+    "cmoveup": ("decimal create b 700 allot\n"
+                ": f 7 * 255 and ;\n"
+                ": ini 700 0 do i f b i + c! loop ;\n"
+                ": t ini b b 3 + 2 pick cmove> 0 700 0 do\n"
+                "  over i 3 - swap u< if i 3 - else i then\n"
+                "  f b i + c@ <> - loop nip . ;\n"
+                "0 t 1 t 255 t 256 t 257 t 512 t 600 t depth .\n",
+                "0 0 0 0 0 0 0 0", None),
     # found in the middle and at the end, not found, longer
     # than the text, and an empty string to look for.
     "search": ('include string\n'

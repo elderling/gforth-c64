@@ -82,21 +82,21 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-**Next session (set 2026-12-31): discuss Forth source editor
-tradeoffs.** Discussion only, no code yet. Read "Backlog order" and
-"Source editing" in `GOALS.md`.
+**Next step:** not chosen. `cmove>` is a code word (2026-12-31, branch
+`cmove-up`). Editor design notes: "Source editing" in `GOALS.md`.
 
 **Current work (2026-12-26): self-hosting, on branch `self-hosting`.** Stages
 1 to 7 are done: `selfhost/load.fs` builds the whole kernel on the C64 in one
 session with no host symbol list, also from a changed source, and the result
-boots (`vicetest.py kernel`, about 16 minutes, SAME). See "Next step" in
+boots (`vicetest.py kernel`, about 16 minutes of C64 time, 95 s waiting with
+VICE warp, SAME). See "Next step" in
 `SELF-HOSTING.md`; stages 8 (speed) and 9 (clock time) are left.
 `selfhost/metaasm.fs` is the `Code` layer; load `tram.fs` (sim) or `treu.fs` (REU) before `meta.fs`.
-`python3 selfhost/test.py` (simulator, a few minutes) must report SAME for
+`python3 selfhost/test.py` (simulator, about 25 s) must report SAME for
 every piece; name pieces to run fewer (`code code2 softuart c64file prim vars environ strio c64io int comp cond saccept quotes getdoers c64dos pass`).
 An unknown word between definitions stops the build: the C64 words allowed
 there are listed at the end of `ttop` in `meta.fs`; add only as sources need. After changing `meta.fs`, also run
-`vicetest.py` (VICE, about 25 minutes; name `image kernel code prim` to run fewer). New piece: add to `PIECES` in `test.py`. On DIFFER, decode that
+`vicetest.py` (VICE warp, about 3 minutes of real time; name `image kernel code prim` to run fewer). New piece: add to `PIECES` in `test.py`. On DIFFER, decode that
 word's cells in `selfhost/out/kernl.fi` (offset address - `$7FF`) against
 `selfhost/out/symbols.txt` (only `python3 selfhost/host.py` rewrites it, so run that first) to see what `cross.fs` compiled, before reading `cross.fs`.
 The sim dictionary grows into the RAM disk's data, first-listed files first (`ram_disk` in `sim.py`): list a test's files in load order.
@@ -148,6 +148,11 @@ RAM disk holds ~26 KB; always run `sim.py` with `timeout`.
 
 VICE cases take their libraries from `gforth-c64.d64`: run `./c64.sh` first
 after editing a disk library (`--sim` reads the source directly).
+
+Kernel changes (2026-12-31): after any change to a file that goes into the
+kernel, also run `python3 selfhost/test.py` (all pieces) with the cross-build
+tests. The whole-kernel run (`selfhost/vicetest.py`) is for `meta.fs` changes
+or when asked.
 
 Testing (2026-12-24): after each change run
 `python3 test/c64/loadtest.py --sim` (under 1 s). Run VICE only (a) for
@@ -208,4 +213,4 @@ up, stack at `$BC`) is out of date.
 - `test/sim/sim.py`: runs `kernl-6502.fi` on llvm-mos `mos-sim` with a stand-in KERNAL (`test/sim/kernal.s`, which lists what is not modelled: file writing, `LOAD`/`SAVE`, drive commands). If sim and VICE disagree, VICE is right
 - `test/int-tester.fs`: portable integer `{ -> }` harness; `test/c64/loadtest.py` case `divide` runs a coretest slice (slow in VICE, so it is polled)
 - Fork policy is in `README.md`: C64-only testing, no host regression checks, no upstream tracking
-- durexForth editor (port evaluated, not started): `../durexforth/forth/v.fs`, MIT. `cmove` is code, `cmove>` is a colon loop (about 4200 cycles a byte)
+- durexForth editor (port evaluated, not started): `../durexforth/forth/v.fs`, MIT. `cmove` and `cmove>` are code
