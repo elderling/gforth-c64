@@ -59,3 +59,23 @@ as decimal can be read as hex without any error. One was found:
 `128 DefaultValue file-line` in `arch/6502/mach.fs` built as 296
 (fixed with `#128`). Search the kernel sources for other bare numbers
 that were meant as decimal. No search has been done.
+
+### Spreadsheet (added 2026-12-31)
+
+A spreadsheet in Forth for the C64, perhaps shared with others.
+Brainstorming only; the user is not yet sure of the user experience.
+
+- Formulas are Forth, compiled once; keep the text for editing.
+  Recompile all after `marker` when a formula changes.
+- Restrict formulas with their own word list (`include order`);
+  `catch` around compiling; check stack depth per cell. This isolates
+  names, not memory.
+- Optional: translate `=(A1+B1)*1.0825` to postfix. Recognize cell
+  names by the not-found hook, not one dictionary word per cell.
+- Manual calculate first (marker for stale results, a key to
+  interrupt); automatic later.
+- A one-byte type tag per cell (empty, number, text, formula, error),
+  display format separate.
+- Open: budgets (decimal) or science (trig, logs)? Which to give up
+  last, portability or free math functions?
+- Number format analysis: `FLOATING-POINT.md`.

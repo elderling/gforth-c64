@@ -2,32 +2,13 @@
 
 Not current work. See CLAUDE.md for project rules.
 
-## Self-hosting (rebuild the kernel on the C64)
+## Backlog order (set by the user 2026-12-31)
 
-Assumes optional hardware: REU, large drive (SD2IEC-class), fast IEC.
-The base kernel must still boot on a stock C64 + 1541.
-
-- Source files optional, loaded from disk with `include`.
-- `arch/6502/asm.fs` (17 KB, host-style) exists; needs a
-  C64-loadable version (`require`, wordlists, `X c@`).
-- REU driver: detect, `stash`, `fetch`, `swap`. Build space,
-  source cache, overlays live in the REU.
-- Small on-target metacompiler for this one target. Avoid cross
-  `interpret/compile:` and `field` (broken here); use `:`.
-  Emit image to REU, then `bsave` as `.prg` ($07FF header).
-- Proof: C64-built image == host-built `kernl-6502.fi`.
-- `Alias` differs: in `cross.fs` it makes a deferred word, on the
-  C64 a true second name. Make them match then (change `cross.fs`):
-  `A! A, cfalign cfaligned TO AValue compile-only const
-  >code-address code-address!` only need a second name. First turn
-  the hooks into explicit `Defer` and `IS`: `compiler-notfound1
-  interpreter-notfound1`, and probably `parse-name` (inferred).
-  Decided 2026-12-25: not worth changing the build before then.
-- Fast IEC: JiffyDOS protocol is open in practice (clean-room
-  drive side in sd2iec firmware, believed GPL v2). Write the C64
-  client from the protocol, not by copying code (GForth is
-  GPLv3). Probe, fall back to plain KERNAL. Cycle-timed (badlines,
-  blank screen). Needs real hardware to test. Do last.
+1. **Source editing** (next section). Next up: discussing tradeoffs.
+2. Everything else, unordered: self-hosting stages 8 and 9
+   (`SELF-HOSTING.md`), REU blocks and overlays, saved dictionary,
+   speed candidates, conformance notes.
+3. **Floating point: lowest priority.**
 
 ## Source editing (goal, noted 2026-12-26)
 
@@ -57,28 +38,52 @@ Looked at, nothing decided (2026-12-26):
 - Blocks: not for these sources (about 436 blocks, 389 lines over
   64 columns, and the build reads text files).
 
+### Next discussion: editor tradeoffs
+
+Nothing is decided and no code is to be written yet. Start from the
+notes above. Questions not yet settled (suggested 2026-12-31):
+
+- Port (`v`, `fe`, Fed) or write our own?
+- Key style: vi, WordStar, or the C64 screen editor's habits?
+- Screen: 40 columns with sideways scrolling, or a line limit?
+  (Source lines can be longer than 39.)
+- Buffer: one continuous block, or the length-prefixed line store?
+- Largest file to edit, against dictionary RAM left after loading.
+- Built as a disk library that can be forgotten, or a separate
+  program like Fed?
+- What the edit, `include`, fix loop should feel like.
+
+## Self-hosting (rebuild the kernel on the C64)
+
+Assumes optional hardware: REU, large drive (SD2IEC-class), fast IEC.
+The base kernel must still boot on a stock C64 + 1541.
+
+- Source files optional, loaded from disk with `include`.
+- `arch/6502/asm.fs` (17 KB, host-style) exists; needs a
+  C64-loadable version (`require`, wordlists, `X c@`).
+- REU driver: detect, `stash`, `fetch`, `swap`. Build space,
+  source cache, overlays live in the REU.
+- Small on-target metacompiler for this one target. Avoid cross
+  `interpret/compile:` and `field` (broken here); use `:`.
+  Emit image to REU, then `bsave` as `.prg` ($07FF header).
+- Proof: C64-built image == host-built `kernl-6502.fi`.
+- `Alias` differs: in `cross.fs` it makes a deferred word, on the
+  C64 a true second name. Make them match then (change `cross.fs`):
+  `A! A, cfalign cfaligned TO AValue compile-only const
+  >code-address code-address!` only need a second name. First turn
+  the hooks into explicit `Defer` and `IS`: `compiler-notfound1
+  interpreter-notfound1`, and probably `parse-name` (inferred).
+  Decided 2026-12-25: not worth changing the build before then.
+- Fast IEC: JiffyDOS protocol is open in practice (clean-room
+  drive side in sd2iec firmware, believed GPL v2). Write the C64
+  client from the protocol, not by copying code (GForth is
+  GPLv3). Probe, fall back to plain KERNAL. Cycle-timed (badlines,
+  blank screen). Needs real hardware to test. Do last.
+
 ## Overlays for large Forth programs (idea)
 
 REU-backed overlays/paging for any big program, not only the
 compiler.
-
-## Software floating point (idea, noted 2026-12-23)
-
-Not scheduled. Two routes:
-
-- **BASIC ROM routines:** almost no RAM cost. They continue into the
-  KERNAL ROM (about `$E000`-`$E4FF`). Their zero page work area is in
-  the data stack's path (`arch/6502/zero.fs`).
-- **Forth library:** costs dictionary RAM; loaded from disk it costs
-  nothing until included. Algorithms could be borrowed from C (SDCC's
-  float routines look closest in size; license travels with a
-  translation; not checked).
-
-To follow up:
-
-- https://github.com/lnmaurer/amforth-float (not read; check license)
-- https://theforth.net/package/sfp (Hohl; MIT; decimal; no trig; the
-  16-bit versions are Forth-83)
 
 ## Saved dictionary (idea, noted 2026-12-23)
 
@@ -101,6 +106,24 @@ BASIC ROM is switched out at boot, so the dictionary runs to `$CFFF`
 (12 KB more). Reasons and limits: `c64-cold` in `arch/6502/prim.fs` and
 `kernel-size` in `arch/6502/mach.fs`.
 Still unused: the RAM under I/O and the KERNAL (`$D000`-`$FFFF`).
+
+## Floating point (lowest priority, set 2026-12-31)
+
+Not scheduled. Plan and analysis: `FLOATING-POINT.md`. Two routes:
+
+- **BASIC ROM routines:** almost no RAM cost. They continue into the
+  KERNAL ROM (about `$E000`-`$E4FF`). Their zero page work area is in
+  the data stack's path (`arch/6502/zero.fs`).
+- **Forth library:** costs dictionary RAM; loaded from disk it costs
+  nothing until included. Algorithms could be borrowed from C (SDCC's
+  float routines look closest in size; license travels with a
+  translation; not checked).
+
+To follow up:
+
+- https://github.com/lnmaurer/amforth-float (not read; check license)
+- https://theforth.net/package/sfp (Hohl; MIT; decimal; no trig; the
+  16-bit versions are Forth-83)
 
 ## Known deviations from Forth 2012
 

@@ -82,6 +82,10 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
+**Next session (set 2026-12-31): discuss Forth source editor
+tradeoffs.** Discussion only, no code yet. Read "Backlog order" and
+"Source editing" in `GOALS.md`.
+
 **Current work (2026-12-26): self-hosting, on branch `self-hosting`.** Stages
 1 to 7 are done: `selfhost/load.fs` builds the whole kernel on the C64 in one
 session with no host symbol list, also from a changed source, and the result
@@ -167,6 +171,7 @@ it whole**; search it. Its closing summary (error -14, zero page at `$58` and
 up, stack at `$BC`) is out of date.
 - `GOALS.md`: long-term goals (self-hosting, REU, fast IEC, overlays)
 - `SOMEDAY.md`: the someday-maybe list. **Read it only when the user asks**; to add an entry, append without reading the rest
+- `FLOATING-POINT.md`: FP analysis and ROM plan (backlog, lowest priority; not started)
 - `SELF-HOSTING.md`: staged self-hosting plan; work is on branch `self-hosting`
 - `selfhost/`: `host.py` (symbol list and byte ranges from the host build, into `selfhost/out/`), `symbols.fs` (reads `cross.fs`'s list), `meta.fs` (the metacompiler), `test.py` (compile in sim, compare), `tram.fs`/`treu.fs` (target memory), `vicetest.py` (into the REU from a 1581 in VICE, timed); `vicetest.py disk` writes the source disk for a build by hand
 - Never `make -n -B` (or `-n -W`) in the tree: make still remakes its Makefile, rewriting `configure` and `aclocal.m4`, and the build then fails
