@@ -82,8 +82,9 @@ BASIC's other zero page use is ignored.
 
 ## Status
 
-**Next step:** not chosen. `cmove>` is a code word (2026-12-31, branch
-`cmove-up`). Editor design notes: "Source editing" in `GOALS.md`.
+**Next step (2026-12-31): the editor, top priority.** Resume with "Pick up
+here" under "Source editing" in `GOALS.md`: the user is to decide how a
+buffer is selected. Discussion stage, no editor code yet.
 
 **Current work (2026-12-26): self-hosting, on branch `self-hosting`.** Stages
 1 to 7 are done: `selfhost/load.fs` builds the whole kernel on the C64 in one

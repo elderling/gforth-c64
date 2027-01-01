@@ -108,6 +108,94 @@ Open:
   program like Fed?
 - What the edit, `include`, fix loop should feel like.
 
+### Pick up here (discussed 2026-12-31, after `cmove>`)
+
+**Decision waiting on the user: how is a buffer selected?** The user
+expects one mostly active file and a few others loaded. A "current"
+setting is unfamiliar to them, and a `base` leak in inherited source
+has already bitten the port.
+
+| | Current buffer | Explicit buffer |
+|---|---|---|
+| A call | `n tx-line` | `buf n tx-line` |
+| Forgetting to switch | silently edits the wrong file | can't happen |
+| Stack work | little | one more item through nearly every word |
+
+Claude's recommendation: current buffer. Only the top level ("go to
+file") switches it for good; other code borrows it through a word
+that restores it even on error (sketch, not tested):
+
+```forth
+variable tx-current
+: with-buffer ( i*x xt buf -- j*x )
+   tx-current @ >r  tx-current !  catch  r> tx-current !  throw ;
+\ use:  ['] tx-lines  b with-buffer
+```
+
+**Priority of the user:** clean abstractions, and *optimizable* more
+than optimized. Explain Forth idioms as they come up.
+
+Proposed layers (the user likes the direction):
+
+```
+editor core    buffers, commands, undo; knows nothing of screens
+view           text position <-> cell; wrap now, nowrap later
+windows        rectangles, status line, text box; scroll a rectangle
+screen driver  per machine (c64, later 80-column PET); only code that
+               knows screen addresses and character codes
+```
+
+- Driver, in columns and rows, never addresses: `cols rows`, put n
+  ASCII characters (new ML), blank n cells (new ML; `fill` is
+  Forth), copy a run (`cmove`, `cmove>`), invert a cell. It can
+  point at a RAM buffer for simulator tests. Colour is set once and
+  left out of the interface.
+- Redraw: the core reports what changed, the view redraws dirty
+  rows and moves rows to scroll. Keep the first dirty column per
+  screen row, and skip drawing while keys wait. No compare with the
+  screen, no shadow copy. No Forth per-character loops (`scan` is
+  about 0.9 ms a character).
+
+Text interface sketch, lines numbered from 0, on the current buffer:
+
+```forth
+tx-new     ( -- buf )      tx-use ( buf -- )      tx-close ( buf -- )
+tx-lines   ( -- n )
+tx-line    ( n -- c-addr u )
+tx-insert  ( c-addr u n -- )       \ before line n
+tx-replace ( c-addr u n -- )
+tx-delete  ( n -- )
+tx-load    ( c-addr u -- ior )     \ filename
+tx-save    ( c-addr u -- ior )
+```
+
+- The result of `tx-line` is valid until the next `tx-line`, or any
+  word that changes or loads text. Do not pass it back to
+  `tx-insert` or `tx-replace`; copy it first. A test version could
+  fill the old buffer with junk to catch breaches.
+- Allocation is hidden: one block claimed with `allot`, managed
+  inside. A full block makes `tx-insert` and `tx-replace` `throw`,
+  text unchanged.
+
+Proposed order (not yet confirmed): agree the interface; simplest
+version with load and save, tested in the simulator; read-only viewer
+(driver, wrap, scroll); editing, then undo. Later: open at the line
+where `include` failed.
+
+Still unanswered:
+
+- Longest line (suggested 255; refuse to load a longer one).
+- Buffers share one pool, or each has a fixed block.
+- The two ML screen words in the kernel (guess: about 100 bytes;
+  Claude leans to this) or in a disk library that needs `asm`.
+- May a text box be erased just by redrawing what was under it?
+- `{ | } ~` show as look-alike graphics: enough, or a custom
+  character set later?
+- Syntax highlighting ever? (Decides whether colour is in the
+  interface.)
+- Do the sources hold tabs that must display correctly? (Tabs spoil
+  the wrap arithmetic.)
+
 ## Self-hosting (rebuild the kernel on the C64)
 
 Assumes optional hardware: REU, large drive (SD2IEC-class), fast IEC.
