@@ -79,3 +79,9 @@ Brainstorming only; the user is not yet sure of the user experience.
 - Open: budgets (decimal) or science (trig, logs)? Which to give up
   last, portability or free math functions?
 - Number format analysis: `FLOATING-POINT.md`.
+
+## Editor text boxes (set aside 2027-01-01)
+
+- Boxes drawn over the editor text (popups, menus). Not needed by the
+  editor's first versions.
+- Open then: may a box be erased by redrawing what was under it?

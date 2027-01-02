@@ -110,20 +110,10 @@ Open:
 
 ### Pick up here (discussed 2026-12-31, after `cmove>`)
 
-**Decision waiting on the user: how is a buffer selected?** The user
-expects one mostly active file and a few others loaded. A "current"
-setting is unfamiliar to them, and a `base` leak in inherited source
-has already bitten the port.
-
-| | Current buffer | Explicit buffer |
-|---|---|---|
-| A call | `n tx-line` | `buf n tx-line` |
-| Forgetting to switch | silently edits the wrong file | can't happen |
-| Stack work | little | one more item through nearly every word |
-
-Claude's recommendation: current buffer. Only the top level ("go to
-file") switches it for good; other code borrows it through a word
-that restores it even on error (sketch, not tested):
+**Decided (2027-01-01): current buffer**, not a buffer argument on
+every word. Only the top level ("go to file") switches it for good;
+other code borrows it through a word that restores it even on error
+(sketch, not tested):
 
 ```forth
 variable tx-current
@@ -131,6 +121,35 @@ variable tx-current
    tx-current @ >r  tx-current !  catch  r> tx-current !  throw ;
 \ use:  ['] tx-lines  b with-buffer
 ```
+
+Also decided (2027-01-01):
+
+- Look-alike graphics are enough for `{ | } ~`.
+- Syntax highlighting is probably wanted eventually. Leaning: a
+  separate "colour n cells" driver word added then, so nothing is paid
+  now.
+- Tabs must be handled well. Proposed: keep the tab byte in the text;
+  only the view expands it, to multiples of 8 (Vim's default); the
+  driver never receives one. The interpreter already treats a tab as
+  white space (`(parse-white)`).
+- Text boxes are on the someday list (`SOMEDAY.md`).
+
+### User extension in Forth (wanted 2027-01-01, assessed, no code)
+
+The user extends the editor with their own Forth words, for macros and
+labour-intensive edits. Speed is not a goal for it.
+
+- A `:` line is run by `evaluate` inside `catch`; editor commands are
+  ordinary words. Words can also be defined in a file and `include`d.
+- Commands and macros use the same text and cursor words, so those are
+  a public interface.
+- One typed command is one undo step, however many edits it makes:
+  undo records are grouped, and compaction keeps the lines they hold.
+- The screen is redrawn after a command (a macro may print).
+- Editor names such as `w` and `q` want their own word list
+  (`include order`).
+- A bad macro can crash the system and lose unsaved text (stack checks
+  are a deliberate omission).
 
 **Priority of the user:** clean abstractions, and *optimizable* more
 than optimized. Explain Forth idioms as they come up.
@@ -140,7 +159,7 @@ Proposed layers (the user likes the direction):
 ```
 editor core    buffers, commands, undo; knows nothing of screens
 view           text position <-> cell; wrap now, nowrap later
-windows        rectangles, status line, text box; scroll a rectangle
+windows        rectangles, status line; scroll a rectangle
 screen driver  per machine (c64, later 80-column PET); only code that
                knows screen addresses and character codes
 ```
@@ -161,7 +180,7 @@ Text interface sketch, lines numbered from 0, on the current buffer:
 ```forth
 tx-new     ( -- buf )      tx-use ( buf -- )      tx-close ( buf -- )
 tx-lines   ( -- n )
-tx-line    ( n -- c-addr u )
+tx-get     ( c-addr u1 n -- u2 )    \ copy line n; throws if too long
 tx-insert  ( c-addr u n -- )       \ before line n
 tx-replace ( c-addr u n -- )
 tx-delete  ( n -- )
@@ -169,32 +188,53 @@ tx-load    ( c-addr u -- ior )     \ filename
 tx-save    ( c-addr u -- ior )
 ```
 
-- The result of `tx-line` is valid until the next `tx-line`, or any
-  word that changes or loads text. Do not pass it back to
-  `tx-insert` or `tx-replace`; copy it first. A test version could
-  fill the old buffer with junk to catch breaches.
 - Allocation is hidden: one block claimed with `allot`, managed
   inside. A full block makes `tx-insert` and `tx-replace` `throw`,
   text unchanged.
+
+**Resume here (2027-01-01): waiting for the user's go-ahead to write
+the text layer.** Proposed scope: a disk library with `tx-new tx-use
+tx-close tx-lines tx-get tx-insert tx-replace tx-delete tx-load
+tx-save`, shared pool, compaction included. Later: undo, screen, tabs.
+Test in the simulator; `tx-save` needs VICE (the simulator cannot write
+files).
 
 Proposed order (not yet confirmed): agree the interface; simplest
 version with load and save, tested in the simulator; read-only viewer
 (driver, wrap, scroll); editing, then undo. Later: open at the line
 where `include` failed.
 
+Also decided (2027-01-01): longest line 255, refuse to load a longer
+one; all buffers share one pool.
+
+Compaction (user's approach, 2027-01-01): one-byte length, no live
+flag. The live records are those an index entry points to; visit them
+in address order, slide each down and repoint its entry. This replaces
+the top-bit swap above, which limits lines to 127. The sort must keep
+track of which entry owns each address (all buffers and undo), and
+needs scratch memory while the pool is full. One option: a small fixed
+array holding the entries for the next lowest addresses, refilled in
+several passes. Time is not measured.
+
+Scratch area (2027-01-01): the editor reserves one general work area,
+which compaction also uses. It is private to the editor, and only for
+jobs that start and finish without adding or replacing text, since
+`tx-insert` and `tx-replace` may compact and overwrite it. Suits screen
+redraw, the status line, saving. Not loading, the line being typed, the
+`:` line, or user macros. Size not decided (256 bytes would hold a full
+line or 128 compaction entries).
+
+Decided (2027-01-01): the caller supplies the memory for a line, as
+with `read-line` (`tx-get`, which replaces `tx-line`). The four layers
+are a guide to where code goes; build no generality before something
+needs it.
+
 Still unanswered:
 
-- Longest line (suggested 255; refuse to load a longer one).
-- Buffers share one pool, or each has a fixed block.
 - The two ML screen words in the kernel (guess: about 100 bytes;
   Claude leans to this) or in a disk library that needs `asm`.
-- May a text box be erased just by redrawing what was under it?
-- `{ | } ~` show as look-alike graphics: enough, or a custom
-  character set later?
-- Syntax highlighting ever? (Decides whether colour is in the
-  interface.)
-- Do the sources hold tabs that must display correctly? (Tabs spoil
-  the wrap arithmetic.)
+- Key or command to reach the `:` line, and how far `:` lines follow
+  Vim syntax (a range such as `:5,9d` is not Forth).
 
 ## Self-hosting (rebuild the kernel on the C64)
 

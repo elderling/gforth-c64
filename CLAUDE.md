@@ -83,8 +83,9 @@ BASIC's other zero page use is ignored.
 ## Status
 
 **Next step (2026-12-31): the editor, top priority.** Resume with "Pick up
-here" under "Source editing" in `GOALS.md`: the user is to decide how a
-buffer is selected. Discussion stage, no editor code yet.
+here" under "Source editing" in `GOALS.md`: current buffer is decided;
+interface and layering are agreed. No editor code yet; first piece is the
+text layer with load and save, tested in the simulator.
 
 **Current work (2026-12-26): self-hosting, on branch `self-hosting`.** Stages
 1 to 7 are done: `selfhost/load.fs` builds the whole kernel on the C64 in one
